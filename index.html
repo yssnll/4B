@@ -1301,35 +1301,55 @@
             }
 
             // ── PRÉSENCE EN LIGNE (visible uniquement pour Yassine El) ──
+            let presenceKey = null, presenceTimer = null, presenceRetry = null;
             function setupPresence() {
-                if (presenceChannel) { presenceChannel.unsubscribe(); presenceChannel = null; }
-                presenceChannel = _supabase.channel('presence-online', { config: { presence: { key: currentUser } } });
-                presenceChannel
-                    .on('presence', { event: 'sync' }, () => {
-                        const state = presenceChannel.presenceState();
-                        onlineUsers = new Set(Object.keys(state));
-                        if (currentUser === 'Yassine El') _updatePresenceUI();
+                if (presenceChannel) { try { _supabase.removeChannel(presenceChannel); } catch(e) {} presenceChannel = null; }
+                clearTimeout(presenceRetry);
+                presenceKey = currentUser;
+                const ch = _supabase.channel('presence-online', { config: { presence: { key: currentUser } } });
+                presenceChannel = ch;
+                const refresh = () => { if (userCanSeePresence) _updatePresenceUI(); };
+                ch.on('presence', { event: 'sync' }, () => {
+                        onlineUsers = new Set(Object.keys(ch.presenceState()));
+                        refresh();
                     })
-                    .on('presence', { event: 'join' }, ({ key }) => {
-                        onlineUsers.add(key);
-                        if (currentUser === 'Yassine El') _updatePresenceUI();
-                    })
+                    .on('presence', { event: 'join' }, ({ key }) => { onlineUsers.add(key); refresh(); })
                     .on('presence', { event: 'leave' }, ({ key }) => {
-                        onlineUsers.delete(key);
-                        if (currentUser === 'Yassine El') _updatePresenceUI();
+                        // ne retire que si plus aucune session (autre appareil) avec cette clé
+                        if (!(ch.presenceState()[key]?.length)) onlineUsers.delete(key);
+                        refresh();
                     })
                     .subscribe(async (status) => {
                         if (status === 'SUBSCRIBED') {
-                            await presenceChannel.track({ pseudo: currentUser, at: Date.now() });
+                            await ch.track({ pseudo: currentUser, at: Date.now() });
+                        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                            // connexion perdue → on se reconnecte automatiquement
+                            clearTimeout(presenceRetry);
+                            presenceRetry = setTimeout(() => { if (currentUser && ch === presenceChannel) setupPresence(); }, 3000);
                         }
                     });
+                // Battement de cœur : se re-déclare "en ligne" toutes les 20 s
+                clearInterval(presenceTimer);
+                presenceTimer = setInterval(() => {
+                    if (presenceChannel && presenceChannel.state === 'joined') presenceChannel.track({ pseudo: currentUser, at: Date.now() });
+                    else if (currentUser) setupPresence();
+                }, 20000);
             }
+            // Retour au premier plan / réseau revenu (mobile) → on reforce la présence
+            function _presenceWake() {
+                if (!currentUser) return;
+                if (!presenceChannel || presenceChannel.state !== 'joined' || presenceKey !== currentUser) setupPresence();
+                else presenceChannel.track({ pseudo: currentUser, at: Date.now() });
+            }
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) _presenceWake(); });
+            window.addEventListener('focus', _presenceWake);
+            window.addEventListener('online', _presenceWake);
 
             function _updateOnlineCountBadge() {
                 const badge = document.getElementById('online-count-badge');
-                if (!badge || currentUser !== 'Yassine El') return;
+                if (!badge || !userCanSeePresence) return;
                 // Compter les utilisateurs en ligne sauf Yassine El lui-même
-                const count = [...onlineUsers].filter(p => p !== 'Yassine El').length;
+                const count = [...onlineUsers].filter(p => p !== currentUser).length;
                 badge.textContent = count > 0 ? ` (${count})` : '';
             }
 
@@ -1542,7 +1562,7 @@
                         }]);
                         currentUser = newPseudo; 
                         localStorage.setItem('agenda_pseudo', newPseudo); 
-                        updateWelcomeUI(); 
+                        updateWelcomeUI(); setupPresence();
                         alert("Pseudo mis à jour !"); 
                     }
                 }
@@ -1706,7 +1726,7 @@
                 currentChatType = "private"; assistanceTargetUser = targetPseudo; assistanceTargetId = targetId; isPinnedFilterActive = false; isHistoryMode = false; updatePinnedUI();
                 document.getElementById('btn-pdf-chat').classList.add('hidden');
                 document.getElementById('chat-list-modal').classList.add('hidden');
-                const isYassineEl = currentUser === 'Yassine El';
+                const isYassineEl = userCanSeePresence;
                 const dotHtml = isYassineEl
                     ? `<span id="presence-dot-title" class="presence-dot ${onlineUsers.has(targetPseudo) ? 'online' : 'offline'}" title="${onlineUsers.has(targetPseudo) ? 'En ligne' : 'Hors ligne'}"></span>`
                     : '';
@@ -2334,6 +2354,7 @@
                 });
 
                 cont.innerHTML = html;
+                pendingSends.forEach(p => cont.appendChild(p));
                 if (isFirst) {
                     const sep = document.getElementById('unread-separator');
                     if (sep) {
@@ -2443,45 +2464,110 @@ async function markAsSeen(id) {
                 alert(`${targetPseudo} a été demute.`);
             }
 
-            async function sendGlobalComment() {
-                const { data: u } = await _supabase.from('utilisateurs').select('banned_until').eq('id', currentUserId).single();
-                if (u?.banned_until && new Date(u.banned_until) > new Date()) { alert("Banni."); return; }
-                const input = document.getElementById('global-comment-text'); let m = input.value.trim();
-                if(!m && !selectedFile) return;
+            const MAX_FILE_MB = 50;
 
-                if (m.startsWith('/supp ') && isAdmin) { await handleSuppCommand(m.split(' ')[1]); input.value = ""; return; }
-                if (m.startsWith('/mute ')) { await handleMute(m.split(' ')[1]); input.value = ""; return; }
-                if (m.startsWith('/demute ')) { await handleDemute(m.split(' ')[1]); input.value = ""; return; }
+            // Nom de fichier sûr pour Supabase Storage (sans accents/espaces/caractères spéciaux)
+            function safeFileName(name) {
+                const dot = name.lastIndexOf('.');
+                const ext = dot > 0 ? name.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) : '';
+                const base = (dot > 0 ? name.slice(0, dot) : name)
+                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'fichier';
+                return `${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${base}${ext ? '.' + ext : ''}`;
+            }
 
-                let finalMsg = "";
-                if (currentChatType === "private") {
-                    const { data: isMutedByTarget } = await _supabase.from('mutes').select('*').eq('muter_id', assistanceTargetId).eq('muted_id', currentUserId).maybeSingle();
-                    if (isMutedByTarget) { document.getElementById('mute-screen').style.display = 'flex'; input.value = ""; return; }
-                    finalMsg += getPrivateTag(currentUserId, assistanceTargetId);
+            const pendingSends = new Set();
+
+            // ENVOI INSTANTANÉ : on capture tout, on vide le champ tout de suite,
+            // on affiche une bulle "envoi…" et le reste se fait en arrière-plan.
+            function sendGlobalComment() {
+                const input = document.getElementById('global-comment-text');
+                const m = input.value.trim();
+                const file = selectedFile;
+                if (!m && !file) return;   // 2e clic / 2e Entrée : champ déjà vide → rien
+
+                // Commandes : exécutées direct
+                if (!file && m.startsWith('/supp ') && isAdmin) { input.value = ""; handleSuppCommand(m.split(' ')[1]); return; }
+                if (!file && m.startsWith('/mute ')) { input.value = ""; handleMute(m.split(' ')[1]); return; }
+                if (!file && m.startsWith('/demute ')) { input.value = ""; handleDemute(m.split(' ')[1]); return; }
+
+                const reply = replyToMsg;
+                const chatType = currentChatType;
+                const targetId = assistanceTargetId;
+                const targetUser = assistanceTargetUser;
+
+                // Vider l'interface IMMÉDIATEMENT
+                input.value = ""; clearFile(); cancelReply();
+
+                // Bulle provisoire
+                const cont = document.getElementById('global-comments-container');
+                const pend = document.createElement('div');
+                pend.className = 'flex flex-col items-end mt-2';
+                pend.innerHTML = `<div class="liquid-bubble-me text-white rounded-2xl rounded-tr-none p-3 px-4 shadow-sm opacity-60 max-w-full"><span class="break-words">${file ? '📎 ' + escapeHTML(file.name) + '<br>' : ''}${escapeHTML(m)}</span><div class="text-[9px] font-bold mt-1">⏳ envoi…</div></div>`;
+                pendingSends.add(pend);
+                cont.appendChild(pend); cont.scrollTop = cont.scrollHeight;
+
+                doSend({ m, file, reply, chatType, targetId, targetUser }).then(ok => {
+                    pendingSends.delete(pend); pend.remove();
+                    if (!ok) { // échec : on rend le texte/fichier pour réessayer
+                        if (!input.value) input.value = m;
+                        if (file && !selectedFile) { selectedFile = file; document.getElementById('file-name').innerText = file.name; document.getElementById('file-preview').classList.remove('hidden'); }
+                    }
+                });
+            }
+
+            async function doSend({ m, file, reply, chatType, targetId, targetUser }) {
+                try {
+                    if (file && file.size > MAX_FILE_MB * 1024 * 1024) { showToast(`❌ Fichier trop lourd (max ${MAX_FILE_MB} Mo).`); return false; }
+
+                    let finalMsg = chatType === "private" ? getPrivateTag(currentUserId, targetId) : "";
+                    if (reply) finalMsg += `[REPLY:${reply.id}]`;
+                    finalMsg += m;
+
+                    // Ban + mute + upload EN PARALLÈLE (au lieu de l'un après l'autre)
+                    const banP = _supabase.from('utilisateurs').select('banned_until').eq('id', currentUserId).single();
+                    const muteP = chatType === "private"
+                        ? _supabase.from('mutes').select('*').eq('muter_id', targetId).eq('muted_id', currentUserId).maybeSingle()
+                        : Promise.resolve({ data: null });
+                    let upP = Promise.resolve(null);
+                    if (file) {
+                        const name = safeFileName(file.name);
+                        upP = _supabase.storage.from('chat-attachments')
+                            .upload(name, file, { contentType: file.type || 'application/octet-stream', upsert: false })
+                            .then(r => ({ ...r, name }));
+                    }
+                    const [{ data: u }, { data: muted }, up] = await Promise.all([banP, muteP, upP]);
+
+                    if (u?.banned_until && new Date(u.banned_until) > new Date()) { alert("Banni."); return false; }
+                    if (muted) { document.getElementById('mute-screen').style.display = 'flex'; return true; }
+
+                    let url = null;
+                    if (file) {
+                        if (!up || up.error || !up.data) {
+                            console.error('[Upload] erreur:', up?.error);
+                            showToast('❌ Fichier non envoyé : ' + (up?.error?.message || 'erreur inconnue'));
+                            return false;
+                        }
+                        url = _supabase.storage.from('chat-attachments').getPublicUrl(up.name).data.publicUrl;
+                    }
+
+                    const { error: insErr } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: finalMsg, file_url: url }]);
+                    if (insErr) { console.error('[Send] insert:', insErr); showToast('❌ Message non envoyé : ' + insErr.message); return false; }
+
+                    if (chatType === "private") {
+                        triggerPushToUser(targetId, `Message de ${currentUser}`, (m || '📎 Fichier joint').substring(0, 100));
+                    }
+                    loadGlobalComments(null, false);
+
+                    if (chatType === "private" && targetUser === "Yassine El" && currentUser !== "Yassine El") {
+                        loadYassineAwayStatus().then(() => handleYassineAwayAutoReply(getPrivateTag(currentUserId, targetId), currentUser, m));
+                    }
+                    return true;
+                } catch (e) {
+                    console.error('[Send] exception:', e);
+                    showToast('❌ Erreur : ' + e.message);
+                    return false;
                 }
-                
-                if (replyToMsg) { finalMsg += `[REPLY:${replyToMsg.id}]`; }
-                finalMsg += m;
-
-                let url = null;
-                if (selectedFile) {
-                    const name = `${Date.now()}_${selectedFile.name}`;
-                    const { data } = await _supabase.storage.from('chat-attachments').upload(name, selectedFile);
-                    if (data) url = _supabase.storage.from('chat-attachments').getPublicUrl(name).data.publicUrl;
-                }
-                await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: finalMsg, file_url: url }]);
-
-                // Déclencher une notification push pour le destinataire du message privé
-                if (currentChatType === "private") {
-                    const pushBody = m || (url ? '📎 Fichier joint' : '');
-                    triggerPushToUser(assistanceTargetId, `Message de ${currentUser}`, pushBody.substring(0, 100));
-                }
-
-                if (currentChatType === "private" && assistanceTargetUser === "Yassine El" && currentUser !== "Yassine El") {
-                    await loadYassineAwayStatus();
-                    await handleYassineAwayAutoReply(getPrivateTag(currentUserId, assistanceTargetId), currentUser, m);
-                }
-                input.value = ""; clearFile(); cancelReply(); loadGlobalComments();
             }
 
             async function fetchDevoirs() {
@@ -2529,7 +2615,7 @@ async function markAsSeen(id) {
                 document.getElementById('pinned-text').innerText = isPinnedFilterActive ? "Tout" : "Messages Fixés";
             }
             function closeChat() { document.getElementById('chat-modal').classList.add('hidden'); isHistoryMode = false; cancelReply(); }
-            function handleFileSelect() { const f = document.getElementById('chat-file').files[0]; if (f) { selectedFile = f; document.getElementById('file-name').innerText = f.name; document.getElementById('file-preview').classList.remove('hidden'); } }
+            function handleFileSelect() { const f = document.getElementById('chat-file').files[0]; if (!f) { clearFile(); return; } if (f) { selectedFile = f; document.getElementById('file-name').innerText = f.name; document.getElementById('file-preview').classList.remove('hidden'); } }
             function clearFile() { selectedFile = null; document.getElementById('chat-file').value = ""; document.getElementById('file-preview').classList.add('hidden'); }
 
             // Ajout de la fonction pour faire défiler jusqu'au message (Style WhatsApp)
