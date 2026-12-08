@@ -2017,15 +2017,44 @@
                     avatarMap = m;
                 } catch(e) {}
             }
-            function avatarHtml(id, uc, initial) {
+            function showAvatar(id, name) {
+                const u = avatarMap[id]; if (!u) return;
+                const bg = document.createElement('div'); bg.className = 'av-bg'; bg.style.flexDirection = 'column'; bg.style.gap = '14px'; bg.style.cursor = 'zoom-out';
+                bg.innerHTML = `<img src="${escapeHTML(u)}" style="width:min(80vw,420px);height:min(80vw,420px);object-fit:cover;border-radius:50%;box-shadow:0 20px 60px rgba(0,0,0,.5);border:4px solid #fff"><div style="color:#fff;font-weight:900;font-size:18px">${escapeHTML(name || '')}</div>`;
+                bg.onclick = () => bg.remove();
+                document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { bg.remove(); document.removeEventListener('keydown', esc); } });
+                document.body.appendChild(bg);
+            }
+            function avatarHtml(id, uc, initial, name) {
                 const u = avatarMap[id];
-                return u ? `<div class="avatar" style="padding:0;overflow:hidden"><img src="${escapeHTML(u)}" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>`
+                return u ? `<div class="avatar" style="padding:0;overflow:hidden;cursor:zoom-in" onclick="event.stopPropagation();showAvatar('${escapeHTML(String(id))}', '${escapeHTML(String(name || '')).replace(/'/g, '&#39;')}')"><img src="${escapeHTML(u)}" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>`
                          : `<div class="avatar" style="background:${uc.bg};color:${uc.fg}">${escapeHTML(initial)}</div>`;
             }
             function openAvatarEditor() {
-                const pick = document.createElement('input'); pick.type = 'file'; pick.accept = 'image/*';
-                pick.onchange = () => { const f = pick.files[0]; if (f) cropAvatar(f); };
-                pick.click();
+                const bg = document.createElement('div'); bg.className = 'av-bg';
+                bg.innerHTML = `<div class="av-box"><h3>Photo de profil</h3><div class="sub">Colle une image (Ctrl+V), glisse-la ici, ou choisis un fichier.</div>
+                    <div class="av-drop" style="border:2px dashed #94a3b8;border-radius:18px;padding:28px 12px;margin-bottom:12px;color:#64748b;font-weight:800;font-size:14px;cursor:pointer">📋 Colle ou glisse une image ici</div>
+                    <div class="av-row"><button class="cancel">Annuler</button><button class="ok pick">📁 Choisir un fichier</button>${avatarMap[currentUserId] ? '<button class="danger rm">↩ Par défaut</button>' : ''}</div></div>`;
+                document.body.appendChild(bg);
+                const done = f => { if (f && f.type.startsWith('image/')) { cleanup(); cropAvatar(f); } };
+                const onPaste = e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) { e.preventDefault(); done(it.getAsFile()); } };
+                const onKey = e => { if (e.key === 'Escape') cleanup(); };
+                const cleanup = () => { document.removeEventListener('paste', onPaste); document.removeEventListener('keydown', onKey); bg.remove(); };
+                document.addEventListener('paste', onPaste); document.addEventListener('keydown', onKey);
+                const choose = () => { const p = document.createElement('input'); p.type = 'file'; p.accept = 'image/*'; p.onchange = () => done(p.files[0]); p.click(); };
+                bg.querySelector('.pick').onclick = choose;
+                const drop = bg.querySelector('.av-drop');
+                drop.onclick = choose;
+                ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.background = 'rgba(37,99,235,.08)'; }));
+                drop.addEventListener('dragleave', () => drop.style.background = '');
+                drop.addEventListener('drop', e => { e.preventDefault(); done(e.dataTransfer.files[0]); });
+                bg.querySelector('.cancel').onclick = cleanup;
+                bg.addEventListener('mousedown', e => { if (e.target === bg) cleanup(); });
+                const rm = bg.querySelector('.rm');
+                if (rm) rm.onclick = async () => {
+                    await _supabase.from('config').delete().eq('key', 'avatar_' + currentUserId);
+                    delete avatarMap[currentUserId]; cleanup(); showToast('Photo par défaut remise'); loadGlobalComments();
+                };
             }
             function cropAvatar(file) {
                 const S = 280, C = 240, O = 20;
@@ -2033,7 +2062,7 @@
                 bg.innerHTML = `<div class="av-box"><h3>Photo de profil</h3><div class="sub">Déplace et zoome : seule la partie dans le cercle sera visible.</div>
                     <div class="av-stage"><img><div class="av-circle"></div></div>
                     <input type="range" min="1" max="5" step="0.01" value="1">
-                    <div class="av-row"><button class="cancel">Annuler</button><button class="change">Autre photo</button>${avatarMap[currentUserId] ? '<button class="danger rm">Retirer</button>' : ''}<button class="ok go">Enregistrer</button></div></div>`;
+                    <div class="av-row"><button class="cancel">Annuler</button><button class="change">Autre photo</button>${avatarMap[currentUserId] ? '<button class="danger rm">↩ Par défaut</button>' : ''}<button class="ok go">Enregistrer</button></div></div>`;
                 document.body.appendChild(bg);
                 const stage = bg.querySelector('.av-stage'), img = bg.querySelector('img'), rng = bg.querySelector('input');
                 let nw = 0, nh = 0, base = 1, z = 1, x = 0, y = 0;   // x,y = décalage du centre de l'image par rapport au centre du cadre
@@ -2064,13 +2093,15 @@
                 });
                 const up = e => { ptr.delete(e.pointerId); pd = 0; };
                 stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
-                const close = () => { URL.revokeObjectURL(url); bg.remove(); };
+                const close = () => { URL.revokeObjectURL(url); document.removeEventListener('paste', onPasteCrop); bg.remove(); };
                 bg.querySelector('.cancel').onclick = close;
                 bg.querySelector('.change').onclick = () => { close(); openAvatarEditor(); };
+                const onPasteCrop = e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) { e.preventDefault(); close(); cropAvatar(it.getAsFile()); } };
+                document.addEventListener('paste', onPasteCrop);
                 const rm = bg.querySelector('.rm');
                 if (rm) rm.onclick = async () => {
                     await _supabase.from('config').delete().eq('key', 'avatar_' + currentUserId);
-                    delete avatarMap[currentUserId]; close(); showToast('Photo retirée'); loadGlobalComments();
+                    delete avatarMap[currentUserId]; close(); showToast('Photo par défaut remise'); loadGlobalComments();
                 };
                 bg.querySelector('.go').onclick = async () => {
                     const go = bg.querySelector('.go'); go.disabled = true; go.textContent = '⏳';
@@ -2868,7 +2899,7 @@
 
                     html += `
                         <div id="msg-${c.id}" data-exp="${ephExp || ''}" class="flex items-start gap-2 ${isMe ? 'justify-end' : 'justify-start'} ${same ? 'grp-same' : 'grp-start'}">
-                            ${!isMe ? (!same ? avatarHtml(c.auteur_id, uc, initial) : '<div class="avatar-spacer"></div>') : ''}
+                            ${!isMe ? (!same ? avatarHtml(c.auteur_id, uc, initial, c.auteur) : '<div class="avatar-spacer"></div>') : ''}
                             <div class="group relative flex flex-col ${isMe ? 'items-end' : 'items-start'} bubble-wrap">
                                 ${!same && !isMe ? `<span class="msg-author" style="color:${uc.fg}">${escapeHTML(c.auteur)}</span>` : ''}
                                 <div class="flex items-center gap-1 max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}">
