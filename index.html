@@ -689,6 +689,17 @@
             .msg-bubble.search-cur{outline:3px solid #f59e0b;box-shadow:0 0 0 6px rgba(245,158,11,.25)}
 
             /* ===== GIF ===== */
+            .ui-dlg-bg{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.4);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:dlgIn .15s ease}
+            .ui-dlg{width:min(420px,100%);background:rgba(255,255,255,.97);border-radius:24px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.3);animation:dlgPop .18s ease}
+            .ui-dlg h3{font-size:16px;font-weight:900;color:#0f172a;margin-bottom:6px}
+            .ui-dlg p{font-size:13px;color:#64748b;margin-bottom:10px}
+            .ui-dlg textarea{width:100%;min-height:90px;max-height:240px;resize:vertical;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.05);outline:none;font-size:15px;margin-bottom:12px}
+            .ui-dlg .row{display:flex;gap:8px;justify-content:flex-end}
+            .ui-dlg button{padding:10px 18px;border-radius:14px;font-weight:800;font-size:14px;background:rgba(0,0,0,.06);color:#334155}
+            .ui-dlg button.ok{background:var(--primary-color);color:#fff}
+            .ui-dlg button.danger{background:#ef4444;color:#fff}
+            @keyframes dlgIn{from{opacity:0}to{opacity:1}}
+            @keyframes dlgPop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
             #gif-panel{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;width:min(560px,94vw);height:440px;z-index:60;background:rgba(255,255,255,.97);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}
             #gif-panel.show{display:flex}
             #gif-panel .gp-head{display:flex;gap:8px;padding:12px 12px 6px}
@@ -2766,19 +2777,43 @@ async function markAsSeen(id) {
                 }
             }
 
+            // Boîtes de dialogue intégrées (à la place des fenêtres du navigateur)
+            function uiDialog({ title, text, input, okLabel, danger }) {
+                return new Promise(res => {
+                    const bg = document.createElement('div'); bg.className = 'ui-dlg-bg';
+                    bg.innerHTML = `<div class="ui-dlg"><h3>${escapeHTML(title)}</h3>${text ? `<p>${escapeHTML(text)}</p>` : ''}${input !== undefined ? '<textarea></textarea>' : ''}<div class="row"><button class="cancel">Annuler</button><button class="${danger ? 'danger' : 'ok'} go">${escapeHTML(okLabel || 'OK')}</button></div></div>`;
+                    const ta = bg.querySelector('textarea');
+                    const close = v => { bg.remove(); res(v); };
+                    bg.querySelector('.cancel').onclick = () => close(null);
+                    bg.querySelector('.go').onclick = () => close(ta ? ta.value : true);
+                    bg.addEventListener('mousedown', e => { if (e.target === bg) close(null); });
+                    bg.addEventListener('keydown', e => {
+                        if (e.key === 'Escape') close(null);
+                        if (e.key === 'Enter' && (!ta || !e.shiftKey)) { e.preventDefault(); close(ta ? ta.value : true); }
+                    });
+                    document.body.appendChild(bg);
+                    if (ta) { ta.value = input; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } else bg.querySelector('.go').focus();
+                });
+            }
+
             async function editComment(id, old) {
-                const m = prompt("Modifier :", old);
-                if (m && m !== old) { 
-                    let f = m; if (currentChatType === "private") f = getPrivateTag(currentUserId, assistanceTargetId) + m;
-                    await _supabase.from('commentaires').update({ message: f }).eq('id', id); loadGlobalComments(); 
+                const m = await uiDialog({ title: 'Modifier le message', input: old, okLabel: 'Enregistrer' });
+                if (m && m.trim() && m.trim() !== old) {
+                    const orig = (allMessagesCache.find(x => x.id === id) || {}).message || '';
+                    let f = m.trim();
+                    const eph = orig.match(/\[EPH(?::\d+)?\]/); if (eph) f += eph[0];
+                    const rep = orig.match(/^(?:\[PRIV_ID:[^\]]*\])?(\[REPLY:\d+\])/); if (rep) f = rep[1] + f;
+                    const rea = orig.match(/\[REACTIONS:\{.*?\}\]/); if (rea) f += rea[0];
+                    if (currentChatType === "private") f = getPrivateTag(currentUserId, assistanceTargetId) + f;
+                    await _supabase.from('commentaires').update({ message: f }).eq('id', id); loadGlobalComments();
                 }
             }
 
-            async function deleteComment(id, auteur) { 
-                if (auteur === "Yassine El" && currentUser !== "Yassine El") return; 
-                if (confirm("Supprimer ce message ?")) { 
-                    await _supabase.from('commentaires').update({ is_deleted: true }).eq('id', id); loadGlobalComments(); 
-                } 
+            async function deleteComment(id, auteur) {
+                if (auteur === "Yassine El" && currentUser !== "Yassine El") return;
+                if (await uiDialog({ title: 'Supprimer ce message ?', text: 'Il disparaîtra pour tout le monde.', okLabel: 'Supprimer', danger: true })) {
+                    await _supabase.from('commentaires').update({ is_deleted: true }).eq('id', id); loadGlobalComments();
+                }
             }
 
             async function handleSuppCommand(count) {
@@ -3052,13 +3087,14 @@ async function markAsSeen(id) {
             }
 
             async function deletePrivateConversation() {
-                if (!confirm(`Supprimer toute la discussion avec ${assistanceTargetUser} ?`)) return;
+                if (!(await uiDialog({ title: 'Supprimer la discussion ?', text: `Toute la discussion avec ${assistanceTargetUser} sera supprimée.`, okLabel: 'Supprimer', danger: true }))) return;
+                if (!assistanceTargetId) { showToast('❌ Aucune discussion ouverte.'); return; }
                 const tag = getPrivateTag(currentUserId, assistanceTargetId);
-                const { data: msgs } = await _supabase.from('commentaires').select('id').like('message', `${tag}%`);
-                if (msgs && msgs.length > 0) {
-                    const ids = msgs.map(m => m.id);
-                    await _supabase.from('commentaires').update({ is_deleted: true }).in('id', ids);
-                }
+                // Une seule requête qui touche TOUS les messages (pas de limite de 1000), puis on vérifie
+                const { error } = await _supabase.from('commentaires').update({ is_deleted: true }).like('message', `${tag}%`).eq('is_deleted', false);
+                if (error) { console.error('[Delete convo]', error); showToast('❌ Suppression impossible : ' + error.message); return; }
+                const { count } = await _supabase.from('commentaires').select('id', { count: 'exact', head: true }).like('message', `${tag}%`).eq('is_deleted', false);
+                if (count) { showToast(`❌ ${count} message(s) n'ont pas pu être supprimés.`); loadGlobalComments(); return; }
                 loadGlobalComments();
                 showToast("Discussion supprimée.");
             }
