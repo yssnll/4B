@@ -926,7 +926,7 @@
                     </button>
                     <div class="flex items-center gap-2 bg-blue-100/50 px-3 py-1.5 rounded-full">
                         <span id="welcome-user" class="text-sm font-medium text-blue-700"></span>
-                        <button onclick="openSettings()" class="w-8 h-8 flex items-center justify-center bg-black text-white rounded-full hover:scale-110 transition-transform">
+                        <button id="btn-settings" onclick="openSettings()" class="w-8 h-8 flex items-center justify-center bg-black text-white rounded-full hover:scale-110 transition-transform overflow-hidden">
                             <span class="text-xs">⚙️</span>
                         </button>
                     </div>
@@ -1714,6 +1714,7 @@
                     registerPushNotifications();
                     setupTypingListener();
                     prefetchGifs();
+                    loadAvatars(true);
                     
                 } else { alert("Identifiants incorrects !"); }
             }
@@ -2016,6 +2017,16 @@
                     const m = {}; (data || []).forEach(r => { if (r.value) m[r.key.slice(7)] = r.value; });
                     avatarMap = m;
                 } catch(e) {}
+                refreshHeaderAvatar();
+            }
+            function refreshHeaderAvatar() {
+                const b = document.getElementById('btn-settings'); if (!b) return;
+                const u = avatarMap[currentUserId];
+                b.innerHTML = u ? `<img src="${escapeHTML(u)}" style="width:100%;height:100%;object-fit:cover">` : '<span class="text-xs">⚙️</span>';
+            }
+            function miniAvatar(id, fallback) {
+                const u = avatarMap[id];
+                return u ? `<img src="${escapeHTML(u)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none">` : fallback;
             }
             function showAvatar(id, name) {
                 const u = avatarMap[id]; if (!u) return;
@@ -2053,7 +2064,7 @@
                 const rm = bg.querySelector('.rm');
                 if (rm) rm.onclick = async () => {
                     await _supabase.from('config').delete().eq('key', 'avatar_' + currentUserId);
-                    delete avatarMap[currentUserId]; cleanup(); showToast('Photo par défaut remise'); loadGlobalComments();
+                    delete avatarMap[currentUserId]; refreshHeaderAvatar(); cleanup(); showToast('Photo par défaut remise'); loadGlobalComments();
                 };
             }
             function cropAvatar(file) {
@@ -2102,7 +2113,7 @@
                 const rm = bg.querySelector('.rm');
                 if (rm) rm.onclick = async () => {
                     await _supabase.from('config').delete().eq('key', 'avatar_' + currentUserId);
-                    delete avatarMap[currentUserId]; close(); showToast('Photo par défaut remise'); loadGlobalComments();
+                    delete avatarMap[currentUserId]; refreshHeaderAvatar(); close(); showToast('Photo par défaut remise'); loadGlobalComments();
                 };
                 bg.querySelector('.go').onclick = async () => {
                     const go = bg.querySelector('.go'); go.disabled = true; go.textContent = '⏳';
@@ -2121,7 +2132,7 @@
                         const { data: ex } = await _supabase.from('config').select('key').eq('key', key).maybeSingle();
                         const r = ex ? await _supabase.from('config').update({ value: pu }).eq('key', key) : await _supabase.from('config').insert([{ key, value: pu }]);
                         if (r.error) throw r.error;
-                        avatarMap[currentUserId] = pu; close(); showToast('✅ Photo de profil mise à jour'); loadGlobalComments();
+                        avatarMap[currentUserId] = pu; refreshHeaderAvatar(); close(); showToast('✅ Photo de profil mise à jour'); loadGlobalComments();
                     } catch(e) { console.error(e); showToast('❌ ' + (e.message || e)); go.disabled = false; go.textContent = 'Enregistrer'; }
                 };
             }
@@ -2269,12 +2280,13 @@
 
                 const { data: privateMsgs } = await _supabase.from('commentaires').select('id, message').is('devoir_id', null).like('message', `%${currentUserId}%`);
 
+                await loadAvatars();
                 const list = document.getElementById('private-users-list');
                 list.innerHTML = users.map(u => {
                     const presenceDot = userCanSeePresence
                         ? `<span class="presence-dot ${onlineUsers.has(u.pseudo) ? 'online' : 'offline'}" data-presence-pseudo="${escapeHTML(u.pseudo)}" title="${onlineUsers.has(u.pseudo) ? 'En ligne' : 'Hors ligne'}"></span>`
                         : '';
-                    return `<button onclick="openPrivateChat('${escapeHTML(u.pseudo)}', '${u.id}')" class="w-full p-4 bg-white/60 rounded-2xl border border-white/40 text-left font-bold hover:bg-white transition-all flex justify-between items-center"><span class="flex items-center gap-2">👤 ${escapeHTML(u.pseudo)}${presenceDot}</span><span class="text-xs text-blue-500">Ouvrir</span></button>`;
+                    return `<button onclick="openPrivateChat('${escapeHTML(u.pseudo)}', '${u.id}')" class="w-full p-4 bg-white/60 rounded-2xl border border-white/40 text-left font-bold hover:bg-white transition-all flex justify-between items-center"><span class="flex items-center gap-2">${miniAvatar(u.id, '👤')} ${escapeHTML(u.pseudo)}${presenceDot}</span><span class="text-xs text-blue-500">Ouvrir</span></button>`;
                 }).join('');
                 _updateOnlineCountBadge();
             }
