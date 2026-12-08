@@ -697,10 +697,10 @@
             #gif-panel .gp-tabs{display:flex;gap:6px;padding:0 12px 6px}
             #gif-panel .gp-tabs button{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(0,0,0,.05);color:#475569}
             #gif-panel .gp-tabs button.on{background:var(--primary-color);color:#fff}
-            #gif-grid{flex:1;overflow-y:auto;column-count:3;column-gap:6px;padding:8px 12px 12px}
-            #gif-grid img{width:100%;display:block;margin-bottom:6px;border-radius:10px;cursor:pointer;break-inside:avoid;background:rgba(0,0,0,.05);min-height:60px}
+            #gif-grid{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:120px;gap:6px;padding:8px 12px 12px;align-content:start}
+            #gif-grid img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px;cursor:pointer;background:rgba(0,0,0,.05)}
             #gif-grid img:hover{outline:3px solid var(--primary-color)}
-            #gif-grid .gp-msg{column-span:all;text-align:center;color:#64748b;font-size:13px;padding:30px 10px}
+            #gif-grid .gp-msg{grid-column:1/-1;grid-row:auto;text-align:center;color:#64748b;font-size:13px;padding:30px 10px}
             .msg-bubble.media-only{padding:4px}
             .msg-bubble.media-only .chat-img{margin-bottom:2px;border-radius:14px}
 
@@ -1196,7 +1196,7 @@
                 return { fg: `hsl(${h},55%,34%)`, bg: `hsl(${h},75%,88%)` };
             }
             function _cleanMsgText(m) {
-                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '');
+                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '');
             }
             function closeMsgMenus() { document.querySelectorAll('.msg-menu').forEach(m => m.classList.add('hidden')); }
             function toggleMsgMenu(id, e) {
@@ -1342,15 +1342,36 @@
             // ── Sélecteur de GIF : bibliothèque partagée par toute la classe (aucune clé, aucun service externe) ──
             const GIPHY_API_KEY = 'nnE0YsBHuqySPxrJ4Ad5yxRYTFAXfEJM';
             const _gifCache = {};
-            async function fetchGifList(q) {
+            const _gifOff = {};
+            async function fetchGifList(q, more) {
                 const key = q.toLowerCase();
-                if (_gifCache[key]) return _gifCache[key];
-                const r = await fetch(`https://api.giphy.com/v1/gifs/${q ? 'search' : 'trending'}?api_key=${GIPHY_API_KEY}&limit=30&rating=pg-13&lang=fr${q ? '&q=' + encodeURIComponent(q) : ''}`);
+                if (_gifCache[key] && !more) return _gifCache[key];
+                const off = more ? (_gifOff[key] || 0) : 0;
+                const r = await fetch(`https://api.giphy.com/v1/gifs/${q ? 'search' : 'trending'}?api_key=${GIPHY_API_KEY}&limit=50&offset=${off}&rating=pg-13&lang=fr${q ? '&q=' + encodeURIComponent(q) : ''}`);
                 const j = await r.json();
                 if (!r.ok || !j.data) throw new Error(r.status);
-                const list = j.data.map(g => ({ url: (g.images.downsized || g.images.original).url, preview: (g.images.fixed_width_downsampled || g.images.fixed_width || g.images.original).url }));
-                _gifCache[key] = list;
-                return list;
+                const add = j.data.map(g => ({ url: (g.images.downsized || g.images.original).url, preview: (g.images.fixed_width_downsampled || g.images.fixed_width || g.images.original).url }));
+                _gifOff[key] = off + j.data.length;
+                const seen = new Set((_gifCache[key] || []).map(g => g.url));
+                _gifCache[key] = (_gifCache[key] || []).concat(add.filter(g => !seen.has(g.url)));
+                return _gifCache[key];
+            }
+            let _gifMoreBusy = false;
+            async function gifLoadMore() {
+                if (_gifTab !== 'trend' || _gifMoreBusy) return;
+                const q = document.getElementById('gif-search').value.trim();
+                if (/^https?:/.test(q)) return;
+                _gifMoreBusy = true;
+                try {
+                    const l = await fetchGifList(q, true);
+                    if (_gifTab === 'trend' && document.getElementById('gif-search').value.trim() === q) {
+                        const grid = document.getElementById('gif-grid'), st = grid.scrollTop;
+                        _gifList = l;
+                        grid.innerHTML = l.map((g, i) => `<img src="${escapeHTML(g.preview)}" loading="lazy" onclick="sendGif(${i})">`).join('');
+                        grid.scrollTop = st;
+                    }
+                } catch(e) {}
+                _gifMoreBusy = false;
             }
             let _gifTab = 'trend', _gifList = [], _gifTimer = null;
             function _gifLsKey() { return 'gifs_recent_' + currentUser; }
@@ -1392,7 +1413,8 @@
                 const count = {}, order = [];
                 (data || []).forEach(row => {
                     const m = row.message || '';
-                    if (m.includes('[PRIV_ID')) return;
+                    const pv = m.match(/\[PRIV_ID:([^:\]]+):([^\]]+)\]/);
+                    if (pv && String(pv[1]) !== String(currentUserId) && String(pv[2]) !== String(currentUserId)) return;
                     const urls = (m.match(/https?:\/\/[^\s\]]+/g) || []).concat(row.file_url ? [row.file_url] : []);
                     urls.forEach(u => {
                         if (!/\.gif(\?|$)|giphy\.com|tenor\.com/i.test(u)) return;
@@ -1402,6 +1424,7 @@
                     });
                 });
                 order.sort((a, b) => count[b.preview] - count[a.preview]);
+                gifRecents().forEach(g => { if (!count[g.preview]) { count[g.preview] = 0; order.push({ url: g.url, preview: g.preview }); } });
                 _sharedGifs = order; _sharedAt = Date.now();
                 return order;
             }
@@ -1423,7 +1446,6 @@
                     catch(e) { if (_gifTab === 'trend') grid.innerHTML = '<p class="gp-msg">Impossible de charger les GIF.</p>'; }
                     return;
                 }
-                if (_gifTab === 'recent') { renderGifs(filt(gifRecents()), 'Les GIF que tu envoies sont enregistrés ici.'); return; }
                 if (_sharedGifs) renderGifs(filt(_sharedGifs), 'Aucun GIF ici. Colle un lien de GIF dans le chat : il sera ajouté pour toute la classe.');
                 else grid.innerHTML = '<p class="gp-msg">Chargement…</p>';
                 try {
@@ -1436,6 +1458,7 @@
             function sendGif(i) {
                 const g = _gifList[i]; if (!g) return;
                 saveGifRecent(g.url, g.preview);
+                _sharedGifs = [g].concat((_sharedGifs || []).filter(x => x.preview !== g.preview));
                 document.getElementById('gif-panel').classList.remove('show');
                 const input = document.getElementById('global-comment-text');
                 const oldText = input.value, oldFiles = selectedFiles;
@@ -1448,17 +1471,28 @@
                 const p = document.createElement('div');
                 p.id = 'gif-panel';
                 p.innerHTML = `<div class="gp-head"><input id="gif-search" type="text" placeholder="Rechercher ou coller un lien GIF…" autocomplete="off"><button onclick="toggleGifPanel()">✕</button></div>
-                    <div class="gp-tabs"><button data-t="trend" class="on">🔥 Tendances</button><button data-t="class">👥 Classe</button><button data-t="recent">🕒 Mes GIFs</button></div>
+                    <div class="gp-tabs"><button data-t="trend" class="on">🔥 Tendances</button><button data-t="class">⭐ Enregistrés</button></div>
                     <div id="gif-grid"></div>`;
                 p.addEventListener('click', e => e.stopPropagation());
+                p.querySelector('#gif-grid').addEventListener('scroll', e => { const g = e.target; if (g.scrollTop + g.clientHeight > g.scrollHeight - 300) gifLoadMore(); });
                 modal.appendChild(p);
                 p.querySelectorAll('.gp-tabs button').forEach(b => b.onclick = () => setGifTab(b.dataset.t));
                 p.querySelector('#gif-search').addEventListener('input', () => {
                     clearTimeout(_gifTimer);
-                    _gifTimer = setTimeout(() => { if (_gifTab === 'recent') setGifTab('trend'); else loadGifs(); }, 220);
+                    _gifTimer = setTimeout(() => { loadGifs(); }, 220);
                 });
                 document.addEventListener('click', () => p.classList.remove('show'));
             })();
+
+            // Messages éphémères : disparition à l'heure prévue, sans recharger
+            setInterval(() => {
+                const now = Date.now(), gone = [];
+                document.querySelectorAll('[data-exp]').forEach(el => {
+                    const e = +el.dataset.exp;
+                    if (e && e < now) { el.style.transition = 'opacity .4s'; el.style.opacity = '0'; gone.push(+el.id.replace('msg-', '')); setTimeout(() => el.remove(), 400); }
+                });
+                if (gone.length) _supabase.from('commentaires').update({ is_deleted: true }).in('id', gone).then(() => {});
+            }, 10000);
 
             function showToast(text) {
                 const container = document.getElementById('toast-container');
@@ -2514,6 +2548,7 @@
                 }
 
                 let html = ""; let lastAid = ""; let lastDay = "";
+                const ephExpired = [], ephStart = [];
                 const unseenIds = []; // collecte des IDs à marquer vus en batch
                 msgs.forEach((c, idx) => {
                     const dayKey = new Date(c.created_at).toDateString();
@@ -2550,6 +2585,11 @@
 
                     let rawMsg = c.message || "";
                     rawMsg = rawMsg.replace(/\[PRIV_ID:.*?\]/, "");
+                    let isEph = false, ephExp = null;
+                    const em = rawMsg.match(/\[EPH(?::(\d+))?\]/);
+                    if (em) { isEph = true; rawMsg = rawMsg.replace(em[0], ''); if (em[1]) ephExp = +em[1]; }
+                    if (isEph && ephExp && ephExp < Date.now()) { ephExpired.push(c.id); return; }
+                    if (isEph && !ephExp && String(c.auteur_id) !== String(currentUserId)) ephStart.push(c);
 
                     let replyHtml = "";
                     const replyMatch = rawMsg.match(/^\[REPLY:(\d+)\]/);
@@ -2628,7 +2668,7 @@
                         ${(canDel || isMe) && !c.is_deleted ? `<button class="danger" onclick="event.stopPropagation();deleteById(${c.id})">🗑️ Supprimer</button>` : ''}`;
 
                     html += `
-                        <div id="msg-${c.id}" class="flex items-start gap-2 ${isMe ? 'justify-end' : 'justify-start'} ${same ? 'grp-same' : 'grp-start'}">
+                        <div id="msg-${c.id}" data-exp="${ephExp || ''}" class="flex items-start gap-2 ${isMe ? 'justify-end' : 'justify-start'} ${same ? 'grp-same' : 'grp-start'}">
                             ${!isMe ? (!same ? `<div class="avatar" style="background:${uc.bg};color:${uc.fg}">${escapeHTML(initial)}</div>` : '<div class="avatar-spacer"></div>') : ''}
                             <div class="group relative flex flex-col ${isMe ? 'items-end' : 'items-start'} bubble-wrap">
                                 ${!same && !isMe ? `<span class="msg-author" style="color:${uc.fg}">${escapeHTML(c.auteur)}</span>` : ''}
@@ -2638,7 +2678,7 @@
                                         ${replyHtml}
                                         ${fileHtml}
                                         ${displayText ? `<span class="break-words">${escapeHTML(displayText)}</span>` : ''}${detectedUrl && !imgUrl ? linkCardHtml(detectedUrl) : ''}
-                                        <span class="msg-time ${isMe ? 'text-blue-100' : 'text-gray-500'}">${time}</span>${reactionsHtml}
+                                        <span class="msg-time ${isMe ? 'text-blue-100' : 'text-gray-500'}">${isEph ? '⏱️ ' : ''}${time}</span>${reactionsHtml}
                                         ${vuesHtml}
                                     </div>
                                     <div class="msg-menu-wrap">
@@ -2660,6 +2700,12 @@
                 });
 
                 cont.innerHTML = html;
+                if (ephExpired.length) _supabase.from('commentaires').update({ is_deleted: true }).in('id', ephExpired).then(() => {});
+                if (!isHistoryMode && markSeen) ephStart.forEach(c => {
+                    const exp = Date.now() + 300000;
+                    _supabase.from('commentaires').update({ message: c.message.replace('[EPH]', `[EPH:${exp}]`) }).eq('id', c.id).then(() => {});
+                    const el = document.getElementById('msg-' + c.id); if (el) el.dataset.exp = exp;
+                });
                 pendingSends.forEach(p => cont.appendChild(p));
                 if (isFirst) {
                     const sep = document.getElementById('unread-separator');
@@ -2793,8 +2839,11 @@ async function markAsSeen(id) {
             // on affiche une bulle "envoi…" et le reste se fait en arrière-plan.
             function sendGlobalComment() {
                 const input = document.getElementById('global-comment-text');
-                const m = input.value.trim();
+                let m = input.value.trim();
                 const files = selectedFiles.slice();
+                // /E à la fin = message éphémère (disparaît 5 min après lecture)
+                let eph = false;
+                if (/(^|\s)\/e$/i.test(m) && !m.startsWith('/supp ')) { eph = true; m = m.replace(/\s*\/e$/i, '').trim(); }
                 if (!m && !files.length) return;
                 if (!files.length && /^https?:\/\/\S+$/.test(m)) { const iu = resolveImageUrl(m); if (iu && /gif|giphy|tenor/i.test(m)) saveGifRecent(m, iu); }
                 // 2e clic / 2e Entrée : champ déjà vide → rien
@@ -2816,15 +2865,15 @@ async function markAsSeen(id) {
                 const cont = document.getElementById('global-comments-container');
                 const pend = document.createElement('div');
                 pend.className = 'flex flex-col items-end mt-2';
-                pend.innerHTML = `<div class="liquid-bubble-me text-white rounded-2xl rounded-tr-none p-3 px-4 shadow-sm opacity-60 max-w-full"><span class="break-words">${files.length ? '📎 ' + files.map(f => escapeHTML(f.name)).join(', ') + '<br>' : ''}${escapeHTML(m)}</span><div class="text-[9px] font-bold mt-1">⏳ envoi…</div></div>`;
+                pend.innerHTML = `<div class="liquid-bubble-me text-white rounded-2xl rounded-tr-none p-3 px-4 shadow-sm opacity-60 max-w-full"><span class="break-words">${files.length ? '📎 ' + files.map(f => escapeHTML(f.name)).join(', ') + '<br>' : ''}${escapeHTML(m)}</span><div class="text-[9px] font-bold mt-1">${eph ? '⏱️ ' : ''}⏳ envoi…</div></div>`;
                 pendingSends.add(pend);
                 cont.appendChild(pend); cont.scrollTop = cont.scrollHeight;
 
                 (async () => {
                     const failed = []; let textOk = true;
-                    if (!files.length) textOk = await doSend({ m, file: null, reply, chatType, targetId, targetUser });
+                    if (!files.length) textOk = await doSend({ m, file: null, reply, chatType, targetId, targetUser, eph });
                     else for (let i = 0; i < files.length; i++) {
-                        const ok = await doSend({ m: i === 0 ? m : '', file: files[i], reply: i === 0 ? reply : null, chatType, targetId, targetUser });
+                        const ok = await doSend({ m: i === 0 ? m : '', file: files[i], reply: i === 0 ? reply : null, chatType, targetId, targetUser, eph: eph && i === 0 });
                         if (!ok) { failed.push(files[i]); if (i === 0) textOk = false; }
                     }
                     pendingSends.delete(pend); pend.remove();
@@ -2833,13 +2882,13 @@ async function markAsSeen(id) {
                 })();
             }
 
-            async function doSend({ m, file, reply, chatType, targetId, targetUser }) {
+            async function doSend({ m, file, reply, chatType, targetId, targetUser, eph }) {
                 try {
                     if (file && file.size > MAX_FILE_MB * 1024 * 1024) { showToast(`❌ Fichier trop lourd (max ${MAX_FILE_MB} Mo).`); return false; }
 
                     let finalMsg = chatType === "private" ? getPrivateTag(currentUserId, targetId) : "";
                     if (reply) finalMsg += `[REPLY:${reply.id}]`;
-                    finalMsg += m;
+                    finalMsg += m + (eph ? '[EPH]' : '');
 
                     // Ban + mute + upload EN PARALLÈLE (au lieu de l'un après l'autre)
                     const banP = _supabase.from('utilisateurs').select('banned_until').eq('id', currentUserId).single();
