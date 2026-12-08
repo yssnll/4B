@@ -754,6 +754,26 @@
             .av-row button{padding:10px 16px;border-radius:14px;font-weight:800;font-size:14px;background:rgba(0,0,0,.06);color:#334155}
             .av-row button.ok{background:var(--primary-color);color:#fff}
             .av-row button.danger{color:#dc2626}
+            .fwd-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;margin-bottom:5px;background:rgba(15,23,42,.12);color:#334155}
+            .is-me .fwd-tag{background:rgba(255,255,255,.25);color:#fff}
+            .fw-box{width:min(400px,100%);max-height:88dvh;display:flex;flex-direction:column;background:rgba(255,255,255,.98);border-radius:28px;padding:18px;box-shadow:0 28px 80px rgba(0,0,0,.35);animation:dlgPop .18s ease}
+            .fw-box h3{font-size:18px;font-weight:900;color:#0f172a;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+            .fw-prev{border-left:4px solid var(--primary-color);background:rgba(37,99,235,.07);border-radius:14px;padding:8px 12px;margin-bottom:10px;font-size:13px;color:#334155;max-height:64px;overflow:hidden}
+            .fw-prev b{display:block;font-size:11px;color:var(--primary-color);margin-bottom:1px}
+            .fw-search{width:100%;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.05);outline:none;font-size:14px;margin-bottom:8px}
+            .fw-list{flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px}
+            .fw-row{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:16px;background:rgba(0,0,0,.035);cursor:pointer;transition:all .15s;border:2px solid transparent}
+            .fw-row:hover{background:rgba(37,99,235,.08)}
+            .fw-row.sel{background:rgba(37,99,235,.12);border-color:var(--primary-color)}
+            .fw-av{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden}
+            .fw-av img{width:100%;height:100%;object-fit:cover}
+            .fw-name{flex:1;font-weight:800;color:#0f172a;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+            .fw-chk{width:24px;height:24px;border-radius:50%;border:2px solid #cbd5e1;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:900;transition:all .15s}
+            .fw-row.sel .fw-chk{background:var(--primary-color);border-color:var(--primary-color)}
+            .fw-foot{display:flex;gap:8px;margin-top:12px}
+            .fw-foot button{padding:12px 18px;border-radius:16px;font-weight:800;font-size:14px;background:rgba(0,0,0,.06);color:#334155}
+            .fw-foot .go{flex:1;background:var(--primary-color);color:#fff;transition:opacity .15s}
+            .fw-foot .go:disabled{opacity:.4}
             #gif-panel{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;width:min(560px,94vw);height:440px;z-index:60;background:rgba(255,255,255,.97);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}
             #gif-panel.show{display:flex}
             #gif-panel .gp-head{display:flex;gap:8px;padding:12px 12px 6px}
@@ -1264,7 +1284,7 @@
                 return { fg: `hsl(${h},55%,34%)`, bg: `hsl(${h},75%,88%)` };
             }
             function _cleanMsgText(m) {
-                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '');
+                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '');
             }
             function closeMsgMenus() { document.querySelectorAll('.msg-menu').forEach(m => m.classList.add('hidden')); }
             function toggleMsgMenu(id, e, anchor) {
@@ -1487,6 +1507,63 @@
             }
             function togglePlusPop(e) { e.stopPropagation(); const p = document.getElementById('plus-pop'); p.classList.toggle('show'); document.getElementById('btn-plus').classList.toggle('open', p.classList.contains('show')); }
             document.addEventListener('click', () => { const p = document.getElementById('plus-pop'); if (p) { p.classList.remove('show'); const b = document.getElementById('btn-plus'); if (b) b.classList.remove('open'); } });
+            // ── Transférer un message à une ou plusieurs personnes (solo) ──
+            function forwardById(id) { closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (m) openForward(m); }
+            async function openForward(m) {
+                const [{ data: users }] = await Promise.all([
+                    _supabase.from('utilisateurs').select('id, pseudo').neq('id', currentUserId).eq('has_private_access', true).order('pseudo'),
+                    loadAvatars()
+                ]);
+                const text = _cleanMsgText(m).trim();
+                const fwm = (m.message || '').match(/\[FWD:([^\]]*)\]/);
+                const origin = fwm ? fwm[1] : m.auteur;
+                const sel = new Set();
+                const bg = document.createElement('div'); bg.className = 'av-bg';
+                bg.innerHTML = `<div class="fw-box"><h3>↪️ Transférer à…</h3>
+                    <div class="fw-prev"><b>${escapeHTML(origin)}</b>${escapeHTML(text || (m.file_url ? '📎 Fichier joint' : ''))}</div>
+                    <input class="fw-search" placeholder="Rechercher une personne…">
+                    <div class="fw-list"></div>
+                    <div class="fw-foot"><button class="cancel">Annuler</button><button class="go" disabled>Envoyer</button></div></div>`;
+                document.body.appendChild(bg);
+                const list = bg.querySelector('.fw-list'), go = bg.querySelector('.go'), search = bg.querySelector('.fw-search');
+                const render = () => {
+                    const q = search.value.trim().toLowerCase();
+                    const arr = (users || []).filter(u => !q || u.pseudo.toLowerCase().includes(q));
+                    list.innerHTML = arr.length ? arr.map(u => {
+                        const uc = userColor(u.pseudo), ini = (Array.from(u.pseudo.trim())[0] || '?').toUpperCase();
+                        const av = avatarMap[u.id] ? `<img src="${escapeHTML(avatarMap[u.id])}">` : escapeHTML(ini);
+                        return `<div class="fw-row ${sel.has(String(u.id)) ? 'sel' : ''}" data-id="${escapeHTML(String(u.id))}"><div class="fw-av" style="background:${uc.bg};color:${uc.fg}">${av}</div><div class="fw-name">${escapeHTML(u.pseudo)}</div><div class="fw-chk">${sel.has(String(u.id)) ? '✓' : ''}</div></div>`;
+                    }).join('') : '<p style="text-align:center;color:#64748b;font-size:13px;padding:24px">Personne trouvé.</p>';
+                    go.disabled = !sel.size;
+                    go.textContent = sel.size ? `Envoyer à ${sel.size} personne${sel.size > 1 ? 's' : ''}` : 'Choisis une personne';
+                };
+                list.addEventListener('click', e => {
+                    const r = e.target.closest('.fw-row'); if (!r) return;
+                    const id = r.dataset.id; sel.has(id) ? sel.delete(id) : sel.add(id); render();
+                });
+                search.addEventListener('input', render);
+                const close = () => bg.remove();
+                bg.querySelector('.cancel').onclick = close;
+                bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
+                render(); search.focus();
+                go.onclick = async () => {
+                    go.disabled = true; go.textContent = '⏳ Envoi…';
+                    const tag = `[FWD:${String(origin).replace(/[\[\]]/g, '')}]`;
+                    let ok = 0;
+                    for (const uid of sel) {
+                        try {
+                            const { data: muted } = await _supabase.from('mutes').select('*').eq('muter_id', uid).eq('muted_id', currentUserId).maybeSingle();
+                            if (muted) continue;
+                            const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: getPrivateTag(currentUserId, uid) + tag + text, file_url: m.file_url || null }]);
+                            if (!error) { ok++; triggerPushToUser(uid, `Message de ${currentUser}`, ('↪️ ' + (text || 'Fichier')).substring(0, 100)); }
+                        } catch(e) { console.error('[Forward]', e); }
+                    }
+                    close();
+                    showToast(ok ? `↪️ Transféré à ${ok} personne${ok > 1 ? 's' : ''}` : '❌ Transfert impossible');
+                    if (currentChatType === 'private') loadGlobalComments();
+                };
+            }
+
             function toggleGifPanel(e) {
                 if (e) e.stopPropagation();
                 const pp = document.getElementById('plus-pop'); if (pp) pp.classList.remove('show'); const pb = document.getElementById('btn-plus'); if (pb) pb.classList.remove('open');
@@ -2395,7 +2472,7 @@
                     return;
                 }
                 list.innerHTML = privateUnreadList.map(n => {
-                    const cleanMsg = n.message.replace(/\[PRIV_ID:.*?\]/, "").substring(0, 30) + "...";
+                    const cleanMsg = n.message.replace(/\[PRIV_ID:.*?\]/, "").replace(/\[FWD:[^\]]*\]/, "↪️ ").substring(0, 30) + "...";
                     return `<div class="p-4 bg-white/60 rounded-2xl border border-white/40 flex justify-between items-start gap-2 modal-animate"><div class="flex-1 cursor-pointer" onclick="document.getElementById('bell-modal').classList.add('hidden'); openPrivateChat('${escapeHTML(n.auteur)}', '${n.auteur_id}')"><p class="text-[10px] font-black text-blue-600 uppercase mb-1">${escapeHTML(n.auteur)}</p><p class="text-xs text-gray-700 font-medium">${escapeHTML(cleanMsg)}</p></div><button onclick="dismissBellNotif(${n.id})" class="p-1 text-gray-300 hover:text-red-500 transition-colors">✕</button></div>`;
                 }).join('');
             }
@@ -2827,6 +2904,9 @@
 
                     let rawMsg = c.message || "";
                     rawMsg = rawMsg.replace(/\[PRIV_ID:.*?\]/, "");
+                    let fwdName = null;
+                    const fwm = rawMsg.match(/\[FWD:([^\]]*)\]/);
+                    if (fwm) { fwdName = fwm[1]; rawMsg = rawMsg.replace(fwm[0], ''); }
                     let isEph = false, ephExp = null;
                     const em = rawMsg.match(/\[EPH(?::(\d+))?\]/);
                     if (em) { isEph = true; rawMsg = rawMsg.replace(em[0], ''); if (em[1]) ephExp = +em[1]; }
@@ -2904,7 +2984,7 @@
 
                     const menuItems = `
                         <button onclick="event.stopPropagation();replyById(${c.id})">↩️ Répondre</button>
-                        <button onclick="event.stopPropagation();copyById(${c.id})">📋 Copier</button>
+                        <button onclick="event.stopPropagation();forwardById(${c.id})">↪️ Transférer</button>
                         <div class="quick-react">${['❤️','👍','😂','😮','😢','🙏'].map(e => `<button onclick="event.stopPropagation();quickReact(${c.id},'${e}')">${e}</button>`).join('')}<button onclick="reactById(${c.id}, event)" title="Plus">＋</button></div>
                         ${canPin ? `<button onclick="event.stopPropagation();pinById(${c.id})">📌 ${c.is_pinned ? 'Désépingler' : 'Épingler'}</button>` : ''}
                         ${isMe && !c.is_deleted ? `<button onclick="event.stopPropagation();editById(${c.id})">✏️ Modifier</button>` : ''}
@@ -2918,6 +2998,7 @@
                                 <div class="flex items-center gap-1 max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}">
                                     <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" ondblclick="quickReact(${c.id},'❤️')" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${isMe ? 'is-me' : 'is-other'} ${(!displayText && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
                                         ${deletedTag}
+                                        ${fwdName !== null ? `<div class="fwd-tag">↪️ Transféré · de ${escapeHTML(fwdName)}</div>` : ''}
                                         ${replyHtml}
                                         ${fileHtml}
                                         ${displayText ? `<span class="break-words">${escapeHTML(displayText)}</span>` : ''}${detectedUrl && !imgUrl ? linkCardHtml(detectedUrl) : ''}
