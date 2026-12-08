@@ -742,6 +742,18 @@
             }
             #chat-modal .show-m{display:none}
             @media (max-width:640px){#chat-modal .show-m{display:inline}}
+            .av-bg{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:14px}
+            .av-box{width:min(360px,100%);background:rgba(255,255,255,.98);border-radius:26px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:center}
+            .av-box h3{font-size:17px;font-weight:900;color:#0f172a;margin-bottom:2px}
+            .av-box .sub{font-size:12px;color:#64748b;margin-bottom:10px}
+            .av-stage{position:relative;width:280px;height:280px;margin:0 auto 12px;border-radius:18px;overflow:hidden;background:#0f172a;touch-action:none;cursor:grab;user-select:none;max-width:100%}
+            .av-stage img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;-webkit-user-drag:none}
+            .av-circle{position:absolute;left:20px;top:20px;width:240px;height:240px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 400px rgba(0,0,0,.6);pointer-events:none}
+            .av-box input[type=range]{width:100%;margin:2px 0 12px}
+            .av-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+            .av-row button{padding:10px 16px;border-radius:14px;font-weight:800;font-size:14px;background:rgba(0,0,0,.06);color:#334155}
+            .av-row button.ok{background:var(--primary-color);color:#fff}
+            .av-row button.danger{color:#dc2626}
             #gif-panel{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;width:min(560px,94vw);height:440px;z-index:60;background:rgba(255,255,255,.97);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}
             #gif-panel.show{display:flex}
             #gif-panel .gp-head{display:flex;gap:8px;padding:12px 12px 6px}
@@ -954,6 +966,7 @@
             <div class="glass-card w-full max-w-sm p-8 rounded-[2.5rem] modal-animate">
                 <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">⚙️ Paramètres</h2>
                 <div class="space-y-4">
+                    <button onclick="openAvatarEditor()" class="w-full p-4 bg-white/60 rounded-2xl font-bold text-left hover:bg-white transition-all">🖼️ Changer ma photo de profil</button>
                     <button onclick="changePseudo()" class="w-full p-4 bg-white/60 rounded-2xl font-bold text-left hover:bg-white transition-all">👤 Changer de pseudo</button>
                     <button onclick="changePwd()" class="w-full p-4 bg-white/60 rounded-2xl font-bold text-left hover:bg-white transition-all">🔑 Changer de mot de passe</button>
                     <div class="p-4 bg-white/60 rounded-2xl">
@@ -1993,6 +2006,94 @@
 
             function closeMembersPanel() { document.getElementById('members-modal').classList.add('hidden'); }
 
+            // ── Photo de profil (choix de l'image + cadrage au zoom, cercle = partie visible) ──
+            let avatarMap = {}, _avAt = 0;
+            async function loadAvatars(force) {
+                if (!force && Date.now() - _avAt < 60000) return;
+                _avAt = Date.now();
+                try {
+                    const { data } = await _supabase.from('config').select('key, value').like('key', 'avatar_%');
+                    const m = {}; (data || []).forEach(r => { if (r.value) m[r.key.slice(7)] = r.value; });
+                    avatarMap = m;
+                } catch(e) {}
+            }
+            function avatarHtml(id, uc, initial) {
+                const u = avatarMap[id];
+                return u ? `<div class="avatar" style="padding:0;overflow:hidden"><img src="${escapeHTML(u)}" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>`
+                         : `<div class="avatar" style="background:${uc.bg};color:${uc.fg}">${escapeHTML(initial)}</div>`;
+            }
+            function openAvatarEditor() {
+                const pick = document.createElement('input'); pick.type = 'file'; pick.accept = 'image/*';
+                pick.onchange = () => { const f = pick.files[0]; if (f) cropAvatar(f); };
+                pick.click();
+            }
+            function cropAvatar(file) {
+                const S = 280, C = 240, O = 20;
+                const bg = document.createElement('div'); bg.className = 'av-bg';
+                bg.innerHTML = `<div class="av-box"><h3>Photo de profil</h3><div class="sub">Déplace et zoome : seule la partie dans le cercle sera visible.</div>
+                    <div class="av-stage"><img><div class="av-circle"></div></div>
+                    <input type="range" min="1" max="5" step="0.01" value="1">
+                    <div class="av-row"><button class="cancel">Annuler</button><button class="change">Autre photo</button>${avatarMap[currentUserId] ? '<button class="danger rm">Retirer</button>' : ''}<button class="ok go">Enregistrer</button></div></div>`;
+                document.body.appendChild(bg);
+                const stage = bg.querySelector('.av-stage'), img = bg.querySelector('img'), rng = bg.querySelector('input');
+                let nw = 0, nh = 0, base = 1, z = 1, x = 0, y = 0;   // x,y = décalage du centre de l'image par rapport au centre du cadre
+                const url = URL.createObjectURL(file);
+                const clamp = () => {
+                    const w = nw * base * z, h = nh * base * z;
+                    x = Math.max(-(w - C) / 2, Math.min((w - C) / 2, x));
+                    y = Math.max(-(h - C) / 2, Math.min((h - C) / 2, y));
+                };
+                const draw = () => {
+                    clamp();
+                    const s = base * z;
+                    img.style.transform = `translate(${S / 2 + x - nw * s / 2}px, ${S / 2 + y - nh * s / 2}px) scale(${s})`;
+                    rng.value = z;
+                };
+                const setZoom = nz => { z = Math.max(1, Math.min(5, nz)); draw(); };
+                img.onload = () => { nw = img.naturalWidth; nh = img.naturalHeight; base = C / Math.min(nw, nh); draw(); };
+                img.src = url;
+                rng.oninput = () => setZoom(+rng.value);
+                stage.addEventListener('wheel', e => { e.preventDefault(); setZoom(z * (e.deltaY < 0 ? 1.08 : 0.93)); }, { passive: false });
+                const ptr = new Map(); let pd = 0;
+                stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pd = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+                stage.addEventListener('pointermove', e => {
+                    if (!ptr.has(e.pointerId)) return;
+                    const prev = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+                    if (ptr.size === 2) { const [a, b] = [...ptr.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) setZoom(z * d / pd); pd = d; }
+                    else { x += e.clientX - prev[0]; y += e.clientY - prev[1]; draw(); }
+                });
+                const up = e => { ptr.delete(e.pointerId); pd = 0; };
+                stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+                const close = () => { URL.revokeObjectURL(url); bg.remove(); };
+                bg.querySelector('.cancel').onclick = close;
+                bg.querySelector('.change').onclick = () => { close(); openAvatarEditor(); };
+                const rm = bg.querySelector('.rm');
+                if (rm) rm.onclick = async () => {
+                    await _supabase.from('config').delete().eq('key', 'avatar_' + currentUserId);
+                    delete avatarMap[currentUserId]; close(); showToast('Photo retirée'); loadGlobalComments();
+                };
+                bg.querySelector('.go').onclick = async () => {
+                    const go = bg.querySelector('.go'); go.disabled = true; go.textContent = '⏳';
+                    try {
+                        const out = 320, f = out / C, s = base * z;
+                        const cv = document.createElement('canvas'); cv.width = cv.height = out;
+                        const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, out, out);
+                        g.imageSmoothingQuality = 'high';
+                        g.drawImage(img, (S / 2 + x - nw * s / 2 - O) * f, (S / 2 + y - nh * s / 2 - O) * f, nw * s * f, nh * s * f);
+                        const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+                        const name = `avatar_${currentUserId}_${Date.now()}.jpg`;
+                        const up = await _supabase.storage.from('chat-attachments').upload(name, blob, { contentType: 'image/jpeg', upsert: false });
+                        if (up.error) throw up.error;
+                        const pu = _supabase.storage.from('chat-attachments').getPublicUrl(name).data.publicUrl;
+                        const key = 'avatar_' + currentUserId;
+                        const { data: ex } = await _supabase.from('config').select('key').eq('key', key).maybeSingle();
+                        const r = ex ? await _supabase.from('config').update({ value: pu }).eq('key', key) : await _supabase.from('config').insert([{ key, value: pu }]);
+                        if (r.error) throw r.error;
+                        avatarMap[currentUserId] = pu; close(); showToast('✅ Photo de profil mise à jour'); loadGlobalComments();
+                    } catch(e) { console.error(e); showToast('❌ ' + (e.message || e)); go.disabled = false; go.textContent = 'Enregistrer'; }
+                };
+            }
+
             async function changePseudo() {
                 const newPseudo = prompt("Nouveau pseudo :", currentUser);
                 if (newPseudo && newPseudo.trim() !== "" && newPseudo !== currentUser) {
@@ -2630,6 +2731,7 @@
                 // vuesIds = dbSeenIds + localStorage → sert uniquement à l'affichage (séparateur non-lus)
                 const vuesIds = new Set([...dbSeenIds, ..._lsSeenLoad()]);
                 allMessagesCache = msgs;
+                await loadAvatars();
 
                 // Trouver le premier message non lu (pas de moi, pas système)
                 if (isFirst) {
@@ -2766,7 +2868,7 @@
 
                     html += `
                         <div id="msg-${c.id}" data-exp="${ephExp || ''}" class="flex items-start gap-2 ${isMe ? 'justify-end' : 'justify-start'} ${same ? 'grp-same' : 'grp-start'}">
-                            ${!isMe ? (!same ? `<div class="avatar" style="background:${uc.bg};color:${uc.fg}">${escapeHTML(initial)}</div>` : '<div class="avatar-spacer"></div>') : ''}
+                            ${!isMe ? (!same ? avatarHtml(c.auteur_id, uc, initial) : '<div class="avatar-spacer"></div>') : ''}
                             <div class="group relative flex flex-col ${isMe ? 'items-end' : 'items-start'} bubble-wrap">
                                 ${!same && !isMe ? `<span class="msg-author" style="color:${uc.fg}">${escapeHTML(c.auteur)}</span>` : ''}
                                 <div class="flex items-center gap-1 max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}">
