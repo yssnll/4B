@@ -731,6 +731,15 @@
                 .msg-bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
                 .msg-menu{position:fixed;z-index:200}
             }
+            #btn-plus,#plus-pop{display:none}
+            @media (max-width:700px),(pointer:coarse){
+                #chat-modal label:has(#chat-file),#btn-gif{display:none!important}
+                #btn-plus{display:flex;align-items:center;justify-content:center;width:40px;flex:none;border-radius:16px;background:rgba(255,255,255,.55);font-size:24px;font-weight:900;color:#475569;transition:transform .2s}
+                #btn-plus.open{transform:rotate(45deg)}
+                #plus-pop.show{display:flex;flex-direction:column;position:absolute;left:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:70;background:rgba(255,255,255,.97);border-radius:16px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+                #plus-pop button{padding:10px 16px;border-radius:11px;font-weight:800;font-size:14px;text-align:left;color:#1e293b}
+                #plus-pop button:active{background:rgba(37,99,235,.1)}
+            }
             #chat-modal .show-m{display:none}
             @media (max-width:640px){#chat-modal .show-m{display:inline}}
             #gif-panel{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;width:min(560px,94vw);height:440px;z-index:60;background:rgba(255,255,255,.97);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}
@@ -1070,6 +1079,8 @@
                         <button onclick="clearFile()" class="text-red-500 font-black px-2">✕</button>
                     </div>
                     <div class="flex gap-3">
+                        <button id="btn-plus" type="button" onclick="togglePlusPop(event)" title="Fichier / GIF">＋</button>
+                        <div id="plus-pop"><button type="button" onclick="document.getElementById('chat-file').click()">📎 Fichier</button><button type="button" onclick="toggleGifPanel(event)">GIF</button></div>
                         <label class="p-4 bg-white/50 rounded-2xl cursor-pointer hover:bg-white/80 transition-all flex items-center justify-center">
                             <input type="file" id="chat-file" class="hidden" multiple onchange="handleFileSelect()">
                             <span class="text-xl">📎</span>
@@ -1461,8 +1472,11 @@
                     localStorage.setItem(_gifLsKey(), JSON.stringify(a.slice(0, 80)));
                 } catch(e) {}
             }
+            function togglePlusPop(e) { e.stopPropagation(); const p = document.getElementById('plus-pop'); p.classList.toggle('show'); document.getElementById('btn-plus').classList.toggle('open', p.classList.contains('show')); }
+            document.addEventListener('click', () => { const p = document.getElementById('plus-pop'); if (p) { p.classList.remove('show'); const b = document.getElementById('btn-plus'); if (b) b.classList.remove('open'); } });
             function toggleGifPanel(e) {
                 if (e) e.stopPropagation();
+                const pp = document.getElementById('plus-pop'); if (pp) pp.classList.remove('show'); const pb = document.getElementById('btn-plus'); if (pb) pb.classList.remove('open');
                 const p = document.getElementById('gif-panel');
                 p.classList.toggle('show');
                 if (p.classList.contains('show')) { setGifTab('trend'); document.getElementById('gif-search').focus(); }
