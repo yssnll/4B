@@ -2369,9 +2369,9 @@
                 await _supabase.from('commentaires').update({ is_pinned: !state }).eq('id', id); loadGlobalComments();
             }
 
-            function toggleViews(id) {
+            function toggleViews(id, ev) {
                 // Téléphone : un simple appui sur la bulle ouvre le menu
-                if (window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches) { toggleMsgMenu(id, { stopPropagation() {} }); return; }
+                if (window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches) { toggleMsgMenu(id, ev || { stopPropagation() {} }); return; }
                 const el = document.querySelector(`#msg-${id} .seen-list`); if (el) el.style.display = (el.style.display === 'block') ? 'none' : 'block'; }
 
             function initiateReply(id, auteur, message) {
@@ -2756,7 +2756,7 @@
                             <div class="group relative flex flex-col ${isMe ? 'items-end' : 'items-start'} bubble-wrap">
                                 ${!same && !isMe ? `<span class="msg-author" style="color:${uc.fg}">${escapeHTML(c.auteur)}</span>` : ''}
                                 <div class="flex items-center gap-1 max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}">
-                                    <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id})" ondblclick="quickReact(${c.id},'❤️')" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${isMe ? 'is-me' : 'is-other'} ${(!displayText && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
+                                    <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" ondblclick="quickReact(${c.id},'❤️')" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${isMe ? 'is-me' : 'is-other'} ${(!displayText && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
                                         ${deletedTag}
                                         ${replyHtml}
                                         ${fileHtml}
