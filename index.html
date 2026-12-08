@@ -2034,7 +2034,7 @@
                 const bg = document.createElement('div'); bg.className = 'av-bg';
                 bg.innerHTML = `<div class="av-box"><h3>Photo de profil</h3><div class="sub">Colle une image (Ctrl+V), glisse-la ici, ou choisis un fichier.</div>
                     <div class="av-drop" style="border:2px dashed #94a3b8;border-radius:18px;padding:28px 12px;margin-bottom:12px;color:#64748b;font-weight:800;font-size:14px;cursor:pointer">📋 Colle ou glisse une image ici</div>
-                    <div class="av-row"><button class="cancel">Annuler</button><button class="ok pick">📁 Choisir un fichier</button>${avatarMap[currentUserId] ? '<button class="danger rm">↩ Par défaut</button>' : ''}</div></div>`;
+                    <div class="av-row"><button class="cancel">Annuler</button><button class="ok pick">📁 Choisir un fichier</button><button class="danger rm">↩ Par défaut</button></div></div>`;
                 document.body.appendChild(bg);
                 const done = f => { if (f && f.type.startsWith('image/')) { cleanup(); cropAvatar(f); } };
                 const onPaste = e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) { e.preventDefault(); done(it.getAsFile()); } };
@@ -2062,7 +2062,7 @@
                 bg.innerHTML = `<div class="av-box"><h3>Photo de profil</h3><div class="sub">Déplace et zoome : seule la partie dans le cercle sera visible.</div>
                     <div class="av-stage"><img><div class="av-circle"></div></div>
                     <input type="range" min="1" max="5" step="0.01" value="1">
-                    <div class="av-row"><button class="cancel">Annuler</button><button class="change">Autre photo</button>${avatarMap[currentUserId] ? '<button class="danger rm">↩ Par défaut</button>' : ''}<button class="ok go">Enregistrer</button></div></div>`;
+                    <div class="av-row"><button class="cancel">Annuler</button><button class="change">Autre photo</button><button class="reset">⟲ Recentrer</button><button class="danger rm">↩ Par défaut</button><button class="ok go">Enregistrer</button></div></div>`;
                 document.body.appendChild(bg);
                 const stage = bg.querySelector('.av-stage'), img = bg.querySelector('img'), rng = bg.querySelector('input');
                 let nw = 0, nh = 0, base = 1, z = 1, x = 0, y = 0;   // x,y = décalage du centre de l'image par rapport au centre du cadre
@@ -2098,6 +2098,7 @@
                 bg.querySelector('.change').onclick = () => { close(); openAvatarEditor(); };
                 const onPasteCrop = e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) { e.preventDefault(); close(); cropAvatar(it.getAsFile()); } };
                 document.addEventListener('paste', onPasteCrop);
+                bg.querySelector('.reset').onclick = () => { x = 0; y = 0; setZoom(1); };
                 const rm = bg.querySelector('.rm');
                 if (rm) rm.onclick = async () => {
                     await _supabase.from('config').delete().eq('key', 'avatar_' + currentUserId);
