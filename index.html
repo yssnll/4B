@@ -721,6 +721,16 @@
                 #gif-grid{grid-auto-rows:100px}
                 .msg-bubble{font-size:15px}
             }
+            .swipe-ind{position:absolute;left:6px;top:50%;font-size:20px;opacity:0;pointer-events:none;transition:transform .1s}
+            #chat-modal [id^="msg-"]{position:relative}
+            .msg-bubble{touch-action:pan-y}
+            @media (hover:none), (pointer:coarse), (max-width:700px){
+                #global-comments-container{overflow-x:hidden!important}
+                .msg-menu-wrap{position:static!important;width:0!important;flex:0 0 0!important;overflow:visible}
+                .msg-menu-btn{display:none!important}
+                .msg-bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+                .msg-menu{position:fixed;z-index:200}
+            }
             #chat-modal .show-m{display:none}
             @media (max-width:640px){#chat-modal .show-m{display:inline}}
             #gif-panel{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;width:min(560px,94vw);height:440px;z-index:60;background:rgba(255,255,255,.97);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}
@@ -1233,13 +1243,25 @@
                 return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '');
             }
             function closeMsgMenus() { document.querySelectorAll('.msg-menu').forEach(m => m.classList.add('hidden')); }
-            function toggleMsgMenu(id, e) {
+            function toggleMsgMenu(id, e, anchor) {
                 e.stopPropagation();
                 const m = document.getElementById('menu-' + id); if (!m) return;
                 const wasOpen = !m.classList.contains('hidden');
                 closeMsgMenus();
-                if (!wasOpen) m.classList.remove('hidden');
+                if (wasOpen) return;
+                m.classList.remove('hidden');
+                if (window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches) {
+                    // Tactile : menu flottant près de la bulle, sans décaler la mise en page
+                    const bub = anchor || document.querySelector(`[data-msg-id="${id}"]`);
+                    const r = bub ? bub.getBoundingClientRect() : { top: 200, bottom: 240, left: 20, right: 200 };
+                    m.style.position = 'fixed'; m.style.right = 'auto'; m.style.bottom = 'auto';
+                    const mh = m.offsetHeight, mw = m.offsetWidth;
+                    let top = r.bottom + 6; if (top + mh > innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+                    let left = Math.min(Math.max(8, r.left), innerWidth - mw - 8);
+                    m.style.top = top + 'px'; m.style.left = left + 'px';
+                }
             }
+            function copyById(id) { closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (m) { try { navigator.clipboard.writeText(_cleanMsgText(m)); showToast('Copié'); } catch(e) {} } }
             document.addEventListener('click', closeMsgMenus);
             function quickReact(id, emoji) {
                 closeMsgMenus();
@@ -1254,20 +1276,42 @@
             function deleteById(id) { closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (m) deleteComment(m.id, m.auteur); }
             function pinById(id) { closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (m) togglePin(m.id, m.is_pinned, m.auteur); }
             function reactById(id, e) { e.stopPropagation(); closeMsgMenus(); openEmojiPicker(id, e); }
-            // Balayer une bulle vers la droite (mobile) = répondre
-            (function setupSwipeReply() {
-                let sx = 0, sy = 0, el = null;
+            // Style WhatsApp (tactile) : la bulle suit le doigt vers la droite = répondre ; appui long = réactions + actions
+            (function setupTouchChat() {
+                if (!window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches) return;
+                let b = null, sx = 0, sy = 0, mode = '', lp = null, row = null, ind = null;
+                const reset = () => { clearTimeout(lp); if (row) { row.style.transition = 'transform .18s'; row.style.transform = ''; } if (ind) { ind.remove(); ind = null; } b = null; row = null; mode = ''; };
                 document.addEventListener('touchstart', e => {
-                    const b = e.target.closest('.msg-bubble');
-                    if (!b) { el = null; return; }
-                    el = b; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+                    const t = e.target.closest('.msg-bubble');
+                    if (!t || e.touches.length > 1) { reset(); return; }
+                    b = t; row = t.closest('[id^="msg-"]'); mode = '';
+                    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+                    if (row) row.style.transition = 'none';
+                }, { passive: true });
+                document.addEventListener('touchmove', e => {
+                    if (!b) return;
+                    const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+                    if (mode === 'menu') return;
+                    if (!mode) {
+                        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+                            clearTimeout(lp);
+                            mode = (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.6) ? 'swipe' : 'scroll';
+                        }
+                    }
+                    if (mode === 'swipe' && row) {
+                        const d = Math.min(dx, 90);
+                        row.style.transform = `translateX(${d}px)`;
+                        if (!ind) { ind = document.createElement('div'); ind.className = 'swipe-ind'; ind.textContent = '↩️'; row.appendChild(ind); }
+                        ind.style.opacity = Math.min(1, d / 60); ind.style.transform = `translateY(-50%) scale(${d >= 60 ? 1.2 : .8})`;
+                    }
                 }, { passive: true });
                 document.addEventListener('touchend', e => {
-                    if (!el) return;
-                    const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy);
-                    const b = el; el = null;
-                    if (dx > 70 && dy < 30) { replyById(Number(b.dataset.msgId)); if (navigator.vibrate) navigator.vibrate(15); }
+                    if (!b) return;
+                    const dx = e.changedTouches[0].clientX - sx, id = Number(b.dataset.msgId), was = mode;
+                    reset();
+                    if (was === 'swipe' && dx > 60) { replyById(id); if (navigator.vibrate) navigator.vibrate(15); }
                 }, { passive: true });
+                document.addEventListener('touchcancel', reset, { passive: true });
             })();
 
             function buildFileHtml(url) {
@@ -2325,7 +2369,10 @@
                 await _supabase.from('commentaires').update({ is_pinned: !state }).eq('id', id); loadGlobalComments();
             }
 
-            function toggleViews(id) { const el = document.querySelector(`#msg-${id} .seen-list`); if (el) el.style.display = (el.style.display === 'block') ? 'none' : 'block'; }
+            function toggleViews(id) {
+                // Téléphone : un simple appui sur la bulle ouvre le menu
+                if (window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches) { toggleMsgMenu(id, { stopPropagation() {} }); return; }
+                const el = document.querySelector(`#msg-${id} .seen-list`); if (el) el.style.display = (el.style.display === 'block') ? 'none' : 'block'; }
 
             function initiateReply(id, auteur, message) {
                 replyToMsg = { id, auteur, message: message.substring(0, 50) + (message.length > 50 ? '...' : '') };
@@ -2465,13 +2512,14 @@
                     let cleanMsg = msg.message.replace(/\[REACTIONS:({.*?})\]/, "");
                     const newMsg = cleanMsg + `[REACTIONS:${JSON.stringify(reactions)}]`;
 
-                    await _supabase.from('commentaires').update({ message: newMsg }).eq('id', msg.id);
-                    
+                    const { error: reErr } = await _supabase.from('commentaires').update({ message: newMsg }).eq('id', msg.id);
+                    if (reErr) throw reErr;
+                    msg.message = newMsg;
                     // ✅ Plus de notif système - juste afficher la réaction sur le message
                     await loadGlobalComments();
                 } catch (e) {
                     console.error('Erreur lors de l’ajout de la réaction :', e);
-                    showToast('Impossible d’ajouter la réaction.');
+                    showToast('❌ Réaction refusée : ' + (e && e.message ? e.message : e));
                 }
             }
 
@@ -2696,6 +2744,7 @@
 
                     const menuItems = `
                         <button onclick="event.stopPropagation();replyById(${c.id})">↩️ Répondre</button>
+                        <button onclick="event.stopPropagation();copyById(${c.id})">📋 Copier</button>
                         <div class="quick-react">${['❤️','👍','😂','😮','😢','🙏'].map(e => `<button onclick="event.stopPropagation();quickReact(${c.id},'${e}')">${e}</button>`).join('')}<button onclick="reactById(${c.id}, event)" title="Plus">＋</button></div>
                         ${canPin ? `<button onclick="event.stopPropagation();pinById(${c.id})">📌 ${c.is_pinned ? 'Désépingler' : 'Épingler'}</button>` : ''}
                         ${isMe && !c.is_deleted ? `<button onclick="event.stopPropagation();editById(${c.id})">✏️ Modifier</button>` : ''}
