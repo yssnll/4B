@@ -2796,7 +2796,10 @@
                     html += `<div class="system-msg-box">${escapeHTML(t.message.replace('[SYSTEM_TAG] ', ''))}</div>`;
                 });
 
+                const _openMenu = document.querySelector('.msg-menu:not(.hidden)');
+                const _openMenuId = _openMenu ? Number(_openMenu.id.replace('menu-', '')) : null;
                 cont.innerHTML = html;
+                if (_openMenuId && document.getElementById('menu-' + _openMenuId)) toggleMsgMenu(_openMenuId, { stopPropagation() {} });
                 if (ephExpired.length) _supabase.from('commentaires').update({ is_deleted: true }).in('id', ephExpired).then(() => {});
                 if (!isHistoryMode && markSeen) ephStart.forEach(c => {
                     const exp = Date.now() + 300000;
