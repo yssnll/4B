@@ -785,6 +785,26 @@
             .fw-foot .go:disabled{opacity:.35;box-shadow:none}
             .fw-foot .go:not(:disabled):active{transform:scale(.98)}
             .fwd-tag[data-o]{cursor:pointer}
+            .pl-sub{font-size:12px;color:#64748b;font-weight:700;margin:-6px 0 10px}
+            #private-users-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1;min-height:160px;padding:2px}
+            .pl-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(30,64,175,.07);cursor:pointer;transition:transform .15s,box-shadow .15s;text-align:left;width:100%}
+            .pl-row:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(30,64,175,.14)}
+            .pl-row:active{transform:scale(.985)}
+            .pl-av{position:relative;width:52px;height:52px;flex:none}
+            .pl-av .face{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;overflow:hidden}
+            .pl-av .face img{width:100%;height:100%;object-fit:cover}
+            .pl-av .presence-dot{position:absolute;right:0;bottom:0;border:2px solid #fff;margin:0}
+            .pl-mid{flex:1;min-width:0}
+            .pl-name{font-weight:900;color:#0f172a;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+            .pl-prev{font-size:13px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+            .pl-row.unread .pl-prev{color:#0f172a;font-weight:800}
+            .pl-end{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+            .pl-time{font-size:11px;color:#94a3b8;font-weight:700}
+            .pl-row.unread .pl-time{color:var(--primary-color)}
+            .pl-badge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--primary-color);color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
+            .pl-close{margin-top:12px;width:100%;padding:13px;border-radius:16px;background:rgba(0,0,0,.06);font-weight:800;color:#334155}
+            #chat-list-modal{align-items:flex-end!important;padding:0!important}
+            @media (min-width:700px){#chat-list-modal{align-items:center!important;padding:16px!important}}
             #gif-panel{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;width:min(560px,94vw);height:440px;z-index:60;background:rgba(255,255,255,.97);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}
             #gif-panel.show{display:flex}
             #gif-panel .gp-head{display:flex;gap:8px;padding:12px 12px 6px}
@@ -1019,11 +1039,12 @@
             </div>
         </div>
 
-        <div id="chat-list-modal" class="hidden fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md">
-            <div class="glass-card w-full max-w-md p-8 rounded-[2.5rem] modal-animate">
-                <h2 class="text-2xl font-bold mb-6">Conversations Privées<span id="online-count-badge"></span></h2>
-                <div id="private-users-list" class="space-y-3 max-h-[60vh] overflow-y-auto pr-2"></div>
-                <button onclick="document.getElementById('chat-list-modal').classList.add('hidden')" class="w-full mt-6 py-3 bg-gray-200 rounded-xl font-bold">Fermer</button>
+        <div id="chat-list-modal" class="hidden fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md" onmousedown="if(event.target===this)this.classList.add('hidden')">
+            <div class="fw-box">
+                <div class="fw-handle"></div>
+                <div class="fw-top"><h3>💬 Conversations<span id="online-count-badge"></span></h3><button class="x" onclick="document.getElementById('chat-list-modal').classList.add('hidden')">✕</button></div>
+                <input id="pl-search" class="fw-search" placeholder="🔍 Rechercher une personne…" autocomplete="off">
+                <div id="private-users-list"></div>
             </div>
         </div>
 
@@ -2382,24 +2403,53 @@
                 document.getElementById('chat-list-modal').classList.remove('hidden');
                 const { data: users } = await _supabase.from('utilisateurs').select('id, pseudo, has_private_access').neq('id', currentUserId).eq('has_private_access', true).order('pseudo');
                 const { data: userVues } = await _supabase.from('vues_messages').select('message_id').eq('user_pseudo', currentUser);
-                const lsSeenList = _lsSeenLoad();
-                const userVuesIds = new Set([
-                    ...(userVues?.map(v => String(v.message_id)) || []),
-                    ...localVuesIds.map(String),
-                    ...lsSeenList
-                ]);
-
-                const { data: privateMsgs } = await _supabase.from('commentaires').select('id, message').is('devoir_id', null).like('message', `%${currentUserId}%`);
-
+                const userVuesIds = new Set([...(userVues?.map(v => String(v.message_id)) || []), ...localVuesIds.map(String), ..._lsSeenLoad()]);
+                const { data: privateMsgs } = await _supabase.from('commentaires').select('id, message, auteur_id, created_at, file_url')
+                    .is('devoir_id', null).eq('is_deleted', false).like('message', `%${currentUserId}%`).order('created_at', { ascending: false }).limit(1000);
                 await loadAvatars();
+
+                // Dernier message + non-lus par personne
+                const info = {};
+                (privateMsgs || []).forEach(m => {
+                    const pv = (m.message || '').match(/^\[PRIV_ID:([^:\]]+):([^\]]+)\]/); if (!pv) return;
+                    const a = String(pv[1]), b = String(pv[2]), me = String(currentUserId);
+                    if (a !== me && b !== me) return;
+                    if ((m.message || '').includes('[SYSTEM_TAG]')) return;
+                    const other = a === me ? b : a;
+                    const i = info[other] = info[other] || { unread: 0 };
+                    if (!i.last) i.last = m;
+                    if (String(m.auteur_id) !== me && !userVuesIds.has(String(m.id))) i.unread++;
+                });
+                const when = d => { const x = new Date(d), n = new Date(); if (x.toDateString() === n.toDateString()) return formatTime(d); const y = new Date(n); y.setDate(n.getDate() - 1); if (x.toDateString() === y.toDateString()) return 'Hier'; return x.toLocaleDateString('fr-BE', { day: '2-digit', month: '2-digit' }); };
+                const preview = (m, mine) => {
+                    let t = _cleanMsgText(m).replace(/\[FWD:[^\]]*\]/, '').trim();
+                    if (!t && m.file_url) t = '📎 Fichier joint';
+                    else if (/^https?:\/\/\S+$/.test(t) && /\.(gif|png|jpe?g|webp)(\?|$)|giphy|tenor/i.test(t)) t = '🖼️ Image';
+                    return (mine ? 'Toi : ' : '') + t;
+                };
+                const rows = (users || []).map(u => ({ u, i: info[u.id] || { unread: 0 } }))
+                    .sort((x, y) => (y.i.last ? new Date(y.i.last.created_at) : 0) - (x.i.last ? new Date(x.i.last.created_at) : 0) || x.u.pseudo.localeCompare(y.u.pseudo));
+
                 const list = document.getElementById('private-users-list');
-                list.innerHTML = users.map(u => {
-                    const presenceDot = userCanSeePresence
-                        ? `<span class="presence-dot ${onlineUsers.has(u.pseudo) ? 'online' : 'offline'}" data-presence-pseudo="${escapeHTML(u.pseudo)}" title="${onlineUsers.has(u.pseudo) ? 'En ligne' : 'Hors ligne'}"></span>`
-                        : '';
-                    return `<button onclick="openPrivateChat('${escapeHTML(u.pseudo)}', '${u.id}')" class="w-full p-4 bg-white/60 rounded-2xl border border-white/40 text-left font-bold hover:bg-white transition-all flex justify-between items-center"><span class="flex items-center gap-2">${miniAvatar(u.id, '👤')} ${escapeHTML(u.pseudo)}${presenceDot}</span><span class="text-xs text-blue-500">Ouvrir</span></button>`;
-                }).join('');
-                _updateOnlineCountBadge();
+                const search = document.getElementById('pl-search');
+                const render = () => {
+                    const q = (search.value || '').trim().toLowerCase();
+                    const arr = rows.filter(r => !q || r.u.pseudo.toLowerCase().includes(q));
+                    list.innerHTML = arr.length ? arr.map(({ u, i }) => {
+                        const uc = userColor(u.pseudo), ini = (Array.from(u.pseudo.trim())[0] || '?').toUpperCase();
+                        const face = avatarMap[u.id] ? `<img src="${escapeHTML(avatarMap[u.id])}">` : escapeHTML(ini);
+                        const dot = userCanSeePresence ? `<span class="presence-dot ${onlineUsers.has(u.pseudo) ? 'online' : 'offline'}" data-presence-pseudo="${escapeHTML(u.pseudo)}"></span>` : '';
+                        const mine = i.last && String(i.last.auteur_id) === String(currentUserId);
+                        return `<button class="pl-row ${i.unread ? 'unread' : ''}" onclick="openPrivateChat('${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}', '${u.id}')">
+                            <div class="pl-av"><div class="face" style="background:${uc.bg};color:${uc.fg}">${face}</div>${dot}</div>
+                            <div class="pl-mid"><div class="pl-name">${escapeHTML(u.pseudo)}</div><div class="pl-prev">${i.last ? escapeHTML(preview(i.last, mine)) : 'Dis bonjour 👋'}</div></div>
+                            <div class="pl-end">${i.last ? `<span class="pl-time">${when(i.last.created_at)}</span>` : ''}${i.unread ? `<span class="pl-badge">${i.unread > 99 ? '99+' : i.unread}</span>` : ''}</div>
+                        </button>`;
+                    }).join('') : '<p style="text-align:center;color:#64748b;font-size:13px;padding:30px">Personne trouvé.</p>';
+                    _updateOnlineCountBadge();
+                };
+                search.value = ''; search.oninput = render;
+                render();
             }
 
             function getPrivateTag(id1, id2) {
