@@ -1339,10 +1339,20 @@
                 return null;
             }
 
-            // ── Sélecteur de GIF (Giphy) ──
-            // Clé publique de test Giphy : pour une clé perso gratuite → developers.giphy.com
-            const GIPHY_KEY = 'dc6zaTOxFJmzC';
-            let _gifTab = 'trend', _gifList = [], _gifReq = 0, _gifTimer = null;
+            // ── Sélecteur de GIF : bibliothèque partagée par toute la classe (aucune clé, aucun service externe) ──
+            const GIPHY_API_KEY = 'nnE0YsBHuqySPxrJ4Ad5yxRYTFAXfEJM';
+            const _gifCache = {};
+            async function fetchGifList(q) {
+                const key = q.toLowerCase();
+                if (_gifCache[key]) return _gifCache[key];
+                const r = await fetch(`https://api.giphy.com/v1/gifs/${q ? 'search' : 'trending'}?api_key=${GIPHY_API_KEY}&limit=30&rating=pg-13&lang=fr${q ? '&q=' + encodeURIComponent(q) : ''}`);
+                const j = await r.json();
+                if (!r.ok || !j.data) throw new Error(r.status);
+                const list = j.data.map(g => ({ url: (g.images.downsized || g.images.original).url, preview: (g.images.fixed_width_downsampled || g.images.fixed_width || g.images.original).url }));
+                _gifCache[key] = list;
+                return list;
+            }
+            let _gifTab = 'trend', _gifList = [], _gifTimer = null;
             function _gifLsKey() { return 'gifs_recent_' + currentUser; }
             function gifRecents() { try { return JSON.parse(localStorage.getItem(_gifLsKey()) || '[]'); } catch(e) { return []; } }
             function saveGifRecent(url, preview) {
@@ -1356,7 +1366,7 @@
                 if (e) e.stopPropagation();
                 const p = document.getElementById('gif-panel');
                 p.classList.toggle('show');
-                if (p.classList.contains('show')) { setGifTab(gifRecents().length && false ? 'recent' : 'trend'); document.getElementById('gif-search').focus(); }
+                if (p.classList.contains('show')) { setGifTab('trend'); document.getElementById('gif-search').focus(); }
             }
             function setGifTab(t) {
                 _gifTab = t;
@@ -1371,20 +1381,56 @@
                     ? list.map((g, i) => `<img src="${escapeHTML(g.preview)}" loading="lazy" onclick="sendGif(${i})">`).join('')
                     : `<p class="gp-msg">${emptyMsg || 'Aucun GIF trouvé.'}</p>`;
             }
+            // Tous les GIF déjà envoyés dans le chat général (par n'importe qui), les plus utilisés d'abord
+            let _sharedGifs = null, _sharedAt = 0;
+            async function fetchSharedGifs(force) {
+                if (!force && _sharedGifs && Date.now() - _sharedAt < 30000) return _sharedGifs;
+                const { data, error } = await _supabase.from('commentaires').select('message, file_url')
+                    .or('message.ilike.%.gif%,message.ilike.%giphy.com%,message.ilike.%tenor.com%,file_url.ilike.%.gif%')
+                    .order('id', { ascending: false }).limit(400);
+                if (error) throw error;
+                const count = {}, order = [];
+                (data || []).forEach(row => {
+                    const m = row.message || '';
+                    if (m.includes('[PRIV_ID')) return;
+                    const urls = (m.match(/https?:\/\/[^\s\]]+/g) || []).concat(row.file_url ? [row.file_url] : []);
+                    urls.forEach(u => {
+                        if (!/\.gif(\?|$)|giphy\.com|tenor\.com/i.test(u)) return;
+                        const iu = resolveImageUrl(u); if (!iu) return;
+                        if (!count[iu]) { count[iu] = 0; order.push({ url: u, preview: iu }); }
+                        count[iu]++;
+                    });
+                });
+                order.sort((a, b) => count[b.preview] - count[a.preview]);
+                _sharedGifs = order; _sharedAt = Date.now();
+                return order;
+            }
+            function prefetchGifs() { fetchGifList('').then(l => l.slice(0, 12).forEach(g => { new Image().src = g.preview; })).catch(() => {}); fetchSharedGifs().then(l => l.slice(0, 12).forEach(g => { new Image().src = g.preview; })).catch(() => {}); }
             async function loadGifs() {
                 const grid = document.getElementById('gif-grid');
                 const q = document.getElementById('gif-search').value.trim();
-                const req = ++_gifReq;
-                if (_gifTab === 'recent') { renderGifs(gifRecents(), 'Les GIF que tu envoies sont enregistrés ici.'); return; }
-                grid.innerHTML = '<p class="gp-msg">Chargement…</p>';
+                const filt = l => { const w = q.toLowerCase(); return w ? l.filter(g => g.url.toLowerCase().includes(w)) : l; };
+                // Lien collé dans la recherche = GIF proposé directement
+                if (/^https?:\/\/\S+$/.test(q)) {
+                    const iu = resolveImageUrl(q);
+                    if (iu) { renderGifs([{ url: q, preview: iu }]); return; }
+                }
+                if (_gifTab === 'trend') {
+                    const c = _gifCache[q.toLowerCase()];
+                    if (c) { renderGifs(c); return; }
+                    grid.innerHTML = '<p class="gp-msg">Chargement…</p>';
+                    try { const l = await fetchGifList(q); if (_gifTab === 'trend' && document.getElementById('gif-search').value.trim() === q) renderGifs(l); }
+                    catch(e) { if (_gifTab === 'trend') grid.innerHTML = '<p class="gp-msg">Impossible de charger les GIF.</p>'; }
+                    return;
+                }
+                if (_gifTab === 'recent') { renderGifs(filt(gifRecents()), 'Les GIF que tu envoies sont enregistrés ici.'); return; }
+                if (_sharedGifs) renderGifs(filt(_sharedGifs), 'Aucun GIF ici. Colle un lien de GIF dans le chat : il sera ajouté pour toute la classe.');
+                else grid.innerHTML = '<p class="gp-msg">Chargement…</p>';
                 try {
-                    const url = `https://api.giphy.com/v1/gifs/${q ? 'search' : 'trending'}?api_key=${GIPHY_KEY}&limit=36&rating=pg-13&lang=fr${q ? '&q=' + encodeURIComponent(q) : ''}`;
-                    const r = await fetch(url); const j = await r.json();
-                    if (req !== _gifReq) return;
-                    if (!r.ok || !j.data) throw new Error(j.message || r.status);
-                    renderGifs(j.data.map(g => ({ url: (g.images.downsized || g.images.original).url, preview: (g.images.fixed_width || g.images.original).url })));
+                    const l = await fetchSharedGifs(true);
+                    if (_gifTab === 'class' && document.getElementById('gif-search').value.trim() === q) renderGifs(filt(l), 'Aucun GIF ici. Colle un lien de GIF dans le chat : il sera ajouté pour toute la classe.');
                 } catch(e) {
-                    if (req === _gifReq) grid.innerHTML = `<p class="gp-msg">Impossible de charger les GIF (${escapeHTML(String(e.message || e))}).</p>`;
+                    if (!_sharedGifs) grid.innerHTML = '<p class="gp-msg">Impossible de charger les GIF.</p>';
                 }
             }
             function sendGif(i) {
@@ -1401,15 +1447,15 @@
                 const modal = document.getElementById('chat-modal');
                 const p = document.createElement('div');
                 p.id = 'gif-panel';
-                p.innerHTML = `<div class="gp-head"><input id="gif-search" type="text" placeholder="Rechercher un GIF…" autocomplete="off"><button onclick="toggleGifPanel()">✕</button></div>
-                    <div class="gp-tabs"><button data-t="trend" class="on">🔥 Tendances</button><button data-t="recent">🕒 Mes GIFs</button></div>
+                p.innerHTML = `<div class="gp-head"><input id="gif-search" type="text" placeholder="Rechercher ou coller un lien GIF…" autocomplete="off"><button onclick="toggleGifPanel()">✕</button></div>
+                    <div class="gp-tabs"><button data-t="trend" class="on">🔥 Tendances</button><button data-t="class">👥 Classe</button><button data-t="recent">🕒 Mes GIFs</button></div>
                     <div id="gif-grid"></div>`;
                 p.addEventListener('click', e => e.stopPropagation());
                 modal.appendChild(p);
                 p.querySelectorAll('.gp-tabs button').forEach(b => b.onclick = () => setGifTab(b.dataset.t));
                 p.querySelector('#gif-search').addEventListener('input', () => {
                     clearTimeout(_gifTimer);
-                    _gifTimer = setTimeout(() => { if (_gifTab !== 'trend') setGifTab('trend'); else loadGifs(); }, 350);
+                    _gifTimer = setTimeout(() => { if (_gifTab === 'recent') setGifTab('trend'); else loadGifs(); }, 220);
                 });
                 document.addEventListener('click', () => p.classList.remove('show'));
             })();
@@ -1528,6 +1574,7 @@
                     updateWelcomeUI(); initApp(); loadAllUsers();
                     registerPushNotifications();
                     setupTypingListener();
+                    prefetchGifs();
                     
                 } else { alert("Identifiants incorrects !"); }
             }
@@ -2626,6 +2673,7 @@
                 }
 
                 applyChatSearch(true);
+                prefetchGifs();
                 updateScrollBtn(msgs.length, isBottom || isFirst);
                 cont._stick = (isFirst && !document.getElementById('unread-separator')) || isBottom;
 
