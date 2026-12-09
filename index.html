@@ -638,6 +638,12 @@
             .sk{height:38px;border-radius:18px;background:linear-gradient(90deg,rgba(255,255,255,.45),rgba(255,255,255,.85),rgba(255,255,255,.45));background-size:200% 100%;animation:skW 1.3s ease-in-out infinite}
             .sk.me{align-self:flex-end;background:linear-gradient(90deg,rgba(10,132,255,.18),rgba(10,132,255,.32),rgba(10,132,255,.18));background-size:200% 100%}
             @keyframes skW{0%{background-position:100% 0}100%{background-position:-100% 0}}
+            #float-date{position:fixed;transform:translate(-50%,-8px);z-index:60;font-size:12px;font-weight:700;color:#1e293b;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:5px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.32,.72,0,1)}
+            #float-date.on{opacity:1;transform:translate(-50%,0)}
+            #net-bar{position:fixed;top:0;left:50%;z-index:99999;transform:translate(-50%,-120%);padding:7px 18px;border-radius:0 0 14px 14px;font-size:13px;font-weight:800;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.2);transition:transform .45s cubic-bezier(.32,.72,0,1),background .3s}
+            #net-bar.on{transform:translate(-50%,0)}
+            #net-bar.off{background:#f59e0b}
+            #net-bar.ok{background:#22c55e}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1139,7 +1145,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h40</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h50</div></div>
                 </div>
             </div>
         </div>
@@ -2848,6 +2854,33 @@
                     setTimeout(() => svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).onfinish = () => svg.remove(), 1100);
                 } catch (e) {}
             }
+            (function () {
+                let pill = null, t = null;
+                function onScroll() {
+                    const cont = document.getElementById('global-comments-container'); if (!cont) return;
+                    const box = cont.getBoundingClientRect();
+                    if (!pill) { pill = document.createElement('div'); pill.id = 'float-date'; document.getElementById('chat-modal').appendChild(pill); }
+                    let label = '';
+                    cont.querySelectorAll('.date-sep').forEach(d => { if (d.getBoundingClientRect().top < box.top + 8) label = d.textContent.trim(); });
+                    if (!label || cont.scrollTop < 40) { pill.classList.remove('on'); return; }
+                    pill.textContent = label; pill.style.top = (box.top + 10) + 'px'; pill.style.left = (box.left + box.width / 2) + 'px';
+                    pill.classList.add('on');
+                    clearTimeout(t); t = setTimeout(() => pill.classList.remove('on'), 1200);
+                }
+                document.addEventListener('scroll', e => { if (e.target && e.target.id === 'global-comments-container') onScroll(); }, true);
+            })();
+            (function () {
+                let bar = null, hideT = null;
+                function show(off) {
+                    if (!bar) { bar = document.createElement('div'); bar.id = 'net-bar'; document.body.appendChild(bar); }
+                    clearTimeout(hideT);
+                    bar.className = off ? 'on off' : 'on ok';
+                    bar.textContent = off ? 'Reconnexion…' : '✓ Connecté';
+                    if (!off) hideT = setTimeout(() => { bar.className = 'ok'; }, 1600);
+                }
+                window.addEventListener('offline', () => show(true));
+                window.addEventListener('online', () => { show(false); try { loadGlobalComments(null, false); } catch (e) {} });
+            })();
             function _cascade(cont) {
                 try {
                     if (!cont.animate) return;
