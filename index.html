@@ -819,7 +819,11 @@
             .fw-foot .go{width:100%;padding:15px;border-radius:18px;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--primary-color),#7c3aed);box-shadow:0 8px 24px rgba(37,99,235,.35);transition:all .15s}
             .fw-foot .go:disabled{opacity:.35;box-shadow:none}
             .fw-foot .go:not(:disabled):active{transform:scale(.98)}
-            .fwd-tag[data-o]{cursor:pointer}
+            .fwd-tag[data-o]{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+            .fwd-box{border-left:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.16);border-radius:0 8px 8px 0;padding:5px 9px;margin:0 0 2px}
+            .liquid-bubble .fwd-box{border-left-color:#94a3b8;background:rgba(15,23,42,.06)}
+            .fwd-tag{display:flex!important;background:none!important;padding:0!important;margin:0 0 2px!important;font-size:12px!important;font-weight:800!important;border-radius:0!important;color:inherit!important;opacity:.9}
+            .fw-note{width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px 14px;border-radius:14px;border:1px solid rgba(28,48,92,.15);background:rgba(255,255,255,.8);font-size:14px;outline:none}
             .pl-sub{font-size:12px;color:#64748b;font-weight:700;margin:-6px 0 10px}
             #private-users-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1;min-height:160px;padding:2px}
             .pl-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:20px;background:rgba(255,255,255,.32);border:1px solid rgba(255,255,255,.5);cursor:pointer;transition:transform .15s,box-shadow .15s;text-align:left;width:100%}
@@ -1246,7 +1250,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Sara</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 15h37</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 15h50</div></div>
                 </div>
             </div>
         </div>
@@ -1535,7 +1539,7 @@
                 return { fg: `hsl(${h},55%,34%)`, bg: `hsl(${h},75%,88%)` };
             }
             function _cleanMsgText(m) {
-                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '');
+                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '').replace(/\[FNOTE:[^\]]*\]/, '');
             }
             function closeMsgMenus() { document.querySelectorAll('.msg-menu').forEach(m => m.classList.add('hidden')); }
             let _menuAt = 0;
@@ -1780,7 +1784,7 @@
                     <div class="fw-prev"><i></i><div><b>${escapeHTML(nm(origin))}</b>${escapeHTML(text || (m.file_url ? '📎 Fichier joint' : ''))}</div></div>
                     <input class="fw-search" placeholder="🔍 Rechercher une personne…">
                     <div class="fw-list"></div>
-                    <div class="fw-foot"><button class="go" disabled>Envoyer</button></div></div>`;
+                    <div class="fw-foot"><input class="fw-note" maxlength="500" placeholder="✏️ Ajouter un message (facultatif)"><button class="go" disabled>Envoyer</button></div></div>`;
                 document.body.appendChild(bg);
                 const list = bg.querySelector('.fw-list'), go = bg.querySelector('.go'), search = bg.querySelector('.fw-search');
                 const render = () => {
@@ -1814,7 +1818,8 @@
                         try {
                             const { data: muted } = await _supabase.from('mutes').select('*').eq('muter_id', uid).eq('muted_id', currentUserId).maybeSingle();
                             if (muted) continue;
-                            const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: getPrivateTag(currentUserId, uid) + tag + text, file_url: m.file_url || null }]);
+                            const note = (bg.querySelector('.fw-note').value || '').trim();
+                            const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: getPrivateTag(currentUserId, uid) + tag + (note ? `[FNOTE:${encodeURIComponent(note)}]` : '') + text, file_url: m.file_url || null }]);
                             if (!error) { ok++; if (!first) first = uid; triggerPushToUser(uid, `Message de ${currentUser}`, ('↪️ ' + (text || 'Fichier')).substring(0, 100)); }
                         } catch(e) { console.error('[Forward]', e); }
                     }
@@ -2881,7 +2886,7 @@
                     return;
                 }
                 list.innerHTML = privateUnreadList.map(n => {
-                    const cleanMsg = n.message.replace(/\[PRIV_ID:.*?\]/, "").replace(/\[FWD:[^\]]*\]/, "↪️ ").substring(0, 30) + "...";
+                    const cleanMsg = n.message.replace(/\[PRIV_ID:.*?\]/, "").replace(/\[FNOTE:[^\]]*\]/, "").replace(/\[FWD:[^\]]*\]/, "↪️ ").substring(0, 30) + "...";
                     return `<div class="p-4 bg-white/60 rounded-2xl border border-white/40 flex justify-between items-start gap-2 modal-animate"><div class="flex-1 cursor-pointer" onclick="document.getElementById('bell-modal').classList.add('hidden'); openPrivateChat('${escapeHTML(n.auteur)}', '${n.auteur_id}')"><p class="text-[10px] font-black text-blue-600 uppercase mb-1">${escapeHTML(dn(n.auteur_id,canon(n.auteur)))}</p><p class="text-xs text-gray-700 font-medium">${escapeHTML(cleanMsg)}</p></div><button onclick="dismissBellNotif(${n.id})" class="p-1 text-gray-300 hover:text-red-500 transition-colors">✕</button></div>`;
                 }).join('');
             }
@@ -3317,6 +3322,9 @@
                     const fwm = rawMsg.match(/\[FWD:([^\]]*)\]/);
                     let fwdOid = null;
                     if (fwm) { const k = fwm[1].lastIndexOf('|'); fwdName = k >= 0 ? fwm[1].slice(0, k) : fwm[1]; if (k >= 0) fwdOid = fwm[1].slice(k + 1); rawMsg = rawMsg.replace(fwm[0], ''); }
+                    let fwdNote = '';
+                    const fnm = rawMsg.match(/\[FNOTE:([^\]]*)\]/);
+                    if (fnm) { try { fwdNote = decodeURIComponent(fnm[1]); } catch(e) { fwdNote = fnm[1]; } rawMsg = rawMsg.replace(fnm[0], ''); }
                     let isEph = false, ephExp = null;
                     const em = rawMsg.match(/\[EPH(?::(\d+))?\]/);
                     if (em) { isEph = true; rawMsg = rawMsg.replace(em[0], ''); if (em[1]) ephExp = +em[1]; }
@@ -3409,10 +3417,8 @@
                                 <div class="flex items-center gap-1 max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}">
                                     <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${isMe ? 'is-me' : 'is-other'} ${(!displayText && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
                                         ${deletedTag}
-                                        ${fwdName !== null ? `<div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪️ Transféré · de ${escapeHTML(fwdName)}${fwdOid ? ' ›' : ''}</div>` : ''}
                                         ${replyHtml}
-                                        ${fileHtml}
-                                        ${displayText ? `<span class="break-words">${escapeHTML(displayText)}</span>` : ''}${detectedUrl && !imgUrl ? linkCardHtml(detectedUrl) : ''}
+                                        ${fwdName !== null ? `<div class="fwd-box"><div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪ Transféré · ${escapeHTML(nm(fwdName))}</div>${fileHtml}${displayText ? `<span class="break-words">${escapeHTML(displayText)}</span>` : ''}</div>${fwdNote ? `<div class="break-words" style="margin-top:7px">${escapeHTML(fwdNote)}</div>` : ''}` : `${fileHtml}${displayText ? `<span class="break-words">${escapeHTML(displayText)}</span>` : ''}`}${detectedUrl && !imgUrl ? linkCardHtml(detectedUrl) : ''}
                                         <span class="msg-time ${isMe ? 'text-blue-100' : 'text-gray-500'}">${isEph ? '⏱️ ' : ''}${time}</span>${reactionsHtml}
                                         ${vuesHtml}
                                     </div>
