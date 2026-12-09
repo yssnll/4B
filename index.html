@@ -1165,7 +1165,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h18</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h25</div></div>
                 </div>
             </div>
         </div>
@@ -1435,6 +1435,10 @@
                 await loadGlobalComments();
                 setTimeout(()=>{ document.querySelectorAll('.once-t.pre').forEach(e=>{ _sparkle(e); e.classList.remove('pre'); }); if(onceCache[id]) onceCache[id].fresh=false; },80);
             }
+            const _onceAuto = new Set();
+            function flushOnce(){ Object.keys(onceCache).forEach(k => { try { markOnceRead(Number(k)); } catch (e) {} }); }
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushOnce(); });
+            window.addEventListener('pagehide', flushOnce);
             async function markOnceRead(id){
                 const msg=allMessagesCache.find(m=>m.id===id); delete onceCache[id]; if(!msg){ try{ loadGlobalComments(); }catch(e){} return; }
                 const pv=(msg.message||'').match(/\[PRIV_ID:.*?\]/);
@@ -2938,6 +2942,7 @@
             document.addEventListener('pointerdown', e => { const r = e.target.closest && e.target.closest('.pl-row, .nb-go, #notif-banner, [data-open-chat]'); if (r) { _tapRect = r.getBoundingClientRect(); _tapAt = Date.now(); } }, true);
             function _ckey() { return currentChatType === 'private' ? 'p' + assistanceTargetId : 'g'; }
             function _prepChat() {
+                flushOnce();
                 const cont = document.getElementById('global-comments-container');
                 const c = chatCache[_ckey()];
                 cont._lastHtml = null; cont._opening = true;
@@ -3584,6 +3589,7 @@
                     else if (rawMsg.includes('[ONCE_OPEN]')) {
                         onceKind = 'open'; rawMsg = rawMsg.replace('[ONCE_OPEN]', '');
                         const oc = !isMe && onceCache[c.id];
+                        if (!oc && !isMe && !_onceAuto.has(c.id)) { _onceAuto.add(c.id); setTimeout(() => markOnceRead(c.id), 0); }
                         onceHtml = oc ? `<div class="once-rev" onclick="event.stopPropagation()"><span class="once-t ${oc.fresh ? 'pre' : ''}">${oc.file ? buildFileHtml(oc.file) : ''}${oc.txt ? escapeHTML(oc.txt) : ''}</span><button type="button" class="once-ok" onclick="event.stopPropagation();markOnceRead(${c.id})">✓ Marquer comme lu</button></div>` : '<div class="once once-open">👁 Ouvert</div>';
                     }
                     else if (rawMsg.includes('[ONCE]')) { onceKind = 'new'; rawMsg = rawMsg.replace('[ONCE]', ''); onceHtml = isMe ? '<div class="once">🔒 Vue unique · pas encore ouvert</div>' : `<div class="once-blur" onclick="event.stopPropagation();openOnce(${c.id})"><span class="once-fake">Message caché ici ok</span><span class="once-hint">👁 Appuie pour voir</span></div>`; }
@@ -4007,7 +4013,7 @@ async function markAsSeen(id) {
                 }catch(e){}
             }
             document.addEventListener('visibilitychange', () => { const m=document.getElementById('chat-modal'); if(!document.hidden && m && !m.classList.contains('hidden')) markDisplayedSeen(); });
-            function closeChat() { onceOn = false; applyOnceUI(); hideNotifBanner(); markDisplayedSeen(); _closeChatAnim(); isHistoryMode = false; cancelReply(); document.getElementById('chat-search-bar').classList.add('hidden'); document.getElementById('chat-search-input').value = ''; document.getElementById('gif-panel').classList.remove('show'); }
+            function closeChat() { flushOnce(); onceOn = false; applyOnceUI(); hideNotifBanner(); markDisplayedSeen(); _closeChatAnim(); isHistoryMode = false; cancelReply(); document.getElementById('chat-search-bar').classList.add('hidden'); document.getElementById('chat-search-input').value = ''; document.getElementById('gif-panel').classList.remove('show'); }
             let selectedFiles = [];
             function handleFileSelect() {
                 const inp = document.getElementById('chat-file');
