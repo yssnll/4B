@@ -766,15 +766,35 @@
                 .msg-bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
                 .msg-menu{position:fixed;z-index:200}
             }
-            #btn-plus,#plus-pop{display:none}
+            #btn-plus{display:flex;align-items:center;justify-content:center;width:40px;flex:none;border-radius:16px;background:rgba(255,255,255,.55);font-size:24px;font-weight:900;color:#475569;transition:transform .2s}
+            #btn-plus.open{transform:rotate(45deg)}
+            #btn-gif{display:none!important}
+            #plus-pop{display:none}
+            #plus-pop.show{display:flex;flex-direction:column;position:fixed;z-index:1100;background:rgba(255,255,255,.97);border-radius:16px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.22);min-width:150px}
+            #plus-pop button{padding:10px 16px;border-radius:11px;font-weight:800;font-size:14px;text-align:left;color:#1e293b}
+            #plus-pop button:hover,#plus-pop button:active{background:rgba(37,99,235,.1)}
+            #plus-pop .pp-file{display:none}
             @media (max-width:700px),(pointer:coarse){
-                #chat-modal label:has(#chat-file),#btn-gif{display:none!important}
-                #btn-plus{display:flex;align-items:center;justify-content:center;width:40px;flex:none;border-radius:16px;background:rgba(255,255,255,.55);font-size:24px;font-weight:900;color:#475569;transition:transform .2s}
-                #btn-plus.open{transform:rotate(45deg)}
-                #plus-pop.show{display:flex;flex-direction:column;position:absolute;left:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:70;background:rgba(255,255,255,.97);border-radius:16px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
-                #plus-pop button{padding:10px 16px;border-radius:11px;font-weight:800;font-size:14px;text-align:left;color:#1e293b}
-                #plus-pop button:active{background:rgba(37,99,235,.1)}
+                #chat-modal label:has(#chat-file){display:none!important}
+                #plus-pop .pp-file{display:block}
             }
+            .poll{min-width:210px;max-width:100%}
+            .poll-q{font-weight:800;margin:0 0 7px}
+            .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
+            .poll-o.mine{border-color:#fff;font-weight:800}
+            .poll-bar{position:absolute;top:0;bottom:0;left:0;background:rgba(255,255,255,.35)}
+            .poll-t,.poll-n{position:relative}
+            .poll-f{font-size:11px;opacity:.85;margin-top:2px}
+            .is-other .poll-o{background:rgba(15,23,42,.05);border-color:rgba(15,23,42,.15)}
+            .is-other .poll-o.mine{border-color:#2563eb}
+            .is-other .poll-bar{background:rgba(37,99,235,.2)}
+            .poll-dlg{width:min(420px,92vw);background:#fff;border-radius:22px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+            .poll-dlg h3{font-size:18px;font-weight:900;margin:0 0 10px;color:#16233d}
+            .poll-dlg input{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(28,48,92,.18);font-size:15px;margin:0 0 8px;outline:none}
+            .poll-dlg .pd-add{font-size:13px;font-weight:800;color:#2563eb;margin:0 0 12px}
+            .poll-dlg .pd-row{display:flex;gap:8px}
+            .poll-dlg .pd-row button{flex:1;padding:12px;border-radius:14px;font-weight:900;font-size:14px;background:rgba(28,48,92,.08);color:#16233d}
+            .poll-dlg .pd-row .pd-go{background:linear-gradient(135deg,var(--primary-color),#7c3aed);color:#fff}
             #chat-modal .show-m{display:none}
             @media (max-width:640px){#chat-modal .show-m{display:inline}}
             .av-bg{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:14px}
@@ -1254,7 +1274,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 16h30</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 16h45</div></div>
                 </div>
             </div>
         </div>
@@ -1371,8 +1391,8 @@
                     </div>
                     <div id="fmt-prev" style="display:none"></div>
                     <div class="flex gap-3">
-                        <button id="btn-plus" type="button" onclick="togglePlusPop(event)" title="Fichier / GIF">＋</button>
-                        <div id="plus-pop"><button type="button" onclick="document.getElementById('chat-file').click()">Fichier</button><button type="button" onclick="toggleGifPanel(event)">GIF</button></div>
+                        <button id="btn-plus" type="button" onclick="togglePlusPop(event)" title="Plus">＋</button>
+                        <div id="plus-pop"><button type="button" class="pp-file" onclick="document.getElementById('chat-file').click()">Fichier</button><button type="button" onclick="toggleGifPanel(event)">GIF</button><button type="button" onclick="openEmojiForInput(event)">Emojis</button><button type="button" onclick="openPollDialog()">Sondage</button></div>
                         <label class="p-4 bg-white/50 rounded-2xl cursor-pointer hover:bg-white/80 transition-all flex items-center justify-center">
                             <input type="file" id="chat-file" class="hidden" multiple onchange="handleFileSelect()">
                             <span style="color:#475569"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7-7l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6L15 6.6"/></svg></span>
@@ -1512,6 +1532,40 @@
                 }
             }
 
+            function _pollData(enc){ try{ const d=JSON.parse(decodeURIComponent(enc)); if(d&&Array.isArray(d.o)){ d.v=d.v||{}; return d; } }catch(e){} return null; }
+            function pollCardHtml(id,enc){
+                const d=_pollData(enc); if(!d) return '';
+                const cnt=d.o.map(()=>0); Object.values(d.v).forEach(i=>{ if(cnt[i]!==undefined) cnt[i]++; });
+                const tot=cnt.reduce((x,y)=>x+y,0), mine=d.v[String(currentUserId)];
+                return `<div class="poll" onclick="event.stopPropagation()"><div class="poll-q">📊 ${escapeHTML(d.q||'Sondage')}</div>`+d.o.map((o,i)=>`<button type="button" class="poll-o ${mine===i?'mine':''}" onclick="event.stopPropagation();votePoll(${id},${i})"><span class="poll-bar" style="width:${tot?Math.round(cnt[i]*100/tot):0}%"></span><span class="poll-t">${mine===i?'✓ ':''}${escapeHTML(o)}</span><span class="poll-n">${cnt[i]}</span></button>`).join('')+`<div class="poll-f">${tot} vote${tot>1?'s':''}</div></div>`;
+            }
+            async function votePoll(id,idx){
+                const msg=allMessagesCache.find(m=>m.id===id); if(!msg) return;
+                const pm=(msg.message||'').match(/\[POLL:([^\]]*)\]/); if(!pm) return;
+                const d=_pollData(pm[1]); if(!d) return;
+                const k=String(currentUserId); if(d.v[k]===idx) delete d.v[k]; else d.v[k]=idx;
+                const newMsg=msg.message.replace(pm[0],`[POLL:${encodeURIComponent(JSON.stringify(d))}]`);
+                const {error}=await _supabase.from('commentaires').update({message:newMsg}).eq('id',id);
+                if(error){ showToast('❌ Vote non enregistré'); return; }
+                msg.message=newMsg; try{ loadGlobalComments(); }catch(e){}
+            }
+            function openPollDialog(){
+                const bg=document.createElement('div'); bg.className='av-bg';
+                bg.innerHTML=`<div class="poll-dlg"><h3>📊 Sondage</h3><input class="pd-q" maxlength="120" placeholder="Ta question"><div class="pd-opts"><input maxlength="60" placeholder="Choix 1"><input maxlength="60" placeholder="Choix 2"></div><div class="pd-add" style="cursor:pointer">＋ Ajouter un choix</div><div class="pd-row"><button type="button" class="pd-no">Annuler</button><button type="button" class="pd-go">Envoyer</button></div></div>`;
+                document.body.appendChild(bg);
+                const opts=bg.querySelector('.pd-opts'), add=bg.querySelector('.pd-add'), q=bg.querySelector('.pd-q');
+                add.onclick=()=>{ const n=opts.children.length; if(n>=5) return; const i=document.createElement('input'); i.maxLength=60; i.placeholder='Choix '+(n+1); opts.appendChild(i); i.focus(); if(n+1>=5) add.style.display='none'; };
+                const close=()=>bg.remove();
+                bg.querySelector('.pd-no').onclick=close;
+                bg.addEventListener('mousedown',e=>{ if(e.target===bg) close(); });
+                bg.querySelector('.pd-go').onclick=async()=>{
+                    const question=q.value.trim(), o=[...opts.children].map(i=>i.value.trim()).filter(Boolean);
+                    if(!question||o.length<2){ showToast('Écris une question et au moins 2 choix'); return; }
+                    close();
+                    await doSend({ m:`[POLL:${encodeURIComponent(JSON.stringify({q:question,o,v:{}}))}]`, file:null, reply:null, chatType:currentChatType, targetId:assistanceTargetId, targetUser:assistanceTargetUser, eph:false });
+                };
+                setTimeout(()=>q.focus(),50);
+            }
             function _fmtInline(h){
                 const E='(?=$|[\\s.,!?;:)])', B='(^|[\\s(])';
                 h=h.replace(new RegExp(B+'\\*([^\\s*](?:[^*\\n]*?[^\\s*])?)\\*'+E,'g'),'$1<b>$2</b>');
@@ -1565,7 +1619,7 @@
                 return { fg: `hsl(${h},55%,34%)`, bg: `hsl(${h},75%,88%)` };
             }
             function _cleanMsgText(m) {
-                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '').replace(/\[FNOTE:[^\]]*\]/, '');
+                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '').replace(/\[FNOTE:[^\]]*\]/, '').replace(/\[POLL:[^\]]*\]/, '📊 Sondage');
             }
             function closeMsgMenus() { document.querySelectorAll('.msg-menu').forEach(m => m.classList.add('hidden')); }
             let _menuAt = 0;
@@ -1790,7 +1844,7 @@
                     localStorage.setItem(_gifLsKey(), JSON.stringify(a.slice(0, 80)));
                 } catch(e) {}
             }
-            function togglePlusPop(e) { e.stopPropagation(); const p = document.getElementById('plus-pop'); p.classList.toggle('show'); document.getElementById('btn-plus').classList.toggle('open', p.classList.contains('show')); }
+            function togglePlusPop(e) { e.stopPropagation(); const p = document.getElementById('plus-pop'); p.classList.toggle('show'); if (p.classList.contains('show')) { const r = document.getElementById('btn-plus').getBoundingClientRect(); p.style.left = Math.max(8, r.left) + 'px'; p.style.bottom = (window.innerHeight - r.top + 8) + 'px'; } document.getElementById('btn-plus').classList.toggle('open', p.classList.contains('show')); }
             document.addEventListener('click', () => { const p = document.getElementById('plus-pop'); if (p) { p.classList.remove('show'); const b = document.getElementById('btn-plus'); if (b) b.classList.remove('open'); } });
             // ── Transférer un message à une ou plusieurs personnes (solo) ──
             function forwardById(id) { closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (m) openForward(m); }
@@ -2916,7 +2970,7 @@
                     return;
                 }
                 list.innerHTML = privateUnreadList.map(n => {
-                    const cleanMsg = n.message.replace(/\[PRIV_ID:.*?\]/, "").replace(/\[FNOTE:[^\]]*\]/, "").replace(/\[FWD:[^\]]*\]/, "↪️ ").substring(0, 30) + "...";
+                    const cleanMsg = n.message.replace(/\[PRIV_ID:.*?\]/, "").replace(/\[FNOTE:[^\]]*\]/, "").replace(/\[POLL:[^\]]*\]/, "📊 Sondage").replace(/\[FWD:[^\]]*\]/, "↪️ ").substring(0, 30) + "...";
                     return `<div class="p-4 bg-white/60 rounded-2xl border border-white/40 flex justify-between items-start gap-2 modal-animate"><div class="flex-1 cursor-pointer" onclick="document.getElementById('bell-modal').classList.add('hidden'); openPrivateChat('${escapeHTML(n.auteur)}', '${n.auteur_id}')"><p class="text-[10px] font-black text-blue-600 uppercase mb-1">${escapeHTML(dn(n.auteur_id,canon(n.auteur)))}</p><p class="text-xs text-gray-700 font-medium">${escapeHTML(cleanMsg)}</p></div><button onclick="dismissBellNotif(${n.id})" class="p-1 text-gray-300 hover:text-red-500 transition-colors">✕</button></div>`;
                 }).join('');
             }
@@ -3073,6 +3127,7 @@
                 const picker = wrapper.querySelector('emoji-picker');
 
                 function openEmojiPicker(id, event) {
+                    window._emojiForInput = false;
                     reactionTargetId = id;
                     const margin = 8;
                     const pw = 352, ph = 400;
@@ -3086,9 +3141,26 @@
                     wrapper.classList.add('open');
                 }
                 window.openEmojiPicker = openEmojiPicker;
+                window.openEmojiForInput = function () {
+                    window._emojiForInput = true;
+                    const b = document.getElementById('btn-plus').getBoundingClientRect();
+                    const ph = 400, w = Math.min(352, window.innerWidth - 16);
+                    wrapper.style.left = Math.max(8, Math.min(b.left, window.innerWidth - w - 8)) + 'px';
+                    wrapper.style.top = Math.max(8, b.top - ph - 8) + 'px';
+                    setTimeout(() => wrapper.classList.add('open'), 0);
+                };
 
                 picker.addEventListener('emoji-click', (e) => {
                     wrapper.classList.remove('open');
+                    if (window._emojiForInput) {
+                        window._emojiForInput = false;
+                        const i = document.getElementById('global-comment-text'), u = e.detail.unicode;
+                        const a = i.selectionStart == null ? i.value.length : i.selectionStart, b2 = i.selectionEnd == null ? a : i.selectionEnd;
+                        i.value = i.value.slice(0, a) + u + i.value.slice(b2); i.focus();
+                        try { i.setSelectionRange(a + u.length, a + u.length); } catch (er) {}
+                        i.dispatchEvent(new Event('input'));
+                        return;
+                    }
                     addReactionToMessage(e.detail.unicode);
                 });
 
@@ -3404,6 +3476,9 @@
                         } catch(e) {}
                     }
 
+                    let pollHtml = '';
+                    const pollM = rawMsg.match(/\[POLL:([^\]]*)\]/);
+                    if (pollM) { pollHtml = pollCardHtml(c.id, pollM[1]); rawMsg = rawMsg.replace(pollM[0], ''); }
                     const msgText = rawMsg;
                     const detectedUrl = extractUrl(msgText);
                     const imgUrl = resolveImageUrl(detectedUrl);
@@ -3448,7 +3523,7 @@
                                     <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${isMe ? 'is-me' : 'is-other'} ${(!displayText && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
                                         ${deletedTag}
                                         ${replyHtml}
-                                        ${fwdName !== null ? `<div class="fwd-box"><div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪ Transféré · ${escapeHTML(nm(fwdName))}</div>${fileHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}</div>${fwdNote ? `<div class="break-words" style="margin-top:7px">${escapeHTML(fwdNote)}</div>` : ''}` : `${fileHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}`}${detectedUrl && !imgUrl ? linkCardHtml(detectedUrl) : ''}
+                                        ${fwdName !== null ? `<div class="fwd-box"><div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪ Transféré · ${escapeHTML(nm(fwdName))}</div>${fileHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}</div>${fwdNote ? `<div class="break-words" style="margin-top:7px">${escapeHTML(fwdNote)}</div>` : ''}` : `${fileHtml}${pollHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}`}${detectedUrl && !imgUrl ? linkCardHtml(detectedUrl) : ''}
                                         <span class="msg-time ${isMe ? 'text-blue-100' : 'text-gray-500'}">${isEph ? '⏱️ ' : ''}${time}</span>${reactionsHtml}
                                         ${vuesHtml}
                                     </div>
@@ -3725,7 +3800,7 @@ async function markAsSeen(id) {
                     if (insErr) { console.error('[Send] insert:', insErr); showToast('❌ Message non envoyé : ' + insErr.message); return false; }
 
                     if (chatType === "private") {
-                        triggerPushToUser(targetId, `Message de ${currentUser}`, (m || '📎 Fichier joint').substring(0, 100));
+                        triggerPushToUser(targetId, `Message de ${currentUser}`, (m.replace(/\[POLL:[^\]]*\]/, '📊 Sondage') || '📎 Fichier joint').substring(0, 100));
                     }
                     loadGlobalComments(null, true);   // j'ai répondu : tout ce qui est affiché est lu
                     return true;
