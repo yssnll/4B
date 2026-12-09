@@ -941,7 +941,8 @@
             .msg-bubble{border-radius:15px}
             .msg-bubble[style*="border-bottom-right-radius"]{border-bottom-right-radius:2px!important}
             .msg-bubble[style*="border-bottom-left-radius"]{border-bottom-left-radius:2px!important}
-            html.has-nc .msg-author{color:var(--name-color)!important}
+            html.has-nc .msg-author,html.has-nc .st-prev .pn{color:var(--name-color)!important}
+            .st-prev .pn{font-size:11px;font-weight:800;color:#2563eb;margin:0 0 -3px 4px}
             .msg-bubble.is-me{background:var(--bubble-me,#0a84ff)!important;box-shadow:0 2px 8px rgba(0,0,0,.15)!important}
             .msg-bubble.liquid-bubble.is-other{background:rgba(255,255,255,.78)!important;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.95)!important;box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(28,48,92,.09)!important}
             #global-comment-text{border-radius:999px!important;background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:inset 0 1px 0 #fff,0 4px 16px rgba(28,48,92,.1);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);padding-left:22px!important}
@@ -1003,7 +1004,7 @@
             .st-prev .pm{background:var(--bubble-me,#0a84ff);color:#fff;border-bottom-right-radius:3px;align-self:flex-end}
             .st-prev .pi{margin-top:auto;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.75);font-size:11px;color:#7a8bad}
             .st-ctl{display:flex;flex-direction:column;gap:8px;min-width:0}
-            .st-tabs{display:grid;grid-template-columns:1fr 1fr;background:rgba(28,48,92,.08);border-radius:12px;padding:3px}
+            .st-tabs{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(28,48,92,.08);border-radius:12px;padding:3px}
             .st-tabs button{padding:7px;border-radius:10px;font-size:13px;font-weight:800;color:#4a5d80}
             .st-tabs button.on{background:#fff;color:#16233d;box-shadow:0 2px 6px rgba(28,48,92,.15)}
             #st-pal{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-height:190px;overflow:auto;padding:2px}
@@ -1020,9 +1021,9 @@
             .co-split .st-prev .pb{font-size:14px;padding:9px 13px}
             .co-split .st-prev .ph{font-size:13px;padding:8px 12px}
             .co-split .st-ctl{min-height:0;background:rgba(255,255,255,.6);border-radius:22px;padding:12px}
-            .co-split .st-tabs button{padding:10px;font-size:15px}
-            .co-split #st-pal{max-height:none;flex:1;grid-template-columns:repeat(5,1fr);gap:10px;align-content:start}
-            @media (max-width:560px){.co-split #st-pal{grid-template-columns:repeat(4,1fr);gap:8px}.co-card{padding:12px;border-radius:26px}}
+            .co-split .st-tabs button{padding:8px 4px;font-size:14px}
+            .co-split #st-pal{max-height:none;flex:1;grid-template-columns:repeat(7,1fr);gap:7px;align-content:start}
+            @media (max-width:560px){.co-split #st-pal{grid-template-columns:repeat(6,1fr);gap:6px}.co-card{padding:12px;border-radius:26px}}
         
             .st-prevs{display:flex;flex-direction:column;gap:10px;min-height:0;height:100%}
             .st-prevs .st-prev{min-height:0;height:auto;padding:10px;gap:6px;position:relative}
@@ -1241,7 +1242,7 @@
                             <div class="pdays"><i>LUN</i><i>MAR</i><i class="td">MER</i><i>JEU</i><i>VEN</i></div>
                             <div class="pgrid"><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></div></div>
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
-                            <div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
+                            <div class="pn">Sara</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
                     <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button></div>
                 </div>
@@ -2848,9 +2849,9 @@
 
                     // 2. INSERT uniquement les nouveaux
                     const { error: insErr } = await _supabase.from('vues_messages')
-                        .insert(toInsert.map(id => ({ message_id: id, user_pseudo: currentUser })));
+                        .upsert(toInsert.map(id => ({ message_id: id, user_pseudo: currentUser })), { onConflict: 'message_id,user_pseudo', ignoreDuplicates: true });
 
-                    if (insErr) {
+                    if (insErr && insErr.code !== '23505') {
                         _vueToast(`INSERT échoué (${insErr.code}): ${insErr.message} — ${insErr.hint || ''}`, false);
                         console.error('[VUE] INSERT error:', insErr);
                         return;
