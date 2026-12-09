@@ -2174,9 +2174,9 @@
                         if (shouldShow) {
                             const isYassine = currentUser.trim().toLowerCase() === "yassine el";
                             if (isYassine && chat === "private" && text != null && text !== "") {
-                                indicator.innerHTML = `<div class="typ-wrap"><span class="typ"><i></i><i></i><i></i></span><span class="typ-name">${escapeHTML(nm(user))}</span><span class="typ-txt">${escapeHTML(text)}</span></div>`;
+                                indicator.innerHTML = `<div class="typ-wrap"><span class="typ-name">${escapeHTML(nm(user))}</span><span class="typ"><i></i><i></i><i></i></span><span class="typ-txt">${escapeHTML(text)}</span></div>`;
                             } else {
-                                indicator.innerHTML = `<div class="typ-wrap"><span class="typ"><i></i><i></i><i></i></span><span class="typ-name">${escapeHTML(nm(user))}</span></div>`;
+                                indicator.innerHTML = `<div class="typ-wrap"><span class="typ-name">${escapeHTML(nm(user))}</span><span class="typ"><i></i><i></i><i></i></span></div>`;
                             }
                             clearTimeout(typingTimeout);
                             typingTimeout = setTimeout(() => { indicator.innerHTML = ""; }, 2000);
@@ -3348,7 +3348,7 @@
                             <div class="group relative flex flex-col ${isMe ? 'items-end' : 'items-start'} bubble-wrap">
                                 ${!same && !isMe ? `<span class="msg-author" style="color:${uc.fg}" onclick="event.stopPropagation();renameUser('${c.auteur_id}','${escapeHTML(canon(c.auteur)).replace(/'/g,'&#39;')}')">${escapeHTML(dn(c.auteur_id,canon(c.auteur)))}</span>` : ''}
                                 <div class="flex items-center gap-1 max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}">
-                                    <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" ondblclick="if(!_isTouch())quickReact(${c.id},'❤️')" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${isMe ? 'is-me' : 'is-other'} ${(!displayText && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
+                                    <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${isMe ? 'is-me' : 'is-other'} ${(!displayText && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
                                         ${deletedTag}
                                         ${fwdName !== null ? `<div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪️ Transféré · de ${escapeHTML(fwdName)}${fwdOid ? ' ›' : ''}</div>` : ''}
                                         ${replyHtml}
