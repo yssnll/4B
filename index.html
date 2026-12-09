@@ -941,6 +941,7 @@
             .msg-bubble{border-radius:15px}
             .msg-bubble[style*="border-bottom-right-radius"]{border-bottom-right-radius:2px!important}
             .msg-bubble[style*="border-bottom-left-radius"]{border-bottom-left-radius:2px!important}
+            html.has-nc .msg-author{color:var(--name-color)!important}
             .msg-bubble.is-me{background:var(--bubble-me,#0a84ff)!important;box-shadow:0 2px 8px rgba(0,0,0,.15)!important}
             .msg-bubble.liquid-bubble.is-other{background:rgba(255,255,255,.78)!important;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.95)!important;box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(28,48,92,.09)!important}
             #global-comment-text{border-radius:999px!important;background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:inset 0 1px 0 #fff,0 4px 16px rgba(28,48,92,.1);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);padding-left:22px!important}
@@ -1242,7 +1243,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button></div>
                 </div>
             </div>
         </div>
@@ -2002,20 +2003,24 @@
             function applyBubble(who,c){ const v=who==='me'?'--bubble-me':'--bubble-other'; const st=document.documentElement.style; if(c){ st.setProperty(v,c); st.setProperty(v+'-fg',bubFg(c)); } else { st.removeProperty(v); st.removeProperty(v+'-fg'); } }
             function setBubble(c,who){ who=who||stWho; try{localStorage.setItem(who==='me'?'agenda_bubble':'agenda_bubble_other',c)}catch(e){} applyBubble(who,c); savePrefs(); }
             (function(){ try{ applyBubble('me',localStorage.getItem('agenda_bubble')); applyBubble('other',localStorage.getItem('agenda_bubble_other')); }catch(e){} })();
+            function applyName(c){ const st=document.documentElement.style; document.documentElement.classList.toggle('has-nc',!!c); if(c) st.setProperty('--name-color',c); else st.removeProperty('--name-color'); }
+            function setNameColor(c){ try{localStorage.setItem('agenda_namecolor',c)}catch(e){} applyName(c); savePrefs(); }
+            (function(){ try{ applyName(localStorage.getItem('agenda_namecolor')); }catch(e){} })();
             function stWhoSet(w){ stWho=w; stPal('chat'); }
 
             function stPal(tab){
                 const p=document.getElementById('st-pal'); if(!p) return;
                 document.getElementById('st-tab-fond').classList.toggle('on',tab==='fond');
-                document.getElementById('st-tab-chat').classList.toggle('on',tab==='chat');
+                document.getElementById('st-tab-chat').classList.toggle('on',tab==='chat'); document.getElementById('st-tab-name').classList.toggle('on',tab==='name');
                 if(tab==='fond') p.innerHTML=Object.keys(themes).map(k=>`<div onclick="setTheme('${k}')" class="theme-swatch" title="${k}" style="background:${themes[k].grad}"></div>`).join('');
+                else if(tab==='name'){ const cs=['#1c1c1e','#ffffff','#64748b','#8b5e3c']; for(let h=0;h<360;h+=9){ cs.push(`hsl(${h},78%,45%)`); } for(let h=0;h<360;h+=30){ cs.push(`hsl(${h},70%,72%)`); } p.innerHTML='<div style="font-size:12px;opacity:.7;margin:0 0 8px">Couleur des pseudos dans le chat</div>'+cs.map(c=>`<div class="theme-swatch" onclick="setNameColor('${c}')" style="background:${c}"></div>`).join('')+'<input type="color" value="#1c1c1e" title="Autre couleur" oninput="setNameColor(this.value)">'; }
                 else { const who=`<div class="st-who"><button class="${stWho==='me'?'on':''}" onclick="stWhoSet('me')">Mes messages</button><button class="${stWho==='other'?'on':''}" onclick="stWhoSet('other')">Les autres</button></div>`; const cs=['#0a84ff','#1c1c1e','#64748b','#8b5e3c','#ffffff']; for(let h=0;h<360;h+=9){ cs.push(`hsl(${h},78%,52%)`); } for(let h=0;h<360;h+=30){ cs.push(`hsl(${h},70%,72%)`); } p.innerHTML=who+cs.map(c=>`<div class="theme-swatch" onclick="setBubble('${c}')" style="background:${c}"></div>`).join('')+'<input type="color" value="#0a84ff" title="Autre couleur" oninput="setBubble(this.value)">'; }
             }
 
             function openColors(){ document.getElementById('settings-modal').classList.add('hidden'); document.getElementById('colors-modal').classList.remove('hidden'); stPal('fond'); }
             function closeColors(){ document.getElementById('colors-modal').classList.add('hidden'); document.getElementById('settings-modal').classList.remove('hidden'); }
 
-            function resetColors(){ setTheme('blue'); try{localStorage.removeItem('agenda_bubble')}catch(e){} applyBubble('me',null); applyBubble('other',null); try{localStorage.removeItem('agenda_bubble_other')}catch(e){} savePrefs(); }
+            function resetColors(){ setTheme('blue'); try{localStorage.removeItem('agenda_bubble')}catch(e){} applyBubble('me',null); applyBubble('other',null); try{localStorage.removeItem('agenda_bubble_other');localStorage.removeItem('agenda_namecolor')}catch(e){} applyName(null); savePrefs(); }
 
             function _nicks(){ try{ return JSON.parse(localStorage.getItem('agenda_nicks')||'{}'); }catch(e){ return {}; } }
             function dn(id,pseudo){ const n=_nicks()[String(id)]; return n||pseudo; }
@@ -2055,7 +2060,7 @@
                 if(!currentUserId) return;
                 clearTimeout(_prefsT);
                 _prefsT=setTimeout(async()=>{ try{
-                    const val=JSON.stringify({nicks:_nicks(),me:localStorage.getItem('agenda_bubble')||'',other:localStorage.getItem('agenda_bubble_other')||''});
+                    const val=JSON.stringify({nicks:_nicks(),me:localStorage.getItem('agenda_bubble')||'',other:localStorage.getItem('agenda_bubble_other')||'',name:localStorage.getItem('agenda_namecolor')||''});
                     const key='prefs_'+currentUserId;
                     const {data:ex}=await _supabase.from('config').select('key').eq('key',key).maybeSingle();
                     if(ex) await _supabase.from('config').update({value:val}).eq('key',key); else await _supabase.from('config').insert([{key,value:val}]);
@@ -2069,6 +2074,7 @@
                         const p=JSON.parse(data.value);
                         localStorage.setItem('agenda_nicks',JSON.stringify(p.nicks||{}));
                         ['me','other'].forEach(w=>{ const k=w==='me'?'agenda_bubble':'agenda_bubble_other'; if(p[w]) localStorage.setItem(k,p[w]); else localStorage.removeItem(k); applyBubble(w,p[w]||null); });
+                        if(p.name) localStorage.setItem('agenda_namecolor',p.name); else localStorage.removeItem('agenda_namecolor'); applyName(p.name||null);
                         try{ loadGlobalComments(); }catch(e){}
                     } else savePrefs();
                 }catch(e){}
