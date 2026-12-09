@@ -779,7 +779,9 @@
             .grp-start{margin-top:16px!important}
             .grp-same{margin-top:2px!important}
             /* Réactions : pastille posée sur le bord bas de la bulle (style WhatsApp / Instagram) */
-            .msg-bubble.has-react{margin-bottom:12px}
+            .msg-bubble.has-react{margin-bottom:0}
+            .reactions-container.rx-out{position:relative!important;bottom:auto!important;z-index:3;display:flex!important;width:max-content;margin:-9px 10px 2px!important;background:#fff!important;border:none!important;border-radius:999px!important;padding:3px 8px!important;gap:3px!important;box-shadow:0 2px 8px rgba(0,0,0,.14)!important}
+            #global-comments-container{padding-bottom:18px!important}
             .msg-bubble > .reactions-container{position:absolute!important;bottom:-12px!important;margin:0!important;z-index:3;width:max-content;background:#fff!important;border:none!important;border-radius:999px!important;padding:3px 8px!important;gap:3px!important;box-shadow:0 4px 12px rgba(0,0,0,.08)!important;line-height:1.3!important}
             .msg-bubble.is-other > .reactions-container{right:0;left:auto}
             .msg-bubble.is-me > .reactions-container{right:0;left:auto}
@@ -1123,7 +1125,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 19h45</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 19h55</div></div>
                 </div>
             </div>
         </div>
@@ -3459,13 +3461,14 @@
                                         ${deletedTag}
                                         ${replyHtml}
                                         ${fwdName !== null ? `<div class="fwd-box"><div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪ Transféré · ${escapeHTML(nm(fwdName))}</div>${fileHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}</div>${fwdNote ? `<div class="break-words" style="margin-top:7px">${escapeHTML(fwdNote)}</div>` : ''}` : (onceKind ? onceHtml : `${fileHtml}${pollHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}`)}${detectedUrl && !imgUrl && !onceKind ? linkCardHtml(detectedUrl) : ''}
-                                        <span class="msg-time ${isMe ? 'text-blue-100' : 'text-gray-500'}">${isEph ? '⏱️ ' : ''}${time}</span>${reactionsHtml}
+                                        <span class="msg-time ${isMe ? 'text-blue-100' : 'text-gray-500'}">${isEph ? '⏱️ ' : ''}${time}</span>
                                     </div>
                                     <div class="msg-menu-wrap">
                                         <button class="msg-menu-btn" onclick="toggleMsgMenu(${c.id}, event)" title="Actions">⋯</button>
                                         <div id="menu-${c.id}" class="msg-menu hidden" style="${isMe ? 'right:0' : 'left:0'}">${menuItems}</div>
                                     </div>
                                 </div>
+                                ${reactionsHtml ? reactionsHtml.replace('class="reactions-container"', 'class="reactions-container rx-out" onclick="event.stopPropagation()"') : ''}
                                 ${vuesHtml}
                             </div>
                         </div>`;
