@@ -1106,7 +1106,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 18h05</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 18h12</div></div>
                 </div>
             </div>
         </div>
@@ -3352,7 +3352,10 @@
                     _supabase.from('commentaires').update({ message: c.message.replace('[EPH]', `[EPH:${exp}]`) }).eq('id', c.id).then(() => {});
                     const el = document.getElementById('msg-' + c.id); if (el) el.dataset.exp = exp;
                 });
-                pendingSends.forEach(p => cont.appendChild(p));
+                pendingSends.forEach(p => {
+                    const mine = (allMessagesCache || []).some(x => String(x.auteur_id) === String(currentUserId) && !p._ids.has(x.id) && (p._m ? (x.message || '').includes(p._m) : !!x.file_url));
+                    if (mine) { pendingSends.delete(p); p.remove(); } else cont.appendChild(p);
+                });
                 if (isFirst) {
                     const sep = document.getElementById('unread-separator');
                     if (sep) {
@@ -3538,6 +3541,7 @@ async function markAsSeen(id) {
                 const pend = document.createElement('div');
                 pend.className = 'flex flex-col items-end mt-1 pend-wrap';
                 pend.innerHTML = `<div class="msg-bubble is-me pend-b" style="border-bottom-right-radius:5px">${files.length ? '📎 ' + files.map(f => escapeHTML(f.name)).join(', ') + (m ? '<br>' : '') : ''}${m ? fmtMsg(m.replace(/\[POLL:[^\]]*\]/, '📊 Sondage')) : ''}</div><div class="pend-st">Envoi…</div>`;
+                pend._t = Date.now(); pend._m = m; pend._ids = new Set((allMessagesCache || []).map(x => x.id));
                 pendingSends.add(pend);
                 cont.appendChild(pend); cont.scrollTop = cont.scrollHeight;
                 try {
