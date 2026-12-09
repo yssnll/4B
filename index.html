@@ -1252,7 +1252,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 16h02</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 16h22</div></div>
                 </div>
             </div>
         </div>
@@ -1509,6 +1509,14 @@
                 }
             }
 
+            function fmtMsg(t){
+                let h=escapeHTML(t);
+                const E='(?=$|[\\s.,!?;:)])', B='(^|[\\s(])';
+                h=h.replace(new RegExp(B+'\\*([^\\s*](?:[^*\\n]*?[^\\s*])?)\\*'+E,'g'),'$1<b>$2</b>');
+                h=h.replace(new RegExp(B+'_([^\\s_](?:[^_\\n]*?[^\\s_])?)_'+E,'g'),'$1<i>$2</i>');
+                h=h.replace(new RegExp(B+'~([^\\s~](?:[^~\\n]*?[^\\s~])?)~'+E,'g'),'$1<s>$2</s>');
+                return h;
+            }
             function escapeHTML(str) {
                 if (!str) return "";
                 const div = document.createElement('div');
@@ -2005,7 +2013,7 @@
                 const p=document.getElementById('st-pdp'), n=document.getElementById('st-name'); if(!p) return;
                 const u=avatarMap[currentUserId];
                 p.innerHTML=u?`<img src="${escapeHTML(u)}">`:escapeHTML((currentUser||'?').trim().charAt(0).toUpperCase());
-                n.textContent=currentUser||'';
+                n.textContent=currentUser||''; n.style.color=ncol(currentUserId,'');
             }
 
             let stWho='me';
@@ -2016,8 +2024,8 @@
             function _ncs(){ try{ return JSON.parse(localStorage.getItem('agenda_namecolors')||'{}'); }catch(e){ return {}; } }
             function ncol(id,fb){ return _ncs()[String(id)]||fb; }
             let stNameWho='';
-            function stPrevName(){ const e=document.querySelector('.st-prev .pn'); if(!e) return; const p=Object.keys(_idByPseudo).find(x=>String(_idByPseudo[x])===String(stNameWho)); e.style.color=ncol(stNameWho, p?userColor(p).fg:''); }
-            function setNameColor(c){ if(!stNameWho) return; const m=_ncs(); if(c) m[String(stNameWho)]=c; else delete m[String(stNameWho)]; try{localStorage.setItem('agenda_namecolors',JSON.stringify(m))}catch(e){} savePrefs(); stPrevName(); try{ loadGlobalComments(); }catch(e){} }
+            function stPrevName(){ const e=document.querySelector('.st-prev .pn'); if(!e) return; const w=(stNameWho==='*')?String(Object.values(_idByPseudo)[0]||''):String(stNameWho); const p=Object.keys(_idByPseudo).find(x=>String(_idByPseudo[x])===w); e.style.color=ncol(w, p?userColor(p).fg:''); }
+            function setNameColor(c){ if(!stNameWho) return; const m=_ncs(); const ids=stNameWho==='*'?Object.values(_idByPseudo).map(String):[String(stNameWho)]; ids.forEach(id=>{ if(c) m[id]=c; else delete m[id]; }); try{localStorage.setItem('agenda_namecolors',JSON.stringify(m))}catch(e){} savePrefs(); stPrevName(); try{ loadGlobalComments(); }catch(e){} try{ fillSettingsHeader(); }catch(e){} showToast(c?'Couleur enregistrée':'Couleur d\'origine'); }
             function stNameSet(id){ stNameWho=id; stPal('name'); }
             function stWhoSet(w){ stWho=w; stPal('chat'); }
 
@@ -2027,7 +2035,7 @@
                 document.getElementById('st-tab-fond').classList.toggle('on',tab==='fond');
                 document.getElementById('st-tab-chat').classList.toggle('on',tab==='chat'); document.getElementById('st-tab-name').classList.toggle('on',tab==='name');
                 if(tab==='fond') p.innerHTML=Object.keys(themes).map(k=>`<div onclick="setTheme('${k}')" class="theme-swatch" title="${k}" style="background:${themes[k].grad}"></div>`).join('');
-                else if(tab==='name'){ const ps=Object.keys(_idByPseudo).sort((a,b)=>nm(a).localeCompare(nm(b),'fr',{sensitivity:'base'})); if(!stNameWho&&ps.length) stNameWho=String(_idByPseudo[ps[0]]); const cs=['#1c1c1e','#64748b','#8b5e3c']; for(let h=0;h<360;h+=12){ cs.push(`hsl(${h},78%,45%)`); } for(let h=0;h<360;h+=30){ cs.push(`hsl(${h},70%,72%)`); } p.innerHTML='<div class="st-lab">Choisis la personne, puis sa couleur</div><select class="st-sel" onchange="stNameSet(this.value)">'+ps.map(x=>`<option value="${_idByPseudo[x]}" ${String(_idByPseudo[x])===String(stNameWho)?'selected':''}>${escapeHTML(nm(x))}</option>`).join('')+'</select><div class="theme-swatch" title="Couleur d\'origine" onclick="setNameColor(\'\')" style="background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#64748b">↺</div>'+cs.map(c=>`<div class="theme-swatch" onclick="setNameColor('${c}')" style="background:${c}"></div>`).join('')+'<input type="color" value="#1c1c1e" title="Autre couleur" oninput="setNameColor(this.value)">'; stPrevName(); }
+                else if(tab==='name'){ const ps=Object.keys(_idByPseudo).sort((a,b)=>nm(a).localeCompare(nm(b),'fr',{sensitivity:'base'})); if(!stNameWho) stNameWho='*'; const cs=['#1c1c1e','#64748b','#8b5e3c']; for(let h=0;h<360;h+=12){ cs.push(`hsl(${h},78%,45%)`); } for(let h=0;h<360;h+=30){ cs.push(`hsl(${h},70%,72%)`); } p.innerHTML='<div class="st-lab">Choisis « Tout le monde » ou une personne, puis la couleur</div><select class="st-sel" onchange="stNameSet(this.value)"><option value="*" '+(stNameWho==='*'?'selected':'')+'>Tout le monde</option>'+ps.map(x=>`<option value="${_idByPseudo[x]}" ${String(_idByPseudo[x])===String(stNameWho)?'selected':''}>${escapeHTML(nm(x))}</option>`).join('')+'</select><div class="theme-swatch" title="Couleur d\'origine" onclick="setNameColor(\'\')" style="background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#64748b">↺</div>'+cs.map(c=>`<div class="theme-swatch" onclick="setNameColor('${c}')" style="background:${c}"></div>`).join('')+'<input type="color" value="#1c1c1e" title="Autre couleur" oninput="setNameColor(this.value)">'; stPrevName(); }
                 else { const who=`<div class="st-who"><button class="${stWho==='me'?'on':''}" onclick="stWhoSet('me')">Mes messages</button><button class="${stWho==='other'?'on':''}" onclick="stWhoSet('other')">Les autres</button></div>`; const cs=['#0a84ff','#1c1c1e','#64748b','#8b5e3c','#ffffff']; for(let h=0;h<360;h+=9){ cs.push(`hsl(${h},78%,52%)`); } for(let h=0;h<360;h+=30){ cs.push(`hsl(${h},70%,72%)`); } p.innerHTML=who+cs.map(c=>`<div class="theme-swatch" onclick="setBubble('${c}')" style="background:${c}"></div>`).join('')+'<input type="color" value="#0a84ff" title="Autre couleur" oninput="setBubble(this.value)">'; }
             }
 
@@ -2077,8 +2085,9 @@
                     const val=JSON.stringify({nicks:_nicks(),me:localStorage.getItem('agenda_bubble')||'',other:localStorage.getItem('agenda_bubble_other')||'',names:_ncs()});
                     const key='prefs_'+currentUserId;
                     const {data:ex}=await _supabase.from('config').select('key').eq('key',key).maybeSingle();
-                    if(ex) await _supabase.from('config').update({value:val}).eq('key',key); else await _supabase.from('config').insert([{key,value:val}]);
-                }catch(e){} },400);
+                    const r=ex? await _supabase.from('config').update({value:val}).eq('key',key) : await _supabase.from('config').insert([{key,value:val}]);
+                    if(r&&r.error) showToast('⚠️ Réglages gardés sur cet appareil seulement');
+                }catch(e){ showToast('⚠️ Réglages gardés sur cet appareil seulement'); } },400);
             }
             async function loadPrefs(){
                 if(_prefsLoaded||!currentUserId) return; _prefsLoaded=true; loadAliases();
@@ -2088,7 +2097,7 @@
                         const p=JSON.parse(data.value);
                         localStorage.setItem('agenda_nicks',JSON.stringify(p.nicks||{}));
                         ['me','other'].forEach(w=>{ const k=w==='me'?'agenda_bubble':'agenda_bubble_other'; if(p[w]) localStorage.setItem(k,p[w]); else localStorage.removeItem(k); applyBubble(w,p[w]||null); });
-                        if(p.names&&Object.keys(p.names).length) localStorage.setItem('agenda_namecolors',JSON.stringify(p.names)); else if(Object.keys(_ncs()).length) savePrefs();
+                        { const mg=Object.assign({},p.names||{},_ncs()); localStorage.setItem('agenda_namecolors',JSON.stringify(mg)); if(JSON.stringify(mg)!==JSON.stringify(p.names||{})) savePrefs(); }
                         try{ loadGlobalComments(); }catch(e){}
                     } else savePrefs();
                 }catch(e){}
@@ -2102,7 +2111,7 @@
                 try{ localStorage.setItem('agenda_nicks',JSON.stringify(m)); }catch(e){} savePrefs();
                 try{ loadGlobalComments(); }catch(e){}
                 const lm=document.getElementById('chat-list-modal'); if(lm && !lm.classList.contains('hidden')) openChatList();
-                if(currentChatType==='private' && String(assistanceTargetId)===String(id)){ const t=document.getElementById('chat-title'); if(t){ const dot=t.querySelector('.presence-dot'); t.innerHTML=escapeHTML(dn(id,pseudo))+' '+(dot?dot.outerHTML:''); } }
+                if(currentChatType==='private' && String(assistanceTargetId)===String(id)){ const t=document.getElementById('chat-title'); if(t){ const dot=t.querySelector('.presence-dot'); t.innerHTML=`<span style="color:${ncol(id,'')}">${escapeHTML(dn(id,pseudo))}</span>`+' '+(dot?dot.outerHTML:''); } }
             }
             function openSettings() { fillSettingsHeader(); document.getElementById('settings-modal').classList.remove('hidden'); }
 
@@ -2778,7 +2787,7 @@
                         const dot = userCanSeePresence ? `<span class="presence-dot ${onlineUsers.has(u.pseudo) ? 'online' : 'offline'}" data-presence-pseudo="${escapeHTML(u.pseudo)}"></span>` : '';
                         return `<button class="pl-row" onclick="openPrivateChat('${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}', '${u.id}')">
                             <div class="pl-av"><div class="face" style="background:${uc.bg};color:${uc.fg}">${face}</div>${dot}</div>
-                            <div class="pl-mid"><div class="pl-name">${escapeHTML(dn(u.id,u.pseudo))}</div><span class="pl-edit" title="Renommer" onclick="event.stopPropagation();renameUser('${u.id}','${escapeHTML(u.pseudo).replace(/'/g,'&#39;')}')">✎</span></div>
+                            <div class="pl-mid"><div class="pl-name" style="color:${ncol(u.id,'')}">${escapeHTML(dn(u.id,u.pseudo))}</div><span class="pl-edit" title="Renommer" onclick="event.stopPropagation();renameUser('${u.id}','${escapeHTML(u.pseudo).replace(/'/g,'&#39;')}')">✎</span></div>
                         </button>`;
                     }).join('') : '<p style="text-align:center;color:#64748b;font-size:13px;padding:30px">Personne trouvé.</p>';
                     _updateOnlineCountBadge();
@@ -2815,7 +2824,7 @@
                 const dotHtml = isYassineEl
                     ? `<span id="presence-dot-title" class="presence-dot ${onlineUsers.has(targetPseudo) ? 'online' : 'offline'}" title="${onlineUsers.has(targetPseudo) ? 'En ligne' : 'Hors ligne'}"></span>`
                     : '';
-                document.getElementById('chat-title').innerHTML = `${escapeHTML(dn(targetId,targetPseudo))} ${dotHtml}`;
+                document.getElementById('chat-title').innerHTML = `<span style="color:${ncol(targetId,'')}">${escapeHTML(dn(targetId,targetPseudo))}</span> ${dotHtml}`;
                 document.getElementById('btn-delete-convo').classList.remove('hidden');
                 document.getElementById('chat-modal').classList.remove('hidden'); loadGlobalComments();
             }
@@ -3423,7 +3432,7 @@
                                     <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${isMe ? 'is-me' : 'is-other'} ${(!displayText && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
                                         ${deletedTag}
                                         ${replyHtml}
-                                        ${fwdName !== null ? `<div class="fwd-box"><div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪ Transféré · ${escapeHTML(nm(fwdName))}</div>${fileHtml}${displayText ? `<span class="break-words">${escapeHTML(displayText)}</span>` : ''}</div>${fwdNote ? `<div class="break-words" style="margin-top:7px">${escapeHTML(fwdNote)}</div>` : ''}` : `${fileHtml}${displayText ? `<span class="break-words">${escapeHTML(displayText)}</span>` : ''}`}${detectedUrl && !imgUrl ? linkCardHtml(detectedUrl) : ''}
+                                        ${fwdName !== null ? `<div class="fwd-box"><div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪ Transféré · ${escapeHTML(nm(fwdName))}</div>${fileHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}</div>${fwdNote ? `<div class="break-words" style="margin-top:7px">${escapeHTML(fwdNote)}</div>` : ''}` : `${fileHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}`}${detectedUrl && !imgUrl ? linkCardHtml(detectedUrl) : ''}
                                         <span class="msg-time ${isMe ? 'text-blue-100' : 'text-gray-500'}">${isEph ? '⏱️ ' : ''}${time}</span>${reactionsHtml}
                                         ${vuesHtml}
                                     </div>
