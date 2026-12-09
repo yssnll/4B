@@ -1113,7 +1113,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 18h55</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 19h00</div></div>
                 </div>
             </div>
         </div>
@@ -2686,13 +2686,13 @@
                 cont.scrollTop = cont.scrollHeight;
                 const m = document.getElementById('chat-modal');
                 const wasHidden = m.classList.contains('hidden');
+                m.style.animation = 'none';
                 m.classList.remove('hidden');
                 if (wasHidden && m.animate) {
                     const E = 'cubic-bezier(.2,.85,.25,1)', mc = document.getElementById('main-content');
                     m.style.animation = 'none';
                     m.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 380, easing: E });
                     if (mc) mc.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-25%) scale(.95)', opacity: .5 }], { duration: 380, easing: E });
-                    setTimeout(() => { m.style.animation = ''; }, 420);
                 }
                 _tapRect = null;
             }
