@@ -1082,6 +1082,20 @@
             .msg-bubble[style*="border-bottom-right-radius"]{border-bottom-right-radius:5px!important}
             .msg-bubble[style*="border-bottom-left-radius"]{border-bottom-left-radius:5px!important}
             .msg-bubble.liquid-bubble.is-other{border:0!important;box-shadow:0 2px 8px rgba(28,48,92,.1)!important}
+        
+            #notif-banner{position:fixed;top:54px;right:16px;width:min(320px,calc(100vw - 20px));z-index:400;border-radius:22px;padding:11px 12px;background:rgba(255,255,255,.88);border:1px solid #fff;box-shadow:inset 0 1px 0 #fff,0 14px 36px rgba(28,48,92,.28);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);animation:nbIn .35s cubic-bezier(.2,.9,.3,1.2);color:#16233d}
+            @keyframes nbIn{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+            .nb-top{display:flex;gap:10px;align-items:center}
+            .nb-av{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+            .nb-av img{width:100%;height:100%;object-fit:cover}
+            .nb-t{min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.3}
+            .nb-t b{font-size:12px;color:#4a5d80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+            .nb-t span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;font-weight:600}
+            .nb-btns{display:flex;gap:8px;margin-top:10px}
+            .nb-btns button{flex:1;padding:8px;border-radius:12px;font-weight:800;font-size:13px}
+            .nb-go{background:#0a84ff;color:#fff;box-shadow:0 4px 10px rgba(10,132,255,.35)}
+            .nb-no{background:rgba(28,48,92,.1);color:#16233d}
+            @media (max-width:700px){#notif-banner{left:10px;right:10px;width:auto;top:10px}}
         </style>
     </head>
     <body class="p-4 md:p-8">
@@ -2273,11 +2287,46 @@
                 }
             }
 
+
+            let _nbT=null;
+            function hideNotifBanner(){ const b=document.getElementById('notif-banner'); if(b) b.remove(); clearTimeout(_nbT); }
+            function maybeNotifBanner(m){
+                try{
+                    if(!m || !currentUserId) return;
+                    const chat=document.getElementById('chat-modal'); if(!chat || chat.classList.contains('hidden')) return;
+                    if(String(m.auteur_id)===String(currentUserId) || m.is_deleted || m.devoir_id) return;
+                    const raw=m.message||''; if(raw.includes('[SYSTEM_TAG]')||raw.includes('[QUORBY_AI:')) return;
+                    const tag=raw.match(/\[PRIV_ID:([^:\]]+):([^\]]+)\]/);
+                    let target=null;
+                    if(tag){
+                        if(String(tag[1])!==String(currentUserId) && String(tag[2])!==String(currentUserId)) return;
+                        const other=String(tag[1])===String(currentUserId)?tag[2]:tag[1];
+                        if(currentChatType==='private' && String(assistanceTargetId)===String(other)) return;
+                        target={type:'private',id:other};
+                    } else {
+                        if(currentChatType==='general') return;
+                        target={type:'general'};
+                    }
+                    const pseudo=canon(m.auteur||'?');
+                    const name=target.type==='private'?dn(m.auteur_id,pseudo):(dn(m.auteur_id,pseudo)+' · Chat général');
+                    const text=(_cleanMsgText(m).trim()||(m.file_url?'📎 Fichier':'Nouveau message')).slice(0,120);
+                    const uc=userColor(pseudo), ini=(Array.from(pseudo.trim())[0]||'?').toUpperCase(), a=avatarMap[m.auteur_id];
+                    hideNotifBanner();
+                    const b=document.createElement('div'); b.id='notif-banner';
+                    b.innerHTML=`<div class="nb-top"><div class="nb-av" style="background:${uc.bg};color:${uc.fg}">${a?`<img src="${escapeHTML(a)}">`:escapeHTML(ini)}</div><div class="nb-t"><b>${escapeHTML(name)} · maintenant</b><span>${escapeHTML(text)}</span></div></div><div class="nb-btns"><button class="nb-go">Répondre</button><button class="nb-no">Ignorer</button></div>`;
+                    b.querySelector('.nb-no').onclick=hideNotifBanner;
+                    b.querySelector('.nb-go').onclick=()=>{ hideNotifBanner(); if(target.type==='private') openPrivateChat(pseudo,target.id); else openGlobalChat(); setTimeout(()=>{ const i=document.getElementById('global-comment-text'); if(i) i.focus(); },400); };
+                    document.body.appendChild(b);
+                    const arm=()=>{ clearTimeout(_nbT); _nbT=setTimeout(hideNotifBanner,9000); };
+                    b.addEventListener('mouseenter',()=>clearTimeout(_nbT)); b.addEventListener('mouseleave',arm); arm();
+                }catch(e){}
+            }
             function setupMessageListener() {
                 // Realtime : déclenche immédiatement à chaque INSERT dans commentaires
                 _supabase.channel('notif-realtime')
-                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'commentaires' }, async () => {
+                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'commentaires' }, async (payload) => {
                         if (!currentUser || document.getElementById('mute-screen').style.display === 'flex') return;
+                        maybeNotifBanner(payload && payload.new);
                         // Rafraîchir l'affichage sans marquer comme vu (markSeen=false)
                         // Chat ouvert et page visible : les messages affichés sont lus → ils quittent la cloche
                         if (!document.getElementById('chat-modal').classList.contains('hidden')) {
@@ -3685,7 +3734,17 @@ async function markAsSeen(id) {
                 b.className = isPinnedFilterActive ? "bg-amber-500 text-white px-3 py-1.5 rounded-xl text-xs font-black shadow-sm" : "bg-amber-100 text-amber-600 px-3 py-1.5 rounded-xl text-xs font-black shadow-sm hover:bg-amber-200";
                 document.getElementById('pinned-text').innerText = isPinnedFilterActive ? "Tout" : "Messages Fixés";
             }
-            function closeChat() { document.getElementById('chat-modal').classList.add('hidden'); isHistoryMode = false; cancelReply(); document.getElementById('chat-search-bar').classList.add('hidden'); document.getElementById('chat-search-input').value = ''; document.getElementById('gif-panel').classList.remove('show'); }
+
+            async function markDisplayedSeen(){
+                try{
+                    if(isHistoryMode) return;
+                    const ids=[...document.querySelectorAll('#global-comments-container .msg-bubble.is-other')].map(b=>Number(b.dataset.msgId)).filter(Boolean);
+                    if(ids.length){ await markMessagesSeenInDB(ids); ids.forEach(id=>_lsSeenSave(id)); }
+                    await checkNewMessages();
+                }catch(e){}
+            }
+            document.addEventListener('visibilitychange', () => { const m=document.getElementById('chat-modal'); if(!document.hidden && m && !m.classList.contains('hidden')) markDisplayedSeen(); });
+            function closeChat() { hideNotifBanner(); markDisplayedSeen(); document.getElementById('chat-modal').classList.add('hidden'); isHistoryMode = false; cancelReply(); document.getElementById('chat-search-bar').classList.add('hidden'); document.getElementById('chat-search-input').value = ''; document.getElementById('gif-panel').classList.remove('show'); }
             let selectedFiles = [];
             function handleFileSelect() {
                 const inp = document.getElementById('chat-file');
