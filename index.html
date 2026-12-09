@@ -790,6 +790,7 @@
             .reactions-container .reaction-user-active{background:rgba(37,99,235,.14);border:none}
             .reactions-container .reaction-user-active .reaction-count{color:#2563eb!important}
             .msg-menu{min-width:240px}
+            .msg-menu{position:fixed!important;z-index:300!important}
             .quick-react{display:flex;gap:2px;padding:2px 0 6px;border-bottom:1px solid rgba(0,0,0,.07);margin-bottom:4px}
             .msg-menu .quick-react button{width:auto;padding:3px 6px;font-size:19px;border-radius:999px;transition:transform .15s}
             .msg-menu .quick-react button:hover{transform:scale(1.25)}
@@ -1125,7 +1126,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 19h55</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h00</div></div>
                 </div>
             </div>
         </div>
@@ -1510,15 +1511,19 @@
                     const c = document.getElementById('global-comments-container'), bb = document.querySelector(`[data-msg-id="${id}"]`);
                     if (c && bb) { c.classList.add('menu-dim'); bb.classList.add('menu-focus'); }
                 } catch (er) {} }, 0);
-                if (window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches) {
-                    // Tactile : menu flottant près de la bulle, sans décaler la mise en page
-                    const bub = anchor || document.querySelector(`[data-msg-id="${id}"]`);
+                {
+                    // Menu flottant près de la bulle : jamais coupé (s'ouvre vers le haut s'il manque de place)
+                    const btn = e && e.target && e.target.closest ? e.target.closest('.msg-menu-btn') : null;
+                    const bub = btn || anchor || document.querySelector(`[data-msg-id="${id}"]`);
                     const r = bub ? bub.getBoundingClientRect() : { top: 200, bottom: 240, left: 20, right: 200 };
                     m.style.position = 'fixed'; m.style.right = 'auto'; m.style.bottom = 'auto';
                     const mh = m.offsetHeight, mw = m.offsetWidth;
-                    let top = r.bottom + 6; if (top + mh > innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+                    const cb = (document.getElementById('global-comment-text') || {}).getBoundingClientRect ? document.getElementById('global-comment-text').getBoundingClientRect().top - 10 : innerHeight - 8;
+                    let top = r.bottom + 6; if (top + mh > Math.min(innerHeight - 8, cb)) top = Math.max(8, r.top - mh - 6);
+                    m.style.transformOrigin = top < r.top ? 'bottom left' : 'top left';
                     let left = Math.min(Math.max(8, r.left), innerWidth - mw - 8);
                     m.style.top = top + 'px'; m.style.left = left + 'px';
+                    const got = m.getBoundingClientRect(); if (Math.abs(got.top - top) > 1 || Math.abs(got.left - left) > 1) { m.style.top = (2 * top - got.top) + 'px'; m.style.left = (2 * left - got.left) + 'px'; }
                 }
             }
             function copyById(id) { closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (m) { try { navigator.clipboard.writeText(_cleanMsgText(m)); showToast('Copié'); } catch(e) {} } }
