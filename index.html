@@ -608,7 +608,8 @@
             .pend-wrap{margin-right:0}
             .pend-b{transform-origin:bottom right}
             .pend-wrap{position:relative}
-            .pend-st{position:absolute;right:4px;bottom:-15px;font-size:11px;color:#64748b;font-weight:600;white-space:nowrap}
+            .pend-st{display:none}
+            .pend-b{opacity:.55}
             .seen-list{display:none!important;align-items:center;justify-content:flex-end;gap:5px;font-size:11px;font-weight:700;margin-top:4px;opacity:.9}
             .seen-list.sv-on{display:flex!important;color:#475569!important;padding:0 6px;animation:svIn .25s ease}
             @keyframes svIn{from{opacity:0;transform:translateY(-3px)}to{opacity:.9;transform:none}}
@@ -625,6 +626,12 @@
             #global-comments-container.menu-dim .msg-bubble:not(.menu-focus){filter:blur(2px);opacity:.75;transition:filter .25s,opacity .25s}
             #global-comments-container .msg-bubble.menu-focus{scale:1.03;transition:scale .3s cubic-bezier(.32,.72,0,1)}
             button:active,.gbtn:active,.theme-swatch:active,.st-t:active,.pl-row:active,.poll-o:active,.reaction-item:active{scale:.94}
+            .break-words.long-cl{display:block;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+            .long-more{display:block;margin-top:4px;font-size:13px;font-weight:800;opacity:.9;text-decoration:underline;text-underline-offset:2px;color:inherit}
+            #global-comment-text{transition:border-color .25s,box-shadow .25s}
+            #global-comment-text.has-txt{border-color:var(--bubble-me,#0a84ff)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--bubble-me,#0a84ff) 22%,transparent)!important}
+            #send-btn{transition:opacity .25s,filter .25s,scale .2s}
+            #send-btn:not(.on){opacity:.45;filter:saturate(.4)}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1126,7 +1133,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h00</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h20</div></div>
                 </div>
             </div>
         </div>
@@ -1455,10 +1462,12 @@
             }
             function updateFmtPrev(){
                 const i=document.getElementById('global-comment-text'), p=document.getElementById('fmt-prev'); if(!i||!p) return;
+                const has=!!(i.value.trim()||(typeof selectedFiles!=='undefined'&&selectedFiles.length)); i.classList.toggle('has-txt',has); const sb=document.getElementById('send-btn'); if(sb) sb.classList.toggle('on',has);
                 const t=i.value||''; const f=t?fmtMsg(t):''; const on=t&&f!==escapeHTML(t);
                 if(on){ if(p._v!==t){ p._v=t; p.innerHTML='<span class="fmt-lab">Aperçu</span><div class="fmt-box">'+f+'</div>'; } p.style.display='block'; } else { p.style.display='none'; p._v=''; }
             }
             setInterval(updateFmtPrev,300);
+            document.addEventListener('input',e=>{ if(e.target&&e.target.id==='global-comment-text') updateFmtPrev(); });
             function escapeHTML(str) {
                 if (!str) return "";
                 const div = document.createElement('div');
@@ -1526,7 +1535,7 @@
                     const got = m.getBoundingClientRect(); if (Math.abs(got.top - top) > 1 || Math.abs(got.left - left) > 1) { m.style.top = (2 * top - got.top) + 'px'; m.style.left = (2 * left - got.left) + 'px'; }
                 }
             }
-            function copyById(id) { closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (m) { try { navigator.clipboard.writeText(_cleanMsgText(m)); showToast('Copié'); } catch(e) {} } }
+            function copyById(id) { closeMsgMenus(); try { const bb = document.querySelector(`[data-msg-id="${id}"]`); if (bb) bb.animate([{ filter: 'brightness(1.6)' }, { filter: 'none' }], { duration: 400, easing: _DEC }); } catch (e) {} const m = allMessagesCache.find(x => x.id === id); if (m) { try { navigator.clipboard.writeText(_cleanMsgText(m)); showToast('Copié'); } catch(e) {} } }
             document.addEventListener('click', closeMsgMenus);
             function quickReact(id, emoji, fromMenu) {
                 if (fromMenu && Date.now() - _menuAt < 600) return;
@@ -1600,7 +1609,7 @@
                 const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
                 const img = d.image || (yt ? `https://img.youtube.com/vi/${yt[1]}/hqdefault.jpg` : '');
                 if (!_lpCache[url]) fetchLinkPreview(url);
-                return `<a href="${escapeHTML(url)}" target="_blank" rel="noopener" data-url="${escapeHTML(url)}" onclick="event.stopPropagation()" class="link-card">${img ? `<img src="${escapeHTML(img)}" loading="lazy" onerror="this.remove()">` : ''}<div class="lc-body"><b>${escapeHTML(d.title || host)}</b><span>${escapeHTML(host)}</span></div></a>`;
+                return `<a href="${escapeHTML(url)}" target="_blank" rel="noopener" data-url="${escapeHTML(url)}" onclick="event.stopPropagation()" class="link-card">${img ? `<img src="${escapeHTML(img)}" loading="lazy" style="opacity:0;transition:opacity .45s" onload="this.style.opacity=1" onerror="this.remove()">` : ''}<div class="lc-body"><b>${escapeHTML(d.title || host)}</b><span>${escapeHTML(host)}</span></div></a>`;
             }
             async function fetchLinkPreview(url) {
                 _lpCache[url] = {};
@@ -2177,14 +2186,19 @@
                         if (chat === "private" && currentChatType === "private" && String(target) === String(currentUserId) && user === assistanceTargetUser) shouldShow = true;
 
                         if (shouldShow) {
+                            if (text != null && text === '') { _hideTyping(indicator); return; }
                             const isYassine = currentUser.trim().toLowerCase() === "yassine el";
+                            const wasEmpty = !indicator.querySelector('.typ-wrap');
                             if (isYassine && chat === "private" && text != null && text !== "") {
                                 indicator.innerHTML = `<div class="typ-wrap"><span class="typ-name">${escapeHTML(nm(user))}</span><span class="typ"><i></i><i></i><i></i></span><span class="typ-txt">${escapeHTML(text)}</span></div>`;
-                            } else {
+                            } else if (wasEmpty || indicator._hiding) {
                                 indicator.innerHTML = `<div class="typ-wrap"><span class="typ-name">${escapeHTML(nm(user))}</span><span class="typ"><i></i><i></i><i></i></span></div>`;
                             }
+                            indicator._hiding = false;
+                            const w = indicator.querySelector('.typ-wrap');
+                            if (wasEmpty && w && w.animate) w.animate([{ opacity: 0, transform: 'translateY(14px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: _DEC });
                             clearTimeout(typingTimeout);
-                            typingTimeout = setTimeout(() => { indicator.innerHTML = ""; }, 2000);
+                            typingTimeout = setTimeout(() => { _hideTyping(indicator); }, 2000);
                         }
                     })
                     .on('broadcast', { event: 'private-access-changed' }, (payload) => {
@@ -2742,6 +2756,27 @@
                             if (!isFirst && pm[id] !== undefined && prevMine[id] !== pm[id]) { const o = pl.querySelectorAll('.poll-o')[pm[id]]; if (o) _pop(o, 1.06); }
                         });
                     });
+                    const prevSv = cont._sv || {}, prevTail = cont._tl || {}, sv = {}, tl = {};
+                    cont.querySelectorAll('[id^="msg-"]').forEach(row => {
+                        const id = row.id.slice(4), b = row.querySelector('.msg-bubble'); if (!b) return;
+                        const isMe = b.classList.contains('is-me');
+                        const n = row.querySelectorAll('.sv-av').length; sv[id] = n;
+                        if (!isFirst && isMe && prevSv[id] !== undefined && n > prevSv[id]) { const sl = row.querySelector('.seen-list'); if (sl && !sl.classList.contains('sv-on')) { sl.classList.add('sv-on', 'sv-auto'); setTimeout(() => { if (sl.classList.contains('sv-auto')) sl.classList.remove('sv-on', 'sv-auto'); }, 3500); } }
+                        const st = b.getAttribute('style') || '', tail = /border-bottom-(right|left)-radius/.test(st); tl[id] = tail;
+                        if (!isFirst && prevTail[id] === true && !tail) { const side = isMe ? 'borderBottomRightRadius' : 'borderBottomLeftRadius'; b.animate([{ [side]: '4px' }, { [side]: getComputedStyle(b)[side] }], { duration: 220, easing: _DEC }); }
+                        if (!isFirst && prevIds && !prevIds.has(id) && isMe) b.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 250, easing: _DEC });
+                        b.querySelectorAll(':scope > .break-words, .fwd-box > .break-words').forEach(t => {
+                            if (t.dataset.cl) return; t.dataset.cl = 1;
+                            const lh = parseFloat(getComputedStyle(t).lineHeight) || 22;
+                            if (t.getBoundingClientRect().height > lh * 8.5 && !(window._openLong || (window._openLong = new Set())).has(id)) {
+                                t.classList.add('long-cl'); t.style.maxHeight = (lh * 8) + 'px';
+                                const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'long-more'; mb.textContent = 'Lire la suite';
+                                mb.onclick = ev => { ev.stopPropagation(); window._openLong.add(id); const full = t.scrollHeight; t.animate([{ maxHeight: t.style.maxHeight }, { maxHeight: full + 'px' }], { duration: 420, easing: _IOS }); t.style.maxHeight = 'none'; t.classList.remove('long-cl'); mb.remove(); };
+                                t.after(mb);
+                            }
+                        });
+                    });
+                    cont._sv = sv; cont._tl = tl;
                     cont._ids = ids; cont._rx = rx; cont._pw = pw; cont._pm = pm;
                 } catch (e) {}
             }
@@ -2768,6 +2803,12 @@
                 if (!m.animate || m.classList.contains('hidden')) { m.classList.add('hidden'); return; }
                 m.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], { duration: 420, easing: _IOS }).onfinish = () => m.classList.add('hidden');
                 if (mc) mc.animate([{ transform: 'translateX(-22%) scale(.96)', opacity: .55 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: _IOS });
+            }
+            function _hideTyping(ind) {
+                const w = ind.querySelector('.typ-wrap'); clearTimeout(typingTimeout);
+                if (!w || !w.animate) { ind.innerHTML = ''; return; }
+                ind._hiding = true;
+                w.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px) scale(.85)' }], { duration: 260, easing: _IOS, fill: 'forwards' }).onfinish = () => { if (ind._hiding) { ind.innerHTML = ''; ind._hiding = false; } };
             }
             function _cascade(cont) {
                 try {
