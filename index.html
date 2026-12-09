@@ -1068,6 +1068,11 @@
             .rt-row input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .2s}
             .rt-row input:checked{background:#34c759}
             .rt-row input:checked::after{transform:translateX(18px)}
+        
+            .msg-author{cursor:pointer}
+            .pl-edit{margin-left:8px;font-size:13px;color:#64748b;padding:2px 6px;border-radius:8px}
+            .pl-edit:hover{background:rgba(255,255,255,.8)}
+            .pl-mid{display:flex;align-items:center}
         </style>
     </head>
     <body class="p-4 md:p-8">
@@ -1753,7 +1758,7 @@
                     list.innerHTML = arr.length ? arr.map(u => {
                         const uc = userColor(u.pseudo), ini = (Array.from(u.pseudo.trim())[0] || '?').toUpperCase();
                         const av = avatarMap[u.id] ? `<img src="${escapeHTML(avatarMap[u.id])}">` : escapeHTML(ini);
-                        return `<div class="fw-row ${sel.has(String(u.id)) ? 'sel' : ''}" data-id="${escapeHTML(String(u.id))}"><div class="fw-av" style="background:${uc.bg};color:${uc.fg}">${av}</div><div class="fw-chk">✓</div><div class="fw-name">${escapeHTML(u.pseudo)}</div></div>`;
+                        return `<div class="fw-row ${sel.has(String(u.id)) ? 'sel' : ''}" data-id="${escapeHTML(String(u.id))}"><div class="fw-av" style="background:${uc.bg};color:${uc.fg}">${av}</div><div class="fw-chk">✓</div><div class="fw-name">${escapeHTML(dn(u.id,u.pseudo))}</div></div>`;
                     }).join('') : '<p style="grid-column:1/-1;text-align:center;color:#64748b;font-size:13px;padding:24px">Personne trouvé.</p>';
                     go.disabled = !sel.size;
                     go.textContent = sel.size ? `Envoyer à ${sel.size} personne${sel.size > 1 ? 's' : ''}  ➤` : 'Choisis une personne';
@@ -1984,6 +1989,20 @@
             function closeColors(){ document.getElementById('colors-modal').classList.add('hidden'); document.getElementById('settings-modal').classList.remove('hidden'); }
 
             function resetColors(){ setTheme('blue'); try{localStorage.removeItem('agenda_bubble')}catch(e){} applyBubble('me',null); applyBubble('other',null); try{localStorage.removeItem('agenda_bubble_other')}catch(e){} }
+
+            function _nicks(){ try{ return JSON.parse(localStorage.getItem('agenda_nicks')||'{}'); }catch(e){ return {}; } }
+            function dn(id,pseudo){ const n=_nicks()[String(id)]; return n||pseudo; }
+            async function renameUser(id,pseudo){
+                const cur=_nicks()[String(id)]||'';
+                const r=await uiDialog({ title:'Renommer '+pseudo, text:'Visible seulement chez toi. Laisse vide pour remettre le vrai nom.', input:cur, okLabel:'Enregistrer' });
+                if(r===null) return;
+                const m=_nicks(); const v=String(r).trim();
+                if(v) m[String(id)]=v; else delete m[String(id)];
+                try{ localStorage.setItem('agenda_nicks',JSON.stringify(m)); }catch(e){}
+                try{ loadGlobalComments(); }catch(e){}
+                const lm=document.getElementById('chat-list-modal'); if(lm && !lm.classList.contains('hidden')) openChatList();
+                if(currentChatType==='private' && String(assistanceTargetId)===String(id)){ const t=document.getElementById('chat-title'); if(t){ const dot=t.querySelector('.presence-dot'); t.innerHTML=escapeHTML(dn(id,pseudo))+' '+(dot?dot.outerHTML:''); } }
+            }
             function openSettings() { fillSettingsHeader(); document.getElementById('settings-modal').classList.remove('hidden'); }
 
             async function setTheme(key) {
@@ -2610,19 +2629,19 @@
                     _supabase.from('utilisateurs').select('id, pseudo, has_private_access').neq('id', currentUserId).eq('has_private_access', true).order('pseudo'),
                     loadAvatars()
                 ]);
-                const rows = (users || []).slice().sort((x, y) => x.pseudo.localeCompare(y.pseudo, 'fr', { sensitivity: 'base' }));
+                const rows = (users || []).slice().sort((x, y) => dn(x.id,x.pseudo).localeCompare(dn(y.id,y.pseudo), 'fr', { sensitivity: 'base' }));
                 const list = document.getElementById('private-users-list');
                 const search = document.getElementById('pl-search');
                 const render = () => {
                     const q = (search.value || '').trim().toLowerCase();
-                    const arr = rows.filter(u => !q || u.pseudo.toLowerCase().includes(q));
+                    const arr = rows.filter(u => !q || u.pseudo.toLowerCase().includes(q) || dn(u.id,u.pseudo).toLowerCase().includes(q));
                     list.innerHTML = arr.length ? arr.map(u => {
                         const uc = userColor(u.pseudo), ini = (Array.from(u.pseudo.trim())[0] || '?').toUpperCase();
                         const face = avatarMap[u.id] ? `<img src="${escapeHTML(avatarMap[u.id])}">` : escapeHTML(ini);
                         const dot = userCanSeePresence ? `<span class="presence-dot ${onlineUsers.has(u.pseudo) ? 'online' : 'offline'}" data-presence-pseudo="${escapeHTML(u.pseudo)}"></span>` : '';
                         return `<button class="pl-row" onclick="openPrivateChat('${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}', '${u.id}')">
                             <div class="pl-av"><div class="face" style="background:${uc.bg};color:${uc.fg}">${face}</div>${dot}</div>
-                            <div class="pl-mid"><div class="pl-name">${escapeHTML(u.pseudo)}</div></div>
+                            <div class="pl-mid"><div class="pl-name">${escapeHTML(dn(u.id,u.pseudo))}</div><span class="pl-edit" title="Renommer" onclick="event.stopPropagation();renameUser('${u.id}','${escapeHTML(u.pseudo).replace(/'/g,'&#39;')}')">✎</span></div>
                         </button>`;
                     }).join('') : '<p style="text-align:center;color:#64748b;font-size:13px;padding:30px">Personne trouvé.</p>';
                     _updateOnlineCountBadge();
@@ -2659,7 +2678,7 @@
                 const dotHtml = isYassineEl
                     ? `<span id="presence-dot-title" class="presence-dot ${onlineUsers.has(targetPseudo) ? 'online' : 'offline'}" title="${onlineUsers.has(targetPseudo) ? 'En ligne' : 'Hors ligne'}"></span>`
                     : '';
-                document.getElementById('chat-title').innerHTML = `${escapeHTML(targetPseudo)} ${dotHtml}`;
+                document.getElementById('chat-title').innerHTML = `${escapeHTML(dn(targetId,targetPseudo))} ${dotHtml}`;
                 document.getElementById('btn-delete-convo').classList.remove('hidden');
                 document.getElementById('chat-modal').classList.remove('hidden'); loadGlobalComments();
             }
@@ -3258,7 +3277,7 @@
                         <div id="msg-${c.id}" data-exp="${ephExp || ''}" class="flex items-start gap-2 ${isMe ? 'justify-end' : 'justify-start'} ${same ? 'grp-same' : 'grp-start'}">
                             ${!isMe ? (!same ? avatarHtml(c.auteur_id, uc, initial, c.auteur) : '<div class="avatar-spacer"></div>') : ''}
                             <div class="group relative flex flex-col ${isMe ? 'items-end' : 'items-start'} bubble-wrap">
-                                ${!same && !isMe ? `<span class="msg-author" style="color:${uc.fg}">${escapeHTML(c.auteur)}</span>` : ''}
+                                ${!same && !isMe ? `<span class="msg-author" style="color:${uc.fg}" onclick="event.stopPropagation();renameUser('${c.auteur_id}','${escapeHTML(c.auteur).replace(/'/g,'&#39;')}')">${escapeHTML(dn(c.auteur_id,c.auteur))}</span>` : ''}
                                 <div class="flex items-center gap-1 max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}">
                                     <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" ondblclick="quickReact(${c.id},'❤️')" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${isMe ? 'is-me' : 'is-other'} ${(!displayText && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
                                         ${deletedTag}
