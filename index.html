@@ -580,11 +580,14 @@
             #plus-pop{display:none}
             #plus-pop.show{display:flex;flex-direction:column;position:fixed;z-index:1100;background:rgba(255,255,255,.97);border-radius:16px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.22);min-width:150px}
             #plus-pop button{padding:10px 16px;border-radius:11px;font-weight:800;font-size:14px;text-align:left;color:#1e293b}
+            #plus-pop button{display:flex;align-items:center;gap:10px}
+            #plus-pop .pp-file{display:none}
+            #plus-pop button svg{flex:none;color:#2563eb}
             #plus-pop button:hover,#plus-pop button:active{background:rgba(37,99,235,.1)}
             #plus-pop .pp-file{display:none}
             @media (max-width:700px),(pointer:coarse){
                 #chat-modal label:has(#chat-file){display:none!important}
-                #plus-pop .pp-file{display:block}
+                #plus-pop .pp-file{display:flex}
             }
             .once{display:block;padding:9px 12px;border-radius:12px;font-weight:800;font-size:14px;background:rgba(0,0,0,.15);color:inherit;border:1.5px dashed rgba(255,255,255,.7)}
             .once-btn{cursor:pointer;width:100%;text-align:left}
@@ -1094,7 +1097,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 17h25</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 17h35</div></div>
                 </div>
             </div>
         </div>
@@ -1211,7 +1214,7 @@
                     </div>
                     <div id="fmt-prev" style="display:none"></div>
                     <div class="flex gap-3">
-                        <div id="plus-pop"><button type="button" class="pp-file" onclick="document.getElementById('chat-file').click()">Fichier</button><button type="button" onclick="toggleGifPanel(event)">GIF</button><button type="button" onclick="openEmojiForInput(event)">Emojis</button><button type="button" onclick="openPollDialog()">Sondage</button><button type="button" onclick="toggleOnceMode()">Vue unique</button></div>
+                        <div id="plus-pop"><button type="button" class="pp-file" onclick="document.getElementById('chat-file').click()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9-9a3.7 3.7 0 015.2 5.2l-9 9a1.8 1.8 0 01-2.6-2.6l8.2-8.2"/></svg>Fichier</button><button type="button" onclick="toggleGifPanel(event)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9.5 10.5H8a1.5 1.5 0 000 3h1.5V12M12.5 10v4M15 14v-4h2.5M15 12h2"/></svg>GIF</button><button type="button" onclick="openEmojiForInput(event)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 007 0M9 9.5h.01M15 9.5h.01"/></svg>Emojis</button><button type="button" onclick="openPollDialog()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Sondage</button><button type="button" onclick="toggleOnceMode()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Vue unique</button></div>
                         <label class="p-4 bg-white/50 rounded-2xl cursor-pointer hover:bg-white/80 transition-all flex items-center justify-center">
                             <input type="file" id="chat-file" class="hidden" multiple onchange="handleFileSelect()">
                             <span style="color:#475569"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7-7l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6L15 6.6"/></svg></span>
