@@ -618,6 +618,13 @@
             .pl-row{transition:transform .22s cubic-bezier(.32,.72,0,1),background .25s!important}
             .pl-row:active{transform:scale(.96)!important}
             .pl-row.pl-pick{transform:scale(.97);background:rgba(10,132,255,.18)!important}
+            #scroll-down-btn.show{animation:sdIn .46s cubic-bezier(.05,.7,.1,1)}
+            @keyframes sdIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+            #typing-indicator .typ{animation:typBr 1.6s ease-in-out infinite}
+            @keyframes typBr{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+            #global-comments-container.menu-dim .msg-bubble:not(.menu-focus){filter:blur(2px);opacity:.75;transition:filter .25s,opacity .25s}
+            #global-comments-container .msg-bubble.menu-focus{scale:1.03;transition:scale .3s cubic-bezier(.32,.72,0,1)}
+            button:active,.gbtn:active,.theme-swatch:active,.st-t:active,.pl-row:active,.poll-o:active,.reaction-item:active{scale:.94}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1116,7 +1123,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 19h20</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 19h40</div></div>
                 </div>
             </div>
         </div>
@@ -1384,7 +1391,7 @@
                 if(error){ showToast('❌ Impossible d\'ouvrir ce message'); return; }
                 onceCache[id]={txt,file,fresh:true}; msg.message=newMsg; msg.file_url=null;
                 await loadGlobalComments();
-                setTimeout(()=>{ document.querySelectorAll('.once-t.pre').forEach(e=>e.classList.remove('pre')); if(onceCache[id]) onceCache[id].fresh=false; },80);
+                setTimeout(()=>{ document.querySelectorAll('.once-t.pre').forEach(e=>{ _sparkle(e); e.classList.remove('pre'); }); if(onceCache[id]) onceCache[id].fresh=false; },80);
             }
             async function markOnceRead(id){
                 const msg=allMessagesCache.find(m=>m.id===id); delete onceCache[id]; if(!msg){ try{ loadGlobalComments(); }catch(e){} return; }
@@ -1486,7 +1493,7 @@
                 if ((m.message || '').includes('[ONCE_READ]')) return '✓ Message lu';
                 return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '').replace(/\[FNOTE:[^\]]*\]/, '').replace(/\[POLL:[^\]]*\]/, '📊 Sondage');
             }
-            function closeMsgMenus() { document.querySelectorAll('.msg-menu').forEach(m => m.classList.add('hidden')); }
+            function closeMsgMenus() { document.querySelectorAll('.msg-menu').forEach(m => m.classList.add('hidden')); const c = document.getElementById('global-comments-container'); if (c) c.classList.remove('menu-dim'); document.querySelectorAll('.menu-focus').forEach(b => b.classList.remove('menu-focus')); }
             let _menuAt = 0;
             const _isTouch = () => window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches;
             function toggleMsgMenu(id, e, anchor) {
@@ -1496,6 +1503,11 @@
                 closeMsgMenus();
                 if (wasOpen) return;
                 m.classList.remove('hidden'); _menuAt = Date.now();
+                setTimeout(() => { try {
+                    m.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: _IOS });
+                    const c = document.getElementById('global-comments-container'), bb = document.querySelector(`[data-msg-id="${id}"]`);
+                    if (c && bb) { c.classList.add('menu-dim'); bb.classList.add('menu-focus'); }
+                } catch (er) {} }, 0);
                 if (window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches) {
                     // Tactile : menu flottant près de la bulle, sans décaler la mise en page
                     const bub = anchor || document.querySelector(`[data-msg-id="${id}"]`);
@@ -1709,7 +1721,10 @@
                     localStorage.setItem(_gifLsKey(), JSON.stringify(a.slice(0, 80)));
                 } catch(e) {}
             }
-            function togglePlusPop(e) { e.stopPropagation(); const p = document.getElementById('plus-pop'); p.classList.toggle('show'); if (p.classList.contains('show')) { const r = document.getElementById('btn-plus').getBoundingClientRect(); p.style.left = Math.max(8, r.left) + 'px'; p.style.bottom = (window.innerHeight - r.top + 8) + 'px'; } document.getElementById('btn-plus').classList.toggle('open', p.classList.contains('show')); }
+            function togglePlusPop(e) { e.stopPropagation(); const p = document.getElementById('plus-pop'); p.classList.toggle('show'); if (p.classList.contains('show')) { const r = document.getElementById('btn-plus').getBoundingClientRect(); p.style.left = Math.max(8, r.left) + 'px'; p.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+                try { p.style.transformOrigin = 'bottom left'; p.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: _IOS });
+                    [...p.querySelectorAll('button')].filter(b => b.offsetParent).forEach((b, k) => { b.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 50 + k * 50, easing: _DEC, fill: 'backwards' }); const ic = b.querySelector('svg'); if (ic) ic.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: .6 }, { transform: 'scale(1)' }], { duration: 420, delay: 70 + k * 50, easing: _IOS, fill: 'backwards' }); });
+                } catch (er) {} } document.getElementById('btn-plus').classList.toggle('open', p.classList.contains('show')); }
             document.addEventListener('click', () => { const p = document.getElementById('plus-pop'); if (p) { p.classList.remove('show'); const b = document.getElementById('btn-plus'); if (b) b.classList.remove('open'); } });
             // ── Transférer un message à une ou plusieurs personnes (solo) ──
             function forwardById(id) { closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (m) openForward(m); }
@@ -2053,7 +2068,13 @@
             async function setTheme(key) {
                 const t = themes[key];
                 if (!t) return;
-                document.documentElement.style.setProperty('--bg-gradient', t.grad);
+                if (_lastPt && Date.now() - _lastPtAt < 800 && document.body.animate) {
+                    const w = document.createElement('div');
+                    w.style.cssText = `position:fixed;inset:0;z-index:-1;pointer-events:none;background:${t.grad}`;
+                    document.body.appendChild(w);
+                    const { x, y } = _lastPt; _lastPt = null;
+                    w.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }], { duration: 650, easing: _DEC }).onfinish = () => { document.documentElement.style.setProperty('--bg-gradient', t.grad); setTimeout(() => w.remove(), 30); };
+                } else document.documentElement.style.setProperty('--bg-gradient', t.grad);
                 document.documentElement.style.setProperty('--primary-color', t.primary);
                 localStorage.setItem('agenda_theme', key);
 
@@ -2682,6 +2703,65 @@
                 const card = ls.querySelector('.glass-card') || ls;
                 card.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-12px) scale(.98)' }], { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).onfinish = () => { show(); try { card.getAnimations().forEach(a => a.cancel()); } catch (e) {} };
             }
+            const _IOS = 'cubic-bezier(.32,.72,0,1)', _DEC = 'cubic-bezier(.05,.7,.1,1)';
+            let _lastPt = null, _lastPtAt = 0;
+            document.addEventListener('pointerdown', e => { _lastPt = { x: e.clientX, y: e.clientY }; _lastPtAt = Date.now(); }, true);
+            function _pop(el, k) { try { el.animate([{ transform: 'scale(1)' }, { transform: `scale(${k || 1.4})` }, { transform: 'scale(1)' }], { duration: 380, easing: _IOS }); } catch (e) {} }
+            function _afterRender(cont, isFirst) {
+                try {
+                    const prevIds = cont._ids, prevRx = cont._rx || {}, prevPw = cont._pw || {}, prevMine = cont._pm || {};
+                    const ids = new Set(), rx = {}, pw = {}, pm = {};
+                    cont.querySelectorAll('[id^="msg-"]').forEach(row => {
+                        const id = row.id.slice(4); ids.add(id);
+                        const isMe = !!row.querySelector('.msg-bubble.is-me');
+                        if (!isFirst && prevIds && !prevIds.has(id) && !isMe) {
+                            const b = row.querySelector('.msg-bubble') || row;
+                            b.animate([{ transform: 'translate(-22px,14px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: _DEC });
+                        }
+                        row.querySelectorAll('.reaction-item').forEach(it => {
+                            const t = it.textContent.trim(), n = parseInt((t.match(/\d+/) || ['1'])[0], 10), key = id + '|' + t.replace(/\d+/g, '').trim();
+                            rx[key] = n;
+                            if (!isFirst && prevIds && prevIds.has(id) && (prevRx[key] === undefined || n > prevRx[key])) it.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.35)', offset: .6 }, { transform: 'scale(1)' }], { duration: 460, easing: _IOS });
+                        });
+                        row.querySelectorAll('.poll').forEach(pl => {
+                            pl.querySelectorAll('.poll-o').forEach((o, i) => {
+                                const bar = o.querySelector('.poll-bar'), key = id + '|' + i, w = bar ? bar.style.width : '';
+                                pw[key] = w; if (o.classList.contains('mine')) pm[id] = i;
+                                if (bar) {
+                                    const from = isFirst || prevPw[key] === undefined ? '0%' : prevPw[key];
+                                    if (from !== w) { bar.style.transition = 'none'; bar.style.width = from; void bar.offsetWidth; bar.style.transition = 'width .7s ' + _DEC; bar.style.width = w; }
+                                }
+                            });
+                            if (!isFirst && pm[id] !== undefined && prevMine[id] !== pm[id]) { const o = pl.querySelectorAll('.poll-o')[pm[id]]; if (o) _pop(o, 1.06); }
+                        });
+                    });
+                    cont._ids = ids; cont._rx = rx; cont._pw = pw; cont._pm = pm;
+                } catch (e) {}
+            }
+            function _watchPop(sel) {
+                const el = document.querySelector(sel); if (!el || !window.MutationObserver) return;
+                let last = el.textContent;
+                new MutationObserver(() => { const v = el.textContent; if (v !== last) { if ((parseInt(v, 10) || 0) > (parseInt(last, 10) || 0)) _pop(el, 1.45); last = v; } }).observe(el, { childList: true, characterData: true, subtree: true });
+            }
+            setTimeout(() => { _watchPop('#bell-count'); }, 1500);
+            setInterval(() => { const b = document.querySelector('#scroll-down-btn b'); if (b && !b._w) { b._w = 1; _watchPop('#scroll-down-btn b'); } }, 2000);
+            function _sparkle(el) {
+                try {
+                    const r = el.getBoundingClientRect();
+                    for (let i = 0; i < 22; i++) {
+                        const p = document.createElement('div');
+                        p.style.cssText = `position:fixed;left:${r.left + Math.random() * r.width}px;top:${r.top + Math.random() * r.height}px;width:4px;height:4px;border-radius:50%;background:rgba(124,58,237,.65);pointer-events:none;z-index:9999`;
+                        document.body.appendChild(p);
+                        p.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 50}px,${-30 - Math.random() * 45}px)`, opacity: 0 }], { duration: 900 + Math.random() * 400, easing: _DEC, fill: 'forwards' }).onfinish = () => p.remove();
+                    }
+                } catch (e) {}
+            }
+            function _closeChatAnim() {
+                const m = document.getElementById('chat-modal'), mc = document.getElementById('main-content');
+                if (!m.animate || m.classList.contains('hidden')) { m.classList.add('hidden'); return; }
+                m.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], { duration: 420, easing: _IOS }).onfinish = () => m.classList.add('hidden');
+                if (mc) mc.animate([{ transform: 'translateX(-22%) scale(.96)', opacity: .55 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: _IOS });
+            }
             function _cascade(cont) {
                 try {
                     if (!cont.animate) return;
@@ -2705,6 +2785,7 @@
                 const m = document.getElementById('chat-modal');
                 const wasHidden = m.classList.contains('hidden');
                 m.style.animation = 'none';
+                try { m.getAnimations().forEach(a => { a.onfinish = null; a.cancel(); }); } catch (e) {}
                 m.classList.remove('hidden');
                 if (wasHidden && m.animate) {
                     const E = 'cubic-bezier(.2,.85,.25,1)', mc = document.getElementById('main-content');
@@ -3406,6 +3487,7 @@
                 if (!_sameHtml) {
                     cont._lastHtml = html;
                     cont.innerHTML = html;
+                    _afterRender(cont, isFirst);
                     if (!isBottom) { cont.scrollTop = _prevTop; cont._hold = { top: _prevTop, until: Date.now() + 1500 }; }
                 }
                 if (!_sameHtml && _openMenuId && document.getElementById('menu-' + _openMenuId)) toggleMsgMenu(_openMenuId, { stopPropagation() {} });
@@ -3740,7 +3822,7 @@ async function markAsSeen(id) {
                 }catch(e){}
             }
             document.addEventListener('visibilitychange', () => { const m=document.getElementById('chat-modal'); if(!document.hidden && m && !m.classList.contains('hidden')) markDisplayedSeen(); });
-            function closeChat() { onceOn = false; applyOnceUI(); hideNotifBanner(); markDisplayedSeen(); document.getElementById('chat-modal').classList.add('hidden'); isHistoryMode = false; cancelReply(); document.getElementById('chat-search-bar').classList.add('hidden'); document.getElementById('chat-search-input').value = ''; document.getElementById('gif-panel').classList.remove('show'); }
+            function closeChat() { onceOn = false; applyOnceUI(); hideNotifBanner(); markDisplayedSeen(); _closeChatAnim(); isHistoryMode = false; cancelReply(); document.getElementById('chat-search-bar').classList.add('hidden'); document.getElementById('chat-search-input').value = ''; document.getElementById('gif-panel').classList.remove('show'); }
             let selectedFiles = [];
             function handleFileSelect() {
                 const inp = document.getElementById('chat-file');
