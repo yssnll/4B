@@ -949,7 +949,6 @@
             #btn-plus,#btn-gif{border-radius:999px!important}
             .notification-dot{background:linear-gradient(180deg,#ff6b6b,#ff3b30)!important;box-shadow:0 0 0 3px rgba(255,59,48,.2),0 2px 8px rgba(255,59,48,.55)!important}
             @keyframes msgPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
-            .msg-bubble{animation:msgPop .22s cubic-bezier(.2,.8,.2,1)}
         
             /* ===== IDEES : rebond, ecrit, photos, nuit, connexion ===== */
             .msg-bubble{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
@@ -1648,7 +1647,8 @@
                 modal.appendChild(btn);
                 cont.addEventListener('scroll', () => { cont._stick = cont.scrollHeight - cont.clientHeight - cont.scrollTop < 80; refreshScrollBtn(); }, { passive: true });
                 // une image/GIF qui finit de charger ne doit pas décaler le bas du chat
-                cont.addEventListener('load', e => { if (e.target.tagName === 'IMG' && cont._stick) cont.scrollTop = cont.scrollHeight; }, true);
+                cont.addEventListener('load', e => { if (e.target.tagName !== 'IMG') return; if (cont._stick) cont.scrollTop = cont.scrollHeight; else if (cont._hold && Date.now() < cont._hold.until) cont.scrollTop = cont._hold.top; }, true);
+                ['wheel','touchstart','keydown'].forEach(ev => cont.addEventListener(ev, () => { cont._hold = null; }, { passive: true }));
             })();
 
             // ── Recherche dans le chat ──
@@ -3374,8 +3374,14 @@
 
                 const _openMenu = document.querySelector('.msg-menu:not(.hidden)');
                 const _openMenuId = _openMenu ? Number(_openMenu.id.replace('menu-', '')) : null;
-                cont.innerHTML = html;
-                if (_openMenuId && document.getElementById('menu-' + _openMenuId)) toggleMsgMenu(_openMenuId, { stopPropagation() {} });
+                const _sameHtml = !isFirst && cont._lastHtml === html;
+                const _prevTop = cont.scrollTop;
+                if (!_sameHtml) {
+                    cont._lastHtml = html;
+                    cont.innerHTML = html;
+                    if (!isBottom) { cont.scrollTop = _prevTop; cont._hold = { top: _prevTop, until: Date.now() + 1500 }; }
+                }
+                if (!_sameHtml && _openMenuId && document.getElementById('menu-' + _openMenuId)) toggleMsgMenu(_openMenuId, { stopPropagation() {} });
                 if (ephExpired.length) _supabase.from('commentaires').update({ is_deleted: true }).in('id', ephExpired).then(() => {});
                 if (!isHistoryMode && markSeen) ephStart.forEach(c => {
                     const exp = Date.now() + 300000;
