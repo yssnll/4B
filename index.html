@@ -605,6 +605,9 @@
             .once-view img{max-width:100%;max-height:60vh;border-radius:14px}
             .once-view .ov-t{font-size:17px;color:#1f2937;margin:8px 0;white-space:pre-wrap;word-break:break-word}
             .once-view button{margin-top:10px;padding:12px 28px;border-radius:14px;font-weight:900;background:linear-gradient(135deg,var(--primary-color),#7c3aed);color:#fff}
+            .pend-wrap{margin-right:0}
+            .pend-b{transform-origin:bottom right}
+            .pend-st{font-size:11px;color:#64748b;margin:2px 4px 0;font-weight:600}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1103,7 +1106,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 17h50</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 18h05</div></div>
                 </div>
             </div>
         </div>
@@ -3533,10 +3536,18 @@ async function markAsSeen(id) {
                 // Bulle provisoire
                 const cont = document.getElementById('global-comments-container');
                 const pend = document.createElement('div');
-                pend.className = 'flex flex-col items-end mt-2';
-                pend.innerHTML = `<div class="liquid-bubble-me text-white rounded-2xl rounded-tr-none p-3 px-4 shadow-sm opacity-60 max-w-full"><span class="break-words">${files.length ? '📎 ' + files.map(f => escapeHTML(f.name)).join(', ') + '<br>' : ''}${escapeHTML(m)}</span><div class="text-[9px] font-bold mt-1">${eph ? '⏱️ ' : ''}⏳ envoi…</div></div>`;
+                pend.className = 'flex flex-col items-end mt-1 pend-wrap';
+                pend.innerHTML = `<div class="msg-bubble is-me pend-b" style="border-bottom-right-radius:5px">${files.length ? '📎 ' + files.map(f => escapeHTML(f.name)).join(', ') + (m ? '<br>' : '') : ''}${m ? fmtMsg(m.replace(/\[POLL:[^\]]*\]/, '📊 Sondage')) : ''}</div><div class="pend-st">Envoi…</div>`;
                 pendingSends.add(pend);
                 cont.appendChild(pend); cont.scrollTop = cont.scrollHeight;
+                try {
+                    const pb = pend.querySelector('.pend-b'), bar = document.getElementById('global-comment-text');
+                    if (pb && pb.animate) {
+                        const br = bar.getBoundingClientRect(), r = pb.getBoundingClientRect();
+                        const dx = Math.max(-60, (br.left + 40) - r.left), dy = Math.min(80, Math.max(20, br.top - r.top));
+                        pb.animate([{ transform: `translate(${dx}px,${dy}px) scale(.55)`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1.15)' });
+                    }
+                } catch (e) {}
 
                 (async () => {
                     const failed = []; let textOk = true;
@@ -3592,7 +3603,7 @@ async function markAsSeen(id) {
                     if (chatType === "private") {
                         triggerPushToUser(targetId, `Message de ${currentUser}`, (m.includes('[ONCE]') ? '🔒 Message à vue unique' : (m.replace(/\[POLL:[^\]]*\]/, '📊 Sondage') || '📎 Fichier joint')).substring(0, 100));
                     }
-                    loadGlobalComments(null, true);   // j'ai répondu : tout ce qui est affiché est lu
+                    await loadGlobalComments(null, true);   // j'ai répondu : tout ce qui est affiché est lu
                     return true;
                 } catch (e) {
                     console.error('[Send] exception:', e);
