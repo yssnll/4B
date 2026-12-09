@@ -590,7 +590,13 @@
                 #plus-pop .pp-file{display:flex}
             }
             .once{display:block;padding:9px 12px;border-radius:12px;font-weight:800;font-size:14px;background:rgba(0,0,0,.15);color:inherit;border:1.5px dashed rgba(255,255,255,.7)}
-            .once-btn{cursor:pointer;width:100%;text-align:left}
+            .once-blur{position:relative;cursor:pointer;min-width:190px;padding:2px 0}
+            .once-fake{display:block;filter:blur(7px);user-select:none;pointer-events:none}
+            .once-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#5b21b6}
+            .is-me .once-hint{color:#fff}
+            .once-t{display:block;transition:filter 1s ease;white-space:pre-wrap;word-break:break-word}
+            .once-t.pre{filter:blur(8px)}
+            .once-ok{margin-top:8px;padding:6px 12px;border-radius:10px;font-weight:800;font-size:13px;background:rgba(124,58,237,.14);color:#5b21b6}
             .once-open{opacity:.75;font-weight:600}
             .is-other .once{background:rgba(15,23,42,.06);border-color:rgba(15,23,42,.3)}
             #global-comment-text.once-on{border-color:#7c3aed!important;box-shadow:0 0 0 2px rgba(124,58,237,.3)}
@@ -1097,7 +1103,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 17h35</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 17h50</div></div>
                 </div>
             </div>
         </div>
@@ -1354,20 +1360,25 @@
             let onceOn=false;
             function applyOnceUI(){ const i=document.getElementById('global-comment-text'); if(!i) return; i.placeholder=onceOn?'🔒 Message à vue unique…':'Écrire un message… (glisse ou colle un fichier)'; i.classList.toggle('once-on',onceOn); }
             function toggleOnceMode(){ if(currentChatType!=='private'){ showToast('🔒 Vue unique : seulement en discussion privée'); return; } onceOn=!onceOn; applyOnceUI(); showToast(onceOn?'🔒 Ton prochain message sera à vue unique':'Vue unique désactivée'); }
+            const onceCache = {};
             async function openOnce(id){
-                const msg=allMessagesCache.find(m=>m.id===id); if(!msg||String(msg.auteur_id)===String(currentUserId)) return;
+                const msg=allMessagesCache.find(m=>m.id===id); if(!msg||String(msg.auteur_id)===String(currentUserId)||onceCache[id]) return;
                 const raw=msg.message||''; if(!raw.includes('[ONCE]')) return;
                 const txt=raw.replace(/\[PRIV_ID:.*?\]/,'').replace('[ONCE]','').replace(/^\[REPLY:\d+\]/,'').replace(/\[REACTIONS:({.*?})\]/,'').replace(/\[EPH(:\d+)?\]/,'').trim();
                 const file=msg.file_url, pv=raw.match(/\[PRIV_ID:.*?\]/);
                 const newMsg=(pv?pv[0]:'')+'[ONCE_OPEN]';
                 const {error}=await _supabase.from('commentaires').update({message:newMsg,file_url:null}).eq('id',id);
                 if(error){ showToast('❌ Impossible d\'ouvrir ce message'); return; }
-                msg.message=newMsg; msg.file_url=null;
-                const bg=document.createElement('div'); bg.className='av-bg';
-                bg.innerHTML=`<div class="once-view"><div class="ov-h">🔒 Vue unique · il disparaîtra à la fermeture</div>${file?buildFileHtml(file):''}${txt?`<div class="ov-t">${escapeHTML(txt)}</div>`:''}<button type="button">Fermer</button></div>`;
-                document.body.appendChild(bg);
-                const close=()=>{ bg.remove(); try{ loadGlobalComments(); }catch(e){} };
-                bg.querySelector('button').onclick=close;
+                onceCache[id]={txt,file,fresh:true}; msg.message=newMsg; msg.file_url=null;
+                await loadGlobalComments();
+                setTimeout(()=>{ document.querySelectorAll('.once-t.pre').forEach(e=>e.classList.remove('pre')); if(onceCache[id]) onceCache[id].fresh=false; },80);
+            }
+            async function markOnceRead(id){
+                const msg=allMessagesCache.find(m=>m.id===id); delete onceCache[id]; if(!msg){ try{ loadGlobalComments(); }catch(e){} return; }
+                const pv=(msg.message||'').match(/\[PRIV_ID:.*?\]/);
+                const newMsg=(pv?pv[0]:'')+'[ONCE_READ]';
+                await _supabase.from('commentaires').update({message:newMsg}).eq('id',id);
+                msg.message=newMsg; try{ loadGlobalComments(); }catch(e){}
             }
             function _pollData(enc){ try{ const d=JSON.parse(decodeURIComponent(enc)); if(d&&Array.isArray(d.o)){ d.v=d.v||{}; return d; } }catch(e){} return null; }
             function pollCardHtml(id,enc){
@@ -1459,6 +1470,7 @@
             function _cleanMsgText(m) {
                 if ((m.message || '').includes('[ONCE]')) return '🔒 Message à vue unique';
                 if ((m.message || '').includes('[ONCE_OPEN]')) return '👁 Message ouvert';
+                if ((m.message || '').includes('[ONCE_READ]')) return '✓ Message lu';
                 return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '').replace(/\[FNOTE:[^\]]*\]/, '').replace(/\[POLL:[^\]]*\]/, '📊 Sondage');
             }
             function closeMsgMenus() { document.querySelectorAll('.msg-menu').forEach(m => m.classList.add('hidden')); }
@@ -3248,8 +3260,13 @@
                     const pollM = rawMsg.match(/\[POLL:([^\]]*)\]/);
                     if (pollM) { pollHtml = pollCardHtml(c.id, pollM[1]); rawMsg = rawMsg.replace(pollM[0], ''); }
                     let onceKind = null, onceHtml = '';
-                    if (rawMsg.includes('[ONCE_OPEN]')) { onceKind = 'open'; rawMsg = rawMsg.replace('[ONCE_OPEN]', ''); onceHtml = '<div class="once once-open">👁 Ouvert</div>'; }
-                    else if (rawMsg.includes('[ONCE]')) { onceKind = 'new'; rawMsg = rawMsg.replace('[ONCE]', ''); onceHtml = isMe ? '<div class="once">🔒 Vue unique · pas encore ouvert</div>' : `<button type="button" class="once once-btn" onclick="event.stopPropagation();openOnce(${c.id})">🔒 Appuie pour voir</button>`; }
+                    if (rawMsg.includes('[ONCE_READ]')) { onceKind = 'read'; rawMsg = rawMsg.replace('[ONCE_READ]', ''); onceHtml = '<div class="once once-open">✓ Lu</div>'; }
+                    else if (rawMsg.includes('[ONCE_OPEN]')) {
+                        onceKind = 'open'; rawMsg = rawMsg.replace('[ONCE_OPEN]', '');
+                        const oc = !isMe && onceCache[c.id];
+                        onceHtml = oc ? `<div class="once-rev" onclick="event.stopPropagation()"><span class="once-t ${oc.fresh ? 'pre' : ''}">${oc.file ? buildFileHtml(oc.file) : ''}${oc.txt ? escapeHTML(oc.txt) : ''}</span><button type="button" class="once-ok" onclick="event.stopPropagation();markOnceRead(${c.id})">✓ Marquer comme lu</button></div>` : '<div class="once once-open">👁 Ouvert</div>';
+                    }
+                    else if (rawMsg.includes('[ONCE]')) { onceKind = 'new'; rawMsg = rawMsg.replace('[ONCE]', ''); onceHtml = isMe ? '<div class="once">🔒 Vue unique · pas encore ouvert</div>' : `<div class="once-blur" onclick="event.stopPropagation();openOnce(${c.id})"><span class="once-fake">Message caché ici ok</span><span class="once-hint">👁 Appuie pour voir</span></div>`; }
                     const msgText = rawMsg;
                     const detectedUrl = extractUrl(msgText);
                     const imgUrl = resolveImageUrl(detectedUrl);
