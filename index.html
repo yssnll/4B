@@ -1520,13 +1520,15 @@
                 return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '');
             }
             function closeMsgMenus() { document.querySelectorAll('.msg-menu').forEach(m => m.classList.add('hidden')); }
+            let _menuAt = 0;
+            const _isTouch = () => window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches;
             function toggleMsgMenu(id, e, anchor) {
                 e.stopPropagation();
                 const m = document.getElementById('menu-' + id); if (!m) return;
                 const wasOpen = !m.classList.contains('hidden');
                 closeMsgMenus();
                 if (wasOpen) return;
-                m.classList.remove('hidden');
+                m.classList.remove('hidden'); _menuAt = Date.now();
                 if (window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches) {
                     // Tactile : menu flottant près de la bulle, sans décaler la mise en page
                     const bub = anchor || document.querySelector(`[data-msg-id="${id}"]`);
@@ -1540,7 +1542,8 @@
             }
             function copyById(id) { closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (m) { try { navigator.clipboard.writeText(_cleanMsgText(m)); showToast('Copié'); } catch(e) {} } }
             document.addEventListener('click', closeMsgMenus);
-            function quickReact(id, emoji) {
+            function quickReact(id, emoji, fromMenu) {
+                if (fromMenu && Date.now() - _menuAt < 600) return;
                 closeMsgMenus();
                 const m = allMessagesCache.find(x => x.id === id); if (!m) return;
                 let r = {}; const rm = (m.message || '').match(/\[REACTIONS:({.*?})\]/);
@@ -3334,7 +3337,7 @@
                     const menuItems = `
                         <button onclick="event.stopPropagation();replyById(${c.id})">↩️ Répondre</button>
                         <button onclick="event.stopPropagation();forwardById(${c.id})">↪️ Transférer</button>
-                        <div class="quick-react">${['❤️','👍','😂','😮','😢','🙏'].map(e => `<button onclick="event.stopPropagation();quickReact(${c.id},'${e}')">${e}</button>`).join('')}<button onclick="reactById(${c.id}, event)" title="Plus">＋</button></div>
+                        <div class="quick-react">${['❤️','👍','😂','😮','😢','🙏'].map(e => `<button onclick="event.stopPropagation();quickReact(${c.id},'${e}',true)">${e}</button>`).join('')}<button onclick="reactById(${c.id}, event)" title="Plus">＋</button></div>
                         ${canPin ? `<button onclick="event.stopPropagation();pinById(${c.id})">📌 ${c.is_pinned ? 'Désépingler' : 'Épingler'}</button>` : ''}
                         ${isMe && !c.is_deleted ? `<button onclick="event.stopPropagation();editById(${c.id})">✏️ Modifier</button>` : ''}
                         ${(canDel || isMe) && !c.is_deleted ? `<button class="danger" onclick="event.stopPropagation();deleteById(${c.id})">🗑️ Supprimer</button>` : ''}`;
@@ -3345,7 +3348,7 @@
                             <div class="group relative flex flex-col ${isMe ? 'items-end' : 'items-start'} bubble-wrap">
                                 ${!same && !isMe ? `<span class="msg-author" style="color:${uc.fg}" onclick="event.stopPropagation();renameUser('${c.auteur_id}','${escapeHTML(canon(c.auteur)).replace(/'/g,'&#39;')}')">${escapeHTML(dn(c.auteur_id,canon(c.auteur)))}</span>` : ''}
                                 <div class="flex items-center gap-1 max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}">
-                                    <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" ondblclick="quickReact(${c.id},'❤️')" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${isMe ? 'is-me' : 'is-other'} ${(!displayText && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
+                                    <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" ondblclick="if(!_isTouch())quickReact(${c.id},'❤️')" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${isMe ? 'is-me' : 'is-other'} ${(!displayText && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
                                         ${deletedTag}
                                         ${fwdName !== null ? `<div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪️ Transféré · de ${escapeHTML(fwdName)}${fwdOid ? ' ›' : ''}</div>` : ''}
                                         ${replyHtml}
