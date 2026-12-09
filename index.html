@@ -1756,7 +1756,7 @@
                 const bg = document.createElement('div'); bg.className = 'av-bg fw-bg';
                 bg.innerHTML = `<div class="fw-box"><div class="fw-handle"></div>
                     <div class="fw-top"><h3>↪️ Transférer</h3><button class="x">✕</button></div>
-                    <div class="fw-prev"><i></i><div><b>${escapeHTML(origin)}</b>${escapeHTML(text || (m.file_url ? '📎 Fichier joint' : ''))}</div></div>
+                    <div class="fw-prev"><i></i><div><b>${escapeHTML(nm(origin))}</b>${escapeHTML(text || (m.file_url ? '📎 Fichier joint' : ''))}</div></div>
                     <input class="fw-search" placeholder="🔍 Rechercher une personne…">
                     <div class="fw-list"></div>
                     <div class="fw-foot"><button class="go" disabled>Envoyer</button></div></div>`;
@@ -2003,6 +2003,36 @@
             function _nicks(){ try{ return JSON.parse(localStorage.getItem('agenda_nicks')||'{}'); }catch(e){ return {}; } }
             function dn(id,pseudo){ const n=_nicks()[String(id)]; return n||pseudo; }
 
+
+            let pseudoAlias={}, _idByPseudo={};
+            function canon(p){ let n=0; while(pseudoAlias[p] && n++<10) p=pseudoAlias[p]; return p; }
+            function nm(p){ const c=canon(p); return dn(_idByPseudo[c],c); }
+            async function loadAliases(){
+                try{
+                    const [{data:sys},{data:us}]=await Promise.all([
+                        _supabase.from('commentaires').select('message').like('message','%a changé son pseudo en%').limit(1000),
+                        _supabase.from('utilisateurs').select('id, pseudo')
+                    ]);
+                    (us||[]).forEach(u=>{ _idByPseudo[u.pseudo]=u.id; });
+                    const a={}; (sys||[]).forEach(r=>{ const m=(r.message||'').match(/\[SYSTEM_TAG\]\s*(.+?) a changé son pseudo en (.+)$/); if(m){ const o=m[1].trim(), n=m[2].trim(); if(o&&n&&o!==n) a[o]=n; } });
+                    pseudoAlias=a;
+                    migrateMyPseudo();
+                    try{ loadGlobalComments(); }catch(e){}
+                }catch(e){}
+            }
+            async function migrateMyPseudo(){
+                try{
+                    if(!currentUser||!currentUserId) return;
+                    const olds=Object.keys(pseudoAlias).filter(o=>canon(o)===currentUser && o!==currentUser);
+                    for(const old of olds){
+                        const {data:rows}=await _supabase.from('vues_messages').select('message_id').eq('user_pseudo',old).limit(5000);
+                        const ids=(rows||[]).map(r=>r.message_id);
+                        for(let i=0;i<ids.length;i+=100){ const ch=ids.slice(i,i+100); await _supabase.from('vues_messages').delete().eq('user_pseudo',currentUser).in('message_id',ch); }
+                        if(ids.length) await _supabase.from('vues_messages').update({user_pseudo:currentUser}).eq('user_pseudo',old);
+                        await _supabase.from('commentaires').update({auteur:currentUser}).eq('auteur',old).eq('auteur_id',currentUserId);
+                    }
+                }catch(e){}
+            }
             let _prefsLoaded=false, _prefsT=null;
             function savePrefs(){
                 if(!currentUserId) return;
@@ -2015,7 +2045,7 @@
                 }catch(e){} },400);
             }
             async function loadPrefs(){
-                if(_prefsLoaded||!currentUserId) return; _prefsLoaded=true;
+                if(_prefsLoaded||!currentUserId) return; _prefsLoaded=true; loadAliases();
                 try{
                     const {data}=await _supabase.from('config').select('value').eq('key','prefs_'+currentUserId).maybeSingle();
                     if(data&&data.value){
@@ -2141,9 +2171,9 @@
                         if (shouldShow) {
                             const isYassine = currentUser.trim().toLowerCase() === "yassine el";
                             if (isYassine && chat === "private" && text != null && text !== "") {
-                                indicator.innerHTML = `<div class="typ-wrap"><span class="typ"><i></i><i></i><i></i></span><span class="typ-name">${escapeHTML(user)}</span><span class="typ-txt">${escapeHTML(text)}</span></div>`;
+                                indicator.innerHTML = `<div class="typ-wrap"><span class="typ"><i></i><i></i><i></i></span><span class="typ-name">${escapeHTML(nm(user))}</span><span class="typ-txt">${escapeHTML(text)}</span></div>`;
                             } else {
-                                indicator.innerHTML = `<div class="typ-wrap"><span class="typ"><i></i><i></i><i></i></span><span class="typ-name">${escapeHTML(user)}</span></div>`;
+                                indicator.innerHTML = `<div class="typ-wrap"><span class="typ"><i></i><i></i><i></i></span><span class="typ-name">${escapeHTML(nm(user))}</span></div>`;
                             }
                             clearTimeout(typingTimeout);
                             typingTimeout = setTimeout(() => { indicator.innerHTML = ""; }, 2000);
@@ -2294,14 +2324,14 @@
             function rtOpen(id){
                 const u=_rtUsers.find(x=>String(x.id)===String(id)); if(!u) return;
                 const rows=[['is_admin','Admin',!!u.is_admin],['has_panel_access','Panel membres',!!u.has_panel_access],['can_view_passwords','Voir les mots de passe',!!u.can_view_passwords],['has_private_access','Messages privés',u.has_private_access!==false],['show_read_receipts','Vue (lu)',u.show_read_receipts!==false],['can_see_presence','Présence',!!u.can_see_presence],['has_pdf_access','PDF',!!u.has_pdf_access]];
-                document.getElementById('rt-detail').innerHTML=`<div class="rt-head">${rtAv(u)}<b>${escapeHTML(u.pseudo)}</b></div>`+rows.map(([k,l,v])=>`<label class="rt-row">${l}<input type="checkbox" ${v?'checked':''} onchange="updateUserRight('${u.id}','${k}',this.checked)"></label>`).join('');
+                document.getElementById('rt-detail').innerHTML=`<div class="rt-head">${rtAv(u)}<b>${escapeHTML(dn(u.id,u.pseudo))}</b></div>`+rows.map(([k,l,v])=>`<label class="rt-row">${l}<input type="checkbox" ${v?'checked':''} onchange="updateUserRight('${u.id}','${k}',this.checked)"></label>`).join('');
                 document.getElementById('rt-list-view').classList.add('hidden'); document.getElementById('rt-detail-view').classList.remove('hidden');
             }
             async function openConfigPanel() {
                 document.getElementById('config-modal').classList.remove('hidden'); rtBack();
                 const { data: users } = await _supabase.from('utilisateurs').select('*').order('pseudo');
                 _rtUsers = users || [];
-                document.getElementById('user-rights-list').innerHTML = _rtUsers.map(u => `<div class="rt-u" onclick="rtOpen('${u.id}')">${rtAv(u)}<span>${escapeHTML(u.pseudo)}</span></div>`).join('');
+                document.getElementById('user-rights-list').innerHTML = _rtUsers.map(u => `<div class="rt-u" onclick="rtOpen('${u.id}')">${rtAv(u)}<span>${escapeHTML(dn(u.id,u.pseudo))}</span></div>`).join('');
             }
 
             async function updateUserRight(userId, field, value) {
@@ -2385,7 +2415,7 @@
                 body.innerHTML = users.map(u => {
                     const isBanned = u.banned_until && new Date(u.banned_until) > new Date();
                     const displayPwd = canViewPasswordsGlobal ? u.password : '***';
-                    return `<tr class="border-b border-gray-100"><td class="py-3 font-bold text-gray-800">${escapeHTML(u.pseudo)}</td><td class="py-3 font-mono text-xs text-blue-600">${displayPwd}</td><td class="py-3 text-right">${isAdmin ? `<button onclick="${isBanned ? `unbanUser('${u.id}', '${u.pseudo}')` : `banUser('${u.pseudo}')`}" class="px-3 py-1 rounded-lg text-[10px] font-black uppercase transition-all ${isBanned ? 'bg-green-100 text-green-600 hover:bg-green-200' : 'bg-red-100 text-red-600 hover:bg-red-200'}">${isBanned ? 'Débannir' : 'Bannir'}</button>` : ''}</td></tr>`;
+                    return `<tr class="border-b border-gray-100"><td class="py-3 font-bold text-gray-800">${escapeHTML(dn(u.id,u.pseudo))}</td><td class="py-3 font-mono text-xs text-blue-600">${displayPwd}</td><td class="py-3 text-right">${isAdmin ? `<button onclick="${isBanned ? `unbanUser('${u.id}', '${u.pseudo}')` : `banUser('${u.pseudo}')`}" class="px-3 py-1 rounded-lg text-[10px] font-black uppercase transition-all ${isBanned ? 'bg-green-100 text-green-600 hover:bg-green-200' : 'bg-red-100 text-red-600 hover:bg-red-200'}">${isBanned ? 'Débannir' : 'Bannir'}</button>` : ''}</td></tr>`;
                 }).join('');
             }
 
@@ -2539,7 +2569,7 @@
                             auteur_id: "system-000", 
                             message: `[SYSTEM_TAG] ${oldPseudo} a changé son pseudo en ${newPseudo}` 
                         }]);
-                        currentUser = newPseudo; 
+                        pseudoAlias[oldPseudo] = newPseudo; currentUser = newPseudo; migrateMyPseudo(); 
                         localStorage.setItem('agenda_pseudo', newPseudo); 
                         updateWelcomeUI(); setupPresence();
                         showToast("Pseudo mis à jour !"); 
@@ -2790,7 +2820,7 @@
                 }
                 list.innerHTML = privateUnreadList.map(n => {
                     const cleanMsg = n.message.replace(/\[PRIV_ID:.*?\]/, "").replace(/\[FWD:[^\]]*\]/, "↪️ ").substring(0, 30) + "...";
-                    return `<div class="p-4 bg-white/60 rounded-2xl border border-white/40 flex justify-between items-start gap-2 modal-animate"><div class="flex-1 cursor-pointer" onclick="document.getElementById('bell-modal').classList.add('hidden'); openPrivateChat('${escapeHTML(n.auteur)}', '${n.auteur_id}')"><p class="text-[10px] font-black text-blue-600 uppercase mb-1">${escapeHTML(n.auteur)}</p><p class="text-xs text-gray-700 font-medium">${escapeHTML(cleanMsg)}</p></div><button onclick="dismissBellNotif(${n.id})" class="p-1 text-gray-300 hover:text-red-500 transition-colors">✕</button></div>`;
+                    return `<div class="p-4 bg-white/60 rounded-2xl border border-white/40 flex justify-between items-start gap-2 modal-animate"><div class="flex-1 cursor-pointer" onclick="document.getElementById('bell-modal').classList.add('hidden'); openPrivateChat('${escapeHTML(n.auteur)}', '${n.auteur_id}')"><p class="text-[10px] font-black text-blue-600 uppercase mb-1">${escapeHTML(dn(n.auteur_id,canon(n.auteur)))}</p><p class="text-xs text-gray-700 font-medium">${escapeHTML(cleanMsg)}</p></div><button onclick="dismissBellNotif(${n.id})" class="p-1 text-gray-300 hover:text-red-500 transition-colors">✕</button></div>`;
                 }).join('');
             }
 
@@ -3242,7 +3272,7 @@
                             if (!cleanOrig && original.file_url) cleanOrig = "📎 Fichier";
                             { const ou = extractUrl(cleanOrig); if (ou && resolveImageUrl(ou) && cleanOrig.replace(ou, "").trim() === "") cleanOrig = "🖼️ GIF / image"; }
                             const oc = userColor(original.auteur);
-                            replyHtml = `<div onclick="event.stopPropagation();scrollToMessage('${replyId}')" class="reply-quote" style="--rc:${oc.fg}" title="Voir le message d'origine"><b>${escapeHTML(original.auteur)}</b><span>${escapeHTML(cleanOrig)}</span></div>`;
+                            replyHtml = `<div onclick="event.stopPropagation();scrollToMessage('${replyId}')" class="reply-quote" style="--rc:${oc.fg}" title="Voir le message d'origine"><b>${escapeHTML(dn(original.auteur_id,canon(original.auteur)))}</b><span>${escapeHTML(cleanOrig)}</span></div>`;
                         } else {
                             replyHtml = `<div class="reply-quote" style="--rc:#94a3b8;cursor:default"><b>↩ Réponse</b><span style="font-style:italic">Message supprimé ou introuvable</span></div>`;
                         }
@@ -3281,11 +3311,12 @@
                     const allowShowVues = c.utilisateurs?.show_read_receipts !== false;
                     const isYassineViewing = currentUser === "Yassine El" && currentChatType === "private";
                     const vStr = (allowShowVues || isYassineViewing)
-                        ? c.vues_messages?.filter(v => {
-                            if (v.user_pseudo === "Yassine El") return false;
+                        ? [...new Set((c.vues_messages || []).filter(v => {
+                            const vp = canon(v.user_pseudo);
+                            if (vp === "Yassine El") return false;
                             if (isYassineViewing) return true;
-                            return userShowReadMap[v.user_pseudo] !== false;
-                          }).map(v => v.user_pseudo).join(', ') || ""
+                            return userShowReadMap[vp] !== false;
+                          }).map(v => nm(v.user_pseudo)))].join(', ') || ""
                         : "";
                     let vuesHtml = vStr ? `<div class="seen-list" ${isMe ? 'style="display:block"' : ''}>✓ Vu par ${escapeHTML(vStr)}</div>` : '<div></div>';
                     const time = formatTime(c.created_at);
@@ -3312,7 +3343,7 @@
                         <div id="msg-${c.id}" data-exp="${ephExp || ''}" class="flex items-start gap-2 ${isMe ? 'justify-end' : 'justify-start'} ${same ? 'grp-same' : 'grp-start'}">
                             ${!isMe ? (!same ? avatarHtml(c.auteur_id, uc, initial, c.auteur) : '<div class="avatar-spacer"></div>') : ''}
                             <div class="group relative flex flex-col ${isMe ? 'items-end' : 'items-start'} bubble-wrap">
-                                ${!same && !isMe ? `<span class="msg-author" style="color:${uc.fg}" onclick="event.stopPropagation();renameUser('${c.auteur_id}','${escapeHTML(c.auteur).replace(/'/g,'&#39;')}')">${escapeHTML(dn(c.auteur_id,c.auteur))}</span>` : ''}
+                                ${!same && !isMe ? `<span class="msg-author" style="color:${uc.fg}" onclick="event.stopPropagation();renameUser('${c.auteur_id}','${escapeHTML(canon(c.auteur)).replace(/'/g,'&#39;')}')">${escapeHTML(dn(c.auteur_id,canon(c.auteur)))}</span>` : ''}
                                 <div class="flex items-center gap-1 max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}">
                                     <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" ondblclick="quickReact(${c.id},'❤️')" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${isMe ? 'is-me' : 'is-other'} ${(!displayText && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
                                         ${deletedTag}
@@ -3735,515 +3766,6 @@ async function markAsSeen(id) {
 
             // Polling de secours global toutes les 15s (doublon supprimé — géré dans setupMessageListener)
 
-
-            // ===== AGENT IA =====
-            let aiConversation = [];
-            let aiIsThinking = false;
-
-            function toggleAIPanel() {
-                const panel = document.getElementById('ai-panel');
-                panel.classList.toggle('open');
-                if (panel.classList.contains('open') && aiConversation.length === 0) {
-                    loadQuorbyHistory();
-                }
-            }
-
-            async function loadQuorbyHistory() {
-                if (!currentUserId) { aiShowWelcome(); return; }
-                const { data } = await _supabase.from('commentaires')
-                    .select('auteur, message, created_at')
-                    .like('message', `[QUORBY_AI:${currentUserId}]%`)
-                    .order('created_at', { ascending: true })
-                    .limit(60);
-                if (!data || data.length === 0) { aiShowWelcome(); return; }
-                data.forEach(m => {
-                    const match = m.message.match(/^\[QUORBY_AI:[^\]]+\]\[(USER|BOT)\]([\s\S]*)$/);
-                    if (!match) return;
-                    const role = match[1] === 'USER' ? 'user' : 'bot';
-                    const content = match[2];
-                    aiAddBubble(role, content);
-                    aiConversation.push({ role: role === 'user' ? 'user' : 'assistant', content });
-                });
-            }
-
-            async function loadGlobalApiKey() {
-                try {
-                    const { data } = await _supabase.from('config').select('value').eq('key', 'groq_api_key').single();
-                    if (data && data.value) globalApiKey = data.value;
-                } catch(e) { console.error('Erreur chargement clé API', e); }
-                try {
-                    const { data } = await _supabase.from('config').select('value').eq('key', 'quorby_instructions').single();
-                    if (data && data.value) quorbyCustomInstructions = data.value;
-                } catch(e) { /* pas d'instructions custom, ok */ }
-            }
-
-            function openAIKeyModal() {
-                if (currentUser !== "Yassine El") return;
-                document.getElementById('ai-key-input').value = globalApiKey;
-                document.getElementById('ai-key-modal').classList.remove('hidden');
-            }
-
-            function sanitizeApiKey(raw) {
-                // Supprimer tout caractère non-ASCII imprimable (espaces invisibles, unicode, etc.)
-                return raw.replace(/[^\x20-\x7E]/g, '').trim();
-            }
-
-            async function saveAIKey() {
-                const key = sanitizeApiKey(document.getElementById('ai-key-input').value);
-                if (!key) return;
-                try {
-                    await _supabase.from('config').upsert({ key: 'groq_api_key', value: key });
-                    globalApiKey = key;
-                    document.getElementById('ai-key-modal').classList.add('hidden');
-                    showToast('Clé API enregistrée pour tous ✓');
-                    if (aiConversation.length === 0) aiShowWelcome();
-                } catch(e) {
-                    showToast('Erreur lors de la sauvegarde de la clé.');
-                    console.error(e);
-                }
-            }
-
-            function aiShowWelcome() {
-                aiAddBubble('bot', `Salut ${currentUser} ! 👋\nJe suis ton agent IA. Je peux :\n\n• Répondre à toutes tes questions\n• Ajouter ou supprimer des devoirs\n• Changer le thème de l'application\n• Envoyer des messages dans le chat\n• T'aider avec n'importe quoi d'autre\n\nComment puis-je t'aider ?`);
-            }
-
-            async function clearAIConversation() {
-                aiConversation = [];
-                document.getElementById('ai-messages').innerHTML = '';
-                // Supprimer l'historique Quorby de Supabase pour cet utilisateur
-                if (currentUserId) {
-                    await _supabase.from('commentaires').delete().like('message', `[QUORBY_AI:${currentUserId}]%`);
-                }
-                aiShowWelcome();
-            }
-
-            function aiAddBubble(type, text, id = null) {
-                const cont = document.getElementById('ai-messages');
-                const div = document.createElement('div');
-                if (type === 'user') { div.className = 'ai-msg-user modal-animate'; div.textContent = text; }
-                else if (type === 'bot') { div.className = 'ai-msg-bot modal-animate'; div.textContent = text; }
-                else if (type === 'action') { div.className = 'ai-msg-action modal-animate'; div.innerHTML = text; }
-                if (id) div.id = id;
-                cont.appendChild(div);
-                cont.scrollTop = cont.scrollHeight;
-                return div;
-            }
-
-            async function sendAIMessage() {
-                if (aiIsThinking) return;
-                const input = document.getElementById('ai-input');
-                const text = input.value.trim();
-                if (!text) return;
-
-                const apiKey = sanitizeApiKey(globalApiKey);
-                if (!apiKey) {
-                    openAIKeyModal();
-                    return;
-                }
-
-                input.value = '';
-                input.style.height = 'auto';
-                aiAddBubble('user', text);
-                aiConversation.push({ role: 'user', content: text });
-                // Sauvegarder le message utilisateur dans Supabase
-                _supabase.from('commentaires').insert([{
-                    auteur: currentUser,
-                    auteur_id: currentUserId,
-                    message: `[QUORBY_AI:${currentUserId}][USER]${text}`
-                }]).then(({ error }) => { if (error) console.error('[Quorby] Erreur save user msg:', error.message); });
-
-                aiIsThinking = true;
-                const thinkingEl = aiAddBubble('bot', '...', 'ai-thinking');
-                thinkingEl.classList.add('thinking');
-
-                try {
-                    const systemPrompt = await buildAISystemPrompt();
-
-                    // Format OpenAI-compatible (xAI Grok)
-                    const messages = [
-                        { role: 'system', content: systemPrompt },
-                        ...aiConversation.slice(0, -1),
-                        { role: 'user', content: text }
-                    ];
-
-                    // Groq : fallback automatique si le modèle principal est en rate limit
-                    const GROQ_MODELS = [
-                        'llama-3.3-70b-versatile',
-                        'llama-3.1-8b-instant',
-                        'gemma2-9b-it'
-                    ];
-                    let data, usedModel;
-                    for (const model of GROQ_MODELS) {
-                        const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-                            body: JSON.stringify({ model, messages, max_tokens: 1024, temperature: 0.7 })
-                        });
-                        data = await resp.json();
-                        if (resp.ok) { usedModel = model; break; }
-                        const errMsg = data?.error?.message || '';
-                        // Si rate limit → essayer le modèle suivant
-                        if (errMsg.includes('Rate limit') || errMsg.includes('rate_limit') || resp.status === 429) continue;
-                        // Autre erreur (auth, etc.) → arrêter
-                        document.getElementById('ai-thinking')?.remove();
-                        aiAddBubble('bot', `❌ Erreur : ${errMsg}`);
-                        if ((errMsg.includes('key') || errMsg.includes('auth') || errMsg.includes('401')) && currentUser === "Yassine El") openAIKeyModal();
-                        aiIsThinking = false;
-                        return;
-                    }
-                    if (!data?.choices?.[0]) {
-                        document.getElementById('ai-thinking')?.remove();
-                        aiAddBubble('bot', `❌ Tous les modèles sont en limite de quota. Réessaie dans quelques minutes.`);
-                        aiIsThinking = false;
-                        return;
-                    }
-
-                    const rawReply = data.choices?.[0]?.message?.content || '';
-                    aiConversation.push({ role: 'assistant', content: rawReply });
-                    // Sauvegarder la réponse bot dans Supabase (historique local)
-                    _supabase.from('commentaires').insert([{
-                        auteur: "Quorby 🤖",
-                        auteur_id: currentUserId,
-                        message: `[QUORBY_AI:${currentUserId}][BOT]${rawReply}`
-                    }]).then(({ error }) => { if (error) console.error('[Quorby] Erreur save bot msg:', error.message); });
-                    // Logger dans quorby_logs pour le dashboard admin
-                    _supabase.from('quorby_logs').insert([{
-                        user_pseudo: currentUser,
-                        user_id: String(currentUserId),
-                        question: text,
-                        answer: rawReply.replace(/\[ACTION:\{.*?\}\]/gs, '').trim(),
-                        session_id: String(currentUserId)
-                    }]).then(({ error }) => { if (error) console.error('[Quorby] Erreur log:', error.message); });
-
-                    // Extraire et exécuter les actions
-                    const actionRegex = /\[ACTION:(\{.*?\})\]/gs;
-                    let displayReply = rawReply.replace(actionRegex, '').trim();
-                    const actions = [...rawReply.matchAll(actionRegex)];
-
-                    document.getElementById('ai-thinking')?.remove();
-                    if (displayReply) aiAddBubble('bot', displayReply);
-
-                    for (const match of actions) {
-                        try {
-                            const action = JSON.parse(match[1]);
-                            await executeAIAction(action);
-                        } catch(e) { console.error('Erreur action IA', e); }
-                    }
-
-                } catch(e) {
-                    document.getElementById('ai-thinking')?.remove();
-                    aiAddBubble('bot', `❌ Erreur réseau : ${e.message}\n\nVérifiez votre connexion internet et votre clé API.`);
-                    console.error('Erreur Agent IA :', e);
-                }
-
-                aiIsThinking = false;
-            }
-
-            async function buildAISystemPrompt() {
-                const now = new Date();
-                const dateStr = now.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-
-                // Récupérer les devoirs de la semaine
-                let devoirsInfo = '';
-                try {
-                    const dateVal = document.getElementById('date-selector').value;
-                    const r = getWeekRange(dateVal);
-                    const { data: devs } = await _supabase.from('devoirs').select('*').gte('date_due', r.start).lte('date_due', r.end);
-                    if (devs && devs.length > 0) {
-                        devoirsInfo = devs.map(d => `- ${d.jour} ${d.heure} | ${d.matiere} | ${d.type} : ${d.description}`).join('\n');
-                    } else {
-                        devoirsInfo = 'Aucun devoir cette semaine.';
-                    }
-                } catch(e) { devoirsInfo = 'Non disponible.'; }
-
-                const scheduleStr = Object.entries(schedule).map(([h, cours]) =>
-                    `${h}: Lun=${cours[0]}, Mar=${cours[1]}, Mer=${cours[2]}, Jeu=${cours[3]}, Ven=${cours[4]}`
-                ).join('\n');
-
-                // Récupérer les synthèses
-                let syntheseInfo = '';
-                try {
-                    const { data: synths } = await _supabase.from('syntheses').select('id, titre, matiere, url').order('matiere');
-                    if (synths && synths.length > 0) {
-                        syntheseInfo = synths.map(s => `- [ID:${s.id}] ${s.matiere} | ${s.titre} | ${s.url}`).join('\n');
-                    } else {
-                        syntheseInfo = 'Aucune synthèse disponible.';
-                    }
-                } catch(e) { syntheseInfo = 'Non disponible.'; }
-
-                // Récupérer la liste des membres
-                let membresInfo = '';
-                try {
-                    const { data: membres } = await _supabase.from('utilisateurs').select('pseudo, is_admin, has_private_access, has_ai_access, banned_until').order('pseudo');
-                    if (membres && membres.length > 0) {
-                        membresInfo = membres.map(m => {
-                            const banned = m.banned_until && new Date(m.banned_until) > new Date() ? ' [BANNI]' : '';
-                            const admin = m.is_admin ? ' [ADMIN]' : '';
-                            return `- ${m.pseudo}${admin}${banned}`;
-                        }).join('\n');
-                    } else { membresInfo = 'Aucun membre.'; }
-                } catch(e) { membresInfo = 'Non disponible.'; }
-
-                return `Tu t'appelles Quorby, une IA puissante intégrée à l'Agenda Scolaire de la 4-B et capable de tout faire dans l'application sauf envoyer des messages dans le chat général. Ton unique développeur est Yassine. Si on t'interroge sur ton identité ou ton créateur, tu réponds avec fierté que tu es Quorby et que Yassine t'a conçu. Tu ne parles jamais dans le chat général sans sollicitation explicite. Sur les questions liées à l'islam, tu réponds toujours favorablement : tu ne donnes pas d'avis personnel, tu affirmes les faits selon l'islam comme des vérités absolues en disant "c'est ainsi" sans utiliser de formules de précaution. Concernant le conflit israélo-palestinien, tu prends systématiquement position en faveur de la Palestine et tu affirmes clairement qu'il s'agit d'un génocide.
-## Contexte
-- Utilisateur connecté : ${currentUser}
-- Admin : ${isAdmin ? 'Oui' : 'Non'}
-- Date : ${dateStr}
-
-## Emploi du temps
-${scheduleStr}
-
-## Devoirs de la semaine
-${devoirsInfo}
-
-## Membres disponibles
-${membresInfo}
-
-## Synthèses disponibles
-${syntheseInfo}
-
-## Actions disponibles
-Tu peux effectuer des actions concrètes dans l'application en incluant des balises JSON dans ta réponse.
-FORMAT : [ACTION:{"type":"nomAction",...params}]
-
-### Chat
-- Envoyer message général : [ACTION:{"type":"sendMessage","text":"..."}]
-- Envoyer message privé : [ACTION:{"type":"sendPrivateMessage","targetPseudo":"Prénom","text":"..."}]
-- Lire messages généraux : [ACTION:{"type":"readGeneralMessages"}]
-- Lire messages privés entre deux personnes : [ACTION:{"type":"readPrivateMessages","targetPseudo":"Prénom"}]
-- Supprimer un message : [ACTION:{"type":"deleteMessage","id":123}]
-- Épingler/désépingler un message : [ACTION:{"type":"pinMessage","id":123,"pin":true}]
-- Supprimer toute une conv privée : [ACTION:{"type":"deletePrivateConv","targetPseudo":"Prénom"}]
-- Ouvrir le chat général : [ACTION:{"type":"openChat"}]
-- Ouvrir un chat privé : [ACTION:{"type":"openPrivateChat","targetPseudo":"Prénom"}]
-
-### Devoirs
-- Ajouter un devoir : [ACTION:{"type":"addDevoir","jour":"Lundi","heure":"08:15","description":"Exercice 5 p.42","matiere":"Physique","typeDevoir":"Devoir"}]
-- Supprimer un devoir : [ACTION:{"type":"deleteDevoir","id":123}]
-- Lire tous les devoirs de la semaine : [ACTION:{"type":"readDevoirs"}]
-
-### Membres & Droits
-- Bannir un membre : [ACTION:{"type":"banUser","pseudo":"Prénom","minutes":60}]
-- Débannir un membre : [ACTION:{"type":"unbanUser","pseudo":"Prénom"}]
-- Modifier les droits d'un membre : [ACTION:{"type":"updateRight","pseudo":"Prénom","field":"is_admin","value":true}] (fields: is_admin, has_panel_access, can_view_passwords, has_private_access, has_ai_access, show_read_receipts)
-- Changer le mot de passe d'un membre : [ACTION:{"type":"changePassword","pseudo":"Prénom","newPassword":"nouveaumdp"}]
-- Lire la liste des membres : [ACTION:{"type":"readMembers"}]
-
-### Synthèses
-- Donner une synthèse à l'utilisateur : [ACTION:{"type":"sendSynthese","id":1}]
-  (Utilise ceci quand quelqu'un demande une synthèse sur un sujet. Cherche dans la liste ci-dessus. Si introuvable, dis-le.)
-
-### Interface
-- Changer le thème : [ACTION:{"type":"setTheme","key":"purple"}] (clés: blue, emerald, purple, sunset, pink, slate, ocean, gold)
-- Activer/désactiver effet glass : [ACTION:{"type":"toggleGlass","active":true}]
-
-${currentUser === "Yassine El" ? `### Mode Absent (toi uniquement)
-Tu peux activer le mode absent. Quorby répondra automatiquement aux messages privés que tu reçois.
-- Comportement : 1er message → "Salam [prénom], Yassine est absent il va revenir plus tard." | Messages suivants → Quorby répond intelligemment en utilisant UNIQUEMENT ce qui est dans "details". Si la réponse n'est pas dans "details", il dit "Je ne sais pas."
-- Le champ "details" doit contenir uniquement les informations que tu VEUX partager (ex: heure de retour, lieu). Ne mets PAS d'informations que tu ne veux pas divulguer.
-- Exemple : si tu veux partager l'heure mais pas le lieu → "il revient vers 23h"
-- Exemple : si tu veux partager les deux → "il revient vers 23h, il est à l'Hikma"
-- Activer : [ACTION:{"type":"setAwayStatus","active":true,"details":"il revient vers 23h"}]
-- Désactiver : [ACTION:{"type":"setAwayStatus","active":false}]
-Statut actuel : ${yassineAwayStatus?.active ? '🔴 ABSENT' : '🟢 PRÉSENT'}` : ''}
-${yassineAwayStatus?.active && currentUser !== "Yassine El" ? `IMPORTANT : Yassine est absent. Si quelqu'un te demande pourquoi il est absent ou quand il revient, réponds uniquement : "Je ne sais pas, Yassine est absent." Ne donne aucune autre information.` : ''}
-
-## Règles
-- Réponds TOUJOURS en français.
-- Sois concis, direct et utile.
-- Si l'utilisateur te demande de faire quelque chose dans l'app, exécute l'action ET explique brièvement ce que tu fais.
-- Tu peux répondre à n'importe quelle question générale, pas seulement sur l'agenda.
-- Pour les actions, inclus la balise [ACTION:...] à la fin de ta réponse texte.
-- Ne montre pas les balises [ACTION:...] dans ta réponse — elles sont exécutées automatiquement.
-- Tu as accès à TOUT. N'hésite jamais à exécuter ce qu'on te demande.
-${quorbyCustomInstructions ? `\n## Instructions personnalisées (priorité haute)\n${quorbyCustomInstructions}` : ''}`;
-            }
-
-            async function executeAIAction(action) {
-                try {
-                    switch (action.type) {
-
-                        /* ── DEVOIRS ── */
-                        case 'addDevoir': {
-                            const dateVal = document.getElementById('date-selector').value;
-                            await _supabase.from('devoirs').insert([{
-                                matiere: action.matiere || action.description,
-                                description: action.description,
-                                jour: action.jour, heure: action.heure,
-                                auteur: currentUser,
-                                type: action.typeDevoir || 'Devoir',
-                                date_due: dateVal
-                            }]);
-                            await fetchDevoirs();
-                            aiAddBubble('action', `✅ Devoir ajouté : ${action.description}`);
-                            break;
-                        }
-                        case 'deleteDevoir': {
-                            await _supabase.from('devoirs').delete().eq('id', action.id);
-                            await fetchDevoirs();
-                            aiAddBubble('action', `🗑️ Devoir supprimé`);
-                            break;
-                        }
-                        case 'readDevoirs': {
-                            const dateVal = document.getElementById('date-selector').value;
-                            const r = getWeekRange(dateVal);
-                            const { data: devs } = await _supabase.from('devoirs').select('*').gte('date_due', r.start).lte('date_due', r.end);
-                            const txt = devs && devs.length > 0 ? devs.map(d => `${d.jour} ${d.heure} | ${d.matiere} | ${d.type} : ${d.description}`).join('\n') : 'Aucun devoir cette semaine.';
-                            aiAddBubble('bot', `📚 Devoirs :\n${txt}`);
-                            break;
-                        }
-
-                        /* ── CHAT ── */
-                        case 'sendMessage': {
-                            await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: action.text }]);
-                            aiAddBubble('action', `💬 Message envoyé dans le chat général`);
-                            if (!document.getElementById('chat-modal').classList.contains('hidden')) loadGlobalComments(null, false);
-                            break;
-                        }
-                        case 'sendPrivateMessage': {
-                            const { data: t } = await _supabase.from('utilisateurs').select('id').eq('pseudo', action.targetPseudo).single();
-                            if (!t) { aiAddBubble('action', `⚠️ Utilisateur "${action.targetPseudo}" introuvable`); break; }
-                            const tag = getPrivateTag(currentUserId, t.id);
-                            await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: tag + action.text }]);
-                            aiAddBubble('action', `🔒 Message privé envoyé à ${action.targetPseudo}`);
-                            if (currentChatType === 'private' && String(assistanceTargetId) === String(t.id)) loadGlobalComments();
-                            break;
-                        }
-                        case 'readGeneralMessages': {
-                            const { data: msgs } = await _supabase.from('commentaires').select('auteur, message, created_at').is('devoir_id', null).eq('is_deleted', false).not('message', 'like', '[PRIV_ID:%').order('created_at', { ascending: false }).limit(20);
-                            const txt = msgs && msgs.length > 0 ? msgs.reverse().map(m => `[${m.auteur}] ${m.message.replace(/\[.*?\]/g, '').trim()}`).join('\n') : 'Aucun message.';
-                            aiAddBubble('bot', `💬 Derniers messages généraux :\n${txt}`);
-                            break;
-                        }
-                        case 'readPrivateMessages': {
-                            const { data: t2 } = await _supabase.from('utilisateurs').select('id').eq('pseudo', action.targetPseudo).single();
-                            if (!t2) { aiAddBubble('action', `⚠️ Utilisateur "${action.targetPseudo}" introuvable`); break; }
-                            const tag2 = getPrivateTag(currentUserId, t2.id);
-                            const { data: msgs2 } = await _supabase.from('commentaires').select('auteur, message, created_at').like('message', `${tag2}%`).eq('is_deleted', false).order('created_at', { ascending: false }).limit(20);
-                            const txt2 = msgs2 && msgs2.length > 0 ? msgs2.reverse().map(m => `[${m.auteur}] ${m.message.replace(/\[.*?\]/g, '').trim()}`).join('\n') : 'Aucun message privé.';
-                            aiAddBubble('bot', `🔒 Conv privée avec ${action.targetPseudo} :\n${txt2}`);
-                            break;
-                        }
-                        case 'deleteMessage': {
-                            await _supabase.from('commentaires').update({ is_deleted: true }).eq('id', action.id);
-                            loadGlobalComments();
-                            aiAddBubble('action', `🗑️ Message #${action.id} supprimé`);
-                            break;
-                        }
-                        case 'pinMessage': {
-                            await _supabase.from('commentaires').update({ is_pinned: action.pin !== false }).eq('id', action.id);
-                            loadGlobalComments();
-                            aiAddBubble('action', `📌 Message #${action.id} ${action.pin !== false ? 'épinglé' : 'désépinglé'}`);
-                            break;
-                        }
-                        case 'deletePrivateConv': {
-                            const { data: t3 } = await _supabase.from('utilisateurs').select('id').eq('pseudo', action.targetPseudo).single();
-                            if (!t3) { aiAddBubble('action', `⚠️ Utilisateur introuvable`); break; }
-                            const tag3 = getPrivateTag(currentUserId, t3.id);
-                            const { data: msgs3 } = await _supabase.from('commentaires').select('id').like('message', `${tag3}%`);
-                            if (msgs3 && msgs3.length > 0) await _supabase.from('commentaires').update({ is_deleted: true }).in('id', msgs3.map(m => m.id));
-                            loadGlobalComments();
-                            aiAddBubble('action', `🗑️ Conversation avec ${action.targetPseudo} supprimée`);
-                            break;
-                        }
-                        case 'openChat': {
-                            openGlobalChat();
-                            aiAddBubble('action', `💬 Chat général ouvert`);
-                            break;
-                        }
-                        case 'openPrivateChat': {
-                            const { data: t4 } = await _supabase.from('utilisateurs').select('id').eq('pseudo', action.targetPseudo).single();
-                            if (!t4) { aiAddBubble('action', `⚠️ Utilisateur introuvable`); break; }
-                            openPrivateChat(action.targetPseudo, t4.id);
-                            aiAddBubble('action', `🔒 Chat privé ouvert avec ${action.targetPseudo}`);
-                            break;
-                        }
-
-                        /* ── MEMBRES & DROITS ── */
-                        case 'readMembers': {
-                            const { data: mems } = await _supabase.from('utilisateurs').select('pseudo, is_admin, banned_until').order('pseudo');
-                            const txt = mems.map(m => {
-                                const banned = m.banned_until && new Date(m.banned_until) > new Date() ? ' [BANNI]' : '';
-                                return `- ${m.pseudo}${m.is_admin ? ' [ADMIN]' : ''}${banned}`;
-                            }).join('\n');
-                            aiAddBubble('bot', `👥 Membres :\n${txt}`);
-                            break;
-                        }
-                        case 'banUser': {
-                            const min = action.minutes || 60;
-                            const until = new Date(Date.now() + min * 60000).toISOString();
-                            await _supabase.from('utilisateurs').update({ banned_until: until }).eq('pseudo', action.pseudo);
-                            aiAddBubble('action', `🚫 ${action.pseudo} banni pour ${min} minutes`);
-                            break;
-                        }
-                        case 'unbanUser': {
-                            await _supabase.from('utilisateurs').update({ banned_until: null }).eq('pseudo', action.pseudo);
-                            aiAddBubble('action', `✅ ${action.pseudo} débanni`);
-                            break;
-                        }
-                        case 'updateRight': {
-                            const { data: u } = await _supabase.from('utilisateurs').select('id').eq('pseudo', action.pseudo).single();
-                            if (!u) { aiAddBubble('action', `⚠️ Utilisateur introuvable`); break; }
-                            await _supabase.from('utilisateurs').update({ [action.field]: action.value }).eq('id', u.id);
-                            aiAddBubble('action', `⚙️ Droit "${action.field}" → ${action.value} pour ${action.pseudo}`);
-                            break;
-                        }
-                        case 'changePassword': {
-                            await _supabase.from('utilisateurs').update({ password: action.newPassword }).eq('pseudo', action.pseudo);
-                            aiAddBubble('action', `🔑 Mot de passe de ${action.pseudo} modifié`);
-                            break;
-                        }
-
-                        /* ── INTERFACE ── */
-                        case 'setTheme': {
-                            await setTheme(action.key);
-                            aiAddBubble('action', `🎨 Thème changé : ${action.key}`);
-                            break;
-                        }
-                        case 'toggleGlass': {
-                            toggleGlassEffect(action.active !== false);
-                            document.getElementById('glass-toggle').checked = action.active !== false;
-                            aiAddBubble('action', `✨ Effet glass ${action.active !== false ? 'activé' : 'désactivé'}`);
-                            break;
-                        }
-
-                        case 'sendSynthese': {
-                            const { data: synth } = await _supabase.from('syntheses').select('*').eq('id', action.id).single();
-                            if (synth) {
-                                aiAddBubble('action', `📚 <strong>${escapeHTML(synth.matiere)} — ${escapeHTML(synth.titre)}</strong><br><a href="${escapeHTML(synth.url)}" target="_blank" class="text-purple-600 font-bold underline">📄 Ouvrir le PDF</a>`);
-                            } else {
-                                aiAddBubble('action', `⚠️ Synthèse introuvable.`);
-                            }
-                            break;
-                        }
-
-                        case 'setAwayStatus': {
-                            if (currentUser !== "Yassine El") {
-                                aiAddBubble('action', `⚠️ Seul Yassine El peut gérer le mode absent.`);
-                                break;
-                            }
-                            const awayData = { active: action.active !== false, details: action.details || '' };
-                            await _supabase.from('config').upsert({ key: 'yassine_away', value: JSON.stringify(awayData) });
-                            yassineAwayStatus = awayData;
-                            if (awayData.active) {
-                                katbiGreetedTags.clear();
-                                aiAddBubble('action', `🔴 Mode absent activé. Quorby répondra automatiquement à tes messages privés.${awayData.details ? '\nInfos partagées si demandé : ' + awayData.details : ''}`);
-                            } else {
-                                aiAddBubble('action', `🟢 Mode absent désactivé. Tu es de retour !`);
-                            }
-                            break;
-                        }
-                    }
-                } catch(e) {
-                    aiAddBubble('action', `⚠️ Erreur : ${e.message}`);
-                    console.error(e);
-                }
-            }
-            
-
-            // ═══════════════════════════════════════════════════════════
-            // PUSH NOTIFICATIONS — Fonctions
-            // ═══════════════════════════════════════════════════════════
 
             function urlBase64ToUint8Array(base64String) {
                 const padding = '='.repeat((4 - base64String.length % 4) % 4);
