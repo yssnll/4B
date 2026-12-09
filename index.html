@@ -644,6 +644,19 @@
             #net-bar.on{transform:translate(-50%,0)}
             #net-bar.off{background:#f59e0b}
             #net-bar.ok{background:#22c55e}
+            #composer{position:absolute;left:0;right:0;bottom:0;z-index:20;background:transparent!important;border:0!important;padding:10px 18px 16px!important;pointer-events:none}
+            #composer>*{pointer-events:auto}
+            #global-comment-text{background:rgba(255,255,255,.55)!important;backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,255,255,.9)!important;border-radius:999px!important;box-shadow:0 8px 24px rgba(28,48,92,.14)!important}
+            #composer #btn-plus,#composer label:has(#chat-file){background:rgba(255,255,255,.55)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(28,48,92,.12);border-radius:999px!important}
+            #send-btn{border-radius:999px!important;box-shadow:0 8px 24px rgba(10,132,255,.35)!important}
+            #typing-indicator{position:absolute;left:0;z-index:19;pointer-events:none}
+            #chat-modal{position:fixed}
+            .chat-hero{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0 22px;transform-origin:top center;transition:transform .1s linear,opacity .1s linear}
+            .chat-hero .ch-av{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;overflow:hidden;box-shadow:0 10px 30px rgba(28,48,92,.18);border:3px solid #fff}
+            .chat-hero .ch-av img{width:100%;height:100%;object-fit:cover}
+            .chat-hero b{font-size:19px;font-weight:900;color:#16233d}
+            .chat-hero span{font-size:12px;font-weight:700;color:#64748b}
+            .chat-hero span.on{color:#16a34a}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1145,7 +1158,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h55</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h05</div></div>
                 </div>
             </div>
         </div>
@@ -1250,7 +1263,7 @@
             </div>
             <div id="global-comments-container" class="flex-1 overflow-y-auto p-6 space-y-1 max-w-none mx-auto w-full"></div>
             <div id="typing-indicator" class="max-w-none mx-auto w-full"></div>
-            <div class="p-6 bg-white/20 border-t border-white/20">
+            <div id="composer" class="p-6 bg-white/20 border-t border-white/20">
                 <div class="max-w-none mx-auto w-full flex flex-col gap-3">
                     <div id="reply-preview" class="hidden text-xs text-blue-600 font-bold px-3 py-2 bg-white/60 rounded-xl flex justify-between items-center backdrop-blur-md border border-blue-200">
                         <div class="truncate">Répondre à <span id="reply-user" class="underline"></span>: <span id="reply-text" class="italic font-normal"></span></div>
@@ -2881,6 +2894,23 @@
                 window.addEventListener('offline', () => show(true));
                 window.addEventListener('online', () => { show(false); try { loadGlobalComments(null, false); } catch (e) {} });
             })();
+            (function () {
+                function fit() {
+                    const c = document.getElementById('composer'), cont = document.getElementById('global-comments-container'), ty = document.getElementById('typing-indicator');
+                    if (!c || !cont) return; const h = c.offsetHeight;
+                    cont.style.paddingBottom = (h + 14) + 'px'; if (ty) ty.style.bottom = (h - 4) + 'px';
+                }
+                window.addEventListener('load', () => { const c = document.getElementById('composer'); if (c && window.ResizeObserver) new ResizeObserver(fit).observe(c); fit(); });
+                window.addEventListener('resize', fit);
+            })();
+            (function () {
+                document.addEventListener('scroll', e => {
+                    const cont = e.target; if (!cont || cont.id !== 'global-comments-container') return;
+                    const h = cont.querySelector('.chat-hero'); if (!h) return;
+                    const k = Math.max(0, Math.min(1, 1 - cont.scrollTop / 160));
+                    h.style.transform = `scale(${.7 + .3 * k})`; h.style.opacity = String(.3 + .7 * k);
+                }, true);
+            })();
             function _cascade(cont) {
                 try {
                     if (!cont.animate) return;
@@ -3434,6 +3464,10 @@
                 }
 
                 let html = ""; let lastAid = ""; let lastDay = "";
+                if (currentChatType === 'private' && !isHistoryMode && assistanceTargetId) {
+                    const _tp = assistanceTargetUser || '', _uc = userColor(_tp), _a = avatarMap[assistanceTargetId], _on = userCanSeePresence && onlineUsers.has(_tp);
+                    html += `<div class="chat-hero"><div class="ch-av" style="background:${_uc.bg};color:${_uc.fg}">${_a ? `<img src="${escapeHTML(_a)}">` : escapeHTML((Array.from(_tp.trim())[0] || '?').toUpperCase())}</div><b style="color:${ncol(assistanceTargetId,'')}">${escapeHTML(dn(assistanceTargetId, _tp))}</b>${userCanSeePresence ? `<span class="${_on ? 'on' : ''}">${_on ? '● En ligne' : 'Hors ligne'}</span>` : ''}</div>`;
+                }
                 const ephExpired = [], ephStart = [];
                 const unseenIds = []; // collecte des IDs à marquer vus en batch
                 msgs.forEach((c, idx) => {
