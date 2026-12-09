@@ -1246,7 +1246,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Sara</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 15h34</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 15h37</div></div>
                 </div>
             </div>
         </div>
@@ -2011,7 +2011,8 @@
             (function(){ try{ applyName(localStorage.getItem('agenda_namecolor')); }catch(e){} })();
             function stWhoSet(w){ stWho=w; stPal('chat'); }
 
-            function stPal(tab){
+            let _stTab='fond';
+            function stPal(tab){ _stTab=tab;
                 const p=document.getElementById('st-pal'); if(!p) return;
                 document.getElementById('st-tab-fond').classList.toggle('on',tab==='fond');
                 document.getElementById('st-tab-chat').classList.toggle('on',tab==='chat'); document.getElementById('st-tab-name').classList.toggle('on',tab==='name');
@@ -2023,7 +2024,7 @@
             function openColors(){ document.getElementById('settings-modal').classList.add('hidden'); document.getElementById('colors-modal').classList.remove('hidden'); stPal('fond'); }
             function closeColors(){ document.getElementById('colors-modal').classList.add('hidden'); document.getElementById('settings-modal').classList.remove('hidden'); }
 
-            function resetColors(){ setTheme('blue'); try{localStorage.removeItem('agenda_bubble')}catch(e){} applyBubble('me',null); applyBubble('other',null); try{localStorage.removeItem('agenda_bubble_other');localStorage.removeItem('agenda_namecolor')}catch(e){} applyName(null); savePrefs(); }
+            function resetColors(){ const t=_stTab; if(t==='fond'){ setTheme('blue'); } else if(t==='chat'){ try{localStorage.removeItem('agenda_bubble');localStorage.removeItem('agenda_bubble_other')}catch(e){} applyBubble('me',null); applyBubble('other',null); } else { try{localStorage.removeItem('agenda_namecolor')}catch(e){} applyName(null); } savePrefs(); }
 
             function _nicks(){ try{ return JSON.parse(localStorage.getItem('agenda_nicks')||'{}'); }catch(e){ return {}; } }
             function dn(id,pseudo){ const n=_nicks()[String(id)]; return n||pseudo; }
