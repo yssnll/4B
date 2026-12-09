@@ -658,8 +658,8 @@
             .chat-hero span{font-size:12px;font-weight:700;color:#64748b}
             .chat-hero span.on{color:#16a34a}
             .reply-quote .rq-h{display:flex!important;align-items:center;gap:6px}
-            .rq-av{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;overflow:hidden;flex:none;border:1.5px solid rgba(255,255,255,.9)}
-            .rq-av img{width:100%;height:100%;object-fit:cover}
+            .reply-quote .rq-av{width:20px!important;height:20px!important;min-width:20px;border-radius:50%;display:inline-flex!important;align-items:center;justify-content:center;font-size:10px;line-height:1;font-weight:800;overflow:hidden;flex:none;opacity:1!important;-webkit-line-clamp:unset;border:1.5px solid rgba(255,255,255,.9)}
+            .reply-quote .rq-av img{width:100%;height:100%;object-fit:cover;display:block}
             .msg-bubble.pill-b{border-radius:999px!important;padding:7px 16px!important}
             .msg-bubble.card-b{border-radius:14px!important;line-height:1.5}
             .msg-bubble.card-b.is-other{box-shadow:inset 3px 0 0 var(--rc2,#7F77DD),0 2px 8px rgba(0,0,0,.08)!important}
@@ -1165,7 +1165,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h15</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h18</div></div>
                 </div>
             </div>
         </div>
@@ -3544,7 +3544,7 @@
                             if (!cleanOrig && original.file_url) cleanOrig = "📎 Fichier";
                             { const ou = extractUrl(cleanOrig); if (ou && resolveImageUrl(ou) && cleanOrig.replace(ou, "").trim() === "") cleanOrig = "🖼️ GIF / image"; }
                             const oc = userColor(original.auteur);
-                            replyHtml = `<div onclick="event.stopPropagation();scrollToMessage('${replyId}')" class="reply-quote" style="--rc:${oc.fg}" title="Voir le message d'origine"><b class="rq-h">${(() => { const _p = canon(original.auteur), _a = avatarMap[original.auteur_id], _c = userColor(_p); return `<span class="rq-av" style="background:${_c.bg};color:${_c.fg}">${_a ? `<img src="${escapeHTML(_a)}">` : escapeHTML((Array.from(_p.trim())[0] || '?').toUpperCase())}</span>`; })()}${escapeHTML(dn(original.auteur_id,canon(original.auteur)))}</b><span>${escapeHTML(cleanOrig)}</span></div>`;
+                            replyHtml = `<div onclick="event.stopPropagation();scrollToMessage('${replyId}')" class="reply-quote" style="--rc:${oc.fg}" title="Voir le message d'origine"><b class="rq-h">${(() => { const _p = canon(original.auteur), _a = avatarMap[original.auteur_id] || avatarMap[String(original.auteur_id)], _c = userColor(_p); return `<span class="rq-av" style="background:${_c.bg};color:${_c.fg}">${_a ? `<img src="${escapeHTML(_a)}">` : escapeHTML((Array.from(_p.trim())[0] || '?').toUpperCase())}</span>`; })()}${escapeHTML(dn(original.auteur_id,canon(original.auteur)))}</b><span>${escapeHTML(cleanOrig)}</span></div>`;
                         } else {
                             replyHtml = `<div class="reply-quote" style="--rc:#94a3b8;cursor:default"><b>↩ Réponse</b><span style="font-style:italic">Message supprimé ou introuvable</span></div>`;
                         }
@@ -4199,4 +4199,3 @@ async function markAsSeen(id) {
         </script>
     </body>
     </html>
-    
