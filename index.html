@@ -615,6 +615,9 @@
             .sv-avs{display:inline-flex;padding-left:5px}
             .sv-av{width:16px;height:16px;border-radius:50%;margin-left:-5px;border:1.5px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;overflow:hidden}
             .sv-av img{width:100%;height:100%;object-fit:cover}
+            .pl-row{transition:transform .18s cubic-bezier(.2,.85,.25,1),background .2s!important}
+            .pl-row:active{transform:scale(.96)!important}
+            .pl-row.pl-pick{transform:scale(.97);background:rgba(10,132,255,.18)!important}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1113,7 +1116,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 19h00</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 19h10</div></div>
                 </div>
             </div>
         </div>
@@ -2630,6 +2633,7 @@
             async function openChatList() {
                 document.getElementById('assistance-notif').style.display = 'none';
                 document.getElementById('chat-list-modal').classList.remove('hidden');
+                document.getElementById('private-users-list').innerHTML = '';
                 const [{ data: users }] = await Promise.all([
                     _supabase.from('utilisateurs').select('id, pseudo, has_private_access').neq('id', currentUserId).eq('has_private_access', true).order('pseudo'),
                     loadAvatars()
@@ -2644,7 +2648,7 @@
                         const uc = userColor(u.pseudo), ini = (Array.from(u.pseudo.trim())[0] || '?').toUpperCase();
                         const face = avatarMap[u.id] ? `<img src="${escapeHTML(avatarMap[u.id])}">` : escapeHTML(ini);
                         const dot = userCanSeePresence ? `<span class="presence-dot ${onlineUsers.has(u.pseudo) ? 'online' : 'offline'}" data-presence-pseudo="${escapeHTML(u.pseudo)}"></span>` : '';
-                        return `<button class="pl-row" onclick="openPrivateChat('${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}', '${u.id}')">
+                        return `<button class="pl-row" onclick="this.classList.add('pl-pick');openPrivateChat('${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}', '${u.id}')">
                             <div class="pl-av"><div class="face" style="background:${uc.bg};color:${uc.fg}">${face}</div>${dot}</div>
                             <div class="pl-mid"><div class="pl-name" style="color:${ncol(u.id,'')}">${escapeHTML(dn(u.id,u.pseudo))}</div><span class="pl-edit" title="Renommer" onclick="event.stopPropagation();renameUser('${u.id}','${escapeHTML(u.pseudo).replace(/'/g,'&#39;')}')">✎</span></div>
                         </button>`;
@@ -2653,6 +2657,11 @@
                 };
                 search.value = ''; search.oninput = render;
                 render();
+                try {
+                    const E = 'cubic-bezier(.2,.85,.25,1)', mc = document.getElementById('main-content');
+                    if (mc && mc.animate) mc.animate([{ filter: 'blur(0)' }, { filter: 'blur(6px)' }], { duration: 350, easing: E });
+                    [...list.querySelectorAll('.pl-row')].slice(0, 14).forEach((r, k) => r.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 60 + k * 45, easing: E, fill: 'backwards' }));
+                } catch (e) {}
             }
 
             function getPrivateTag(id1, id2) {
@@ -2673,6 +2682,14 @@
                 const card = ls.querySelector('.glass-card') || ls;
                 card.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-12px) scale(.98)' }], { duration: 280, easing: E, fill: 'forwards' }).onfinish = () => { show(); try { card.getAnimations().forEach(a => a.cancel()); } catch (e) {} };
             }
+            function _cascade(cont) {
+                try {
+                    if (!cont.animate) return;
+                    const E = 'cubic-bezier(.2,.85,.25,1)';
+                    const rows = [...cont.querySelectorAll('[id^="msg-"]')].slice(-10);
+                    rows.forEach((r, k) => r.animate([{ opacity: 0, transform: 'translateY(18px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: 140 + k * 45, easing: E, fill: 'backwards' }));
+                } catch (e) {}
+            }
             const chatCache = {};
             let _tapRect = null, _tapAt = 0;
             document.addEventListener('pointerdown', e => { const r = e.target.closest && e.target.closest('.pl-row, .nb-go, #notif-banner, [data-open-chat]'); if (r) { _tapRect = r.getBoundingClientRect(); _tapAt = Date.now(); } }, true);
@@ -2682,6 +2699,7 @@
                 const c = chatCache[_ckey()];
                 cont._lastHtml = null; cont._opening = true;
                 cont.innerHTML = c || '';
+                cont._cascaded = !!c; if (c) _cascade(cont);
                 const old = document.getElementById('unread-separator'); if (old) old.remove();
                 cont.scrollTop = cont.scrollHeight;
                 const m = document.getElementById('chat-modal');
@@ -3417,6 +3435,7 @@
                     cont.scrollTop = cont.scrollHeight;
                 }
 
+                if (isFirst && !cont._cascaded) { cont._cascaded = true; _cascade(cont); }
                 if (_key === _ckey()) { chatCache[_key] = cont._lastHtml || cont.innerHTML; }
                 applyChatSearch(true);
                 prefetchGifs();
