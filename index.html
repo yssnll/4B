@@ -564,7 +564,7 @@
                 #gif-grid{grid-auto-rows:100px}
                 .msg-bubble{font-size:15px}
             }
-            .swipe-ind{position:absolute;left:6px;top:50%;font-size:20px;opacity:0;pointer-events:none;transition:transform .1s}
+            .swipe-ind{position:absolute;left:-30px;top:50%;font-size:20px;opacity:0;pointer-events:none;transition:transform .15s cubic-bezier(.32,.72,0,1)}
             #chat-modal [id^="msg-"]{position:relative}
             .msg-bubble{touch-action:pan-y}
             @media (hover:none), (pointer:coarse), (max-width:700px){
@@ -632,6 +632,12 @@
             #global-comment-text.has-txt{border-color:var(--bubble-me,#0a84ff)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--bubble-me,#0a84ff) 22%,transparent)!important}
             #send-btn{transition:opacity .25s,filter .25s,scale .2s}
             #send-btn:not(.on){opacity:.45;filter:saturate(.4)}
+            #presence-dot-title.online{animation:prPulse 2.2s ease-in-out infinite}
+            @keyframes prPulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}50%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
+            .skel{display:flex;flex-direction:column;gap:12px;padding:20px 6px}
+            .sk{height:38px;border-radius:18px;background:linear-gradient(90deg,rgba(255,255,255,.45),rgba(255,255,255,.85),rgba(255,255,255,.45));background-size:200% 100%;animation:skW 1.3s ease-in-out infinite}
+            .sk.me{align-self:flex-end;background:linear-gradient(90deg,rgba(10,132,255,.18),rgba(10,132,255,.32),rgba(10,132,255,.18));background-size:200% 100%}
+            @keyframes skW{0%{background-position:100% 0}100%{background-position:-100% 0}}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1133,7 +1139,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h20</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h40</div></div>
                 </div>
             </div>
         </div>
@@ -1576,15 +1582,18 @@
                     if (mode === 'swipe' && row) {
                         const d = Math.min(dx, 90);
                         row.style.transform = `translateX(${d}px)`;
-                        if (!ind) { ind = document.createElement('div'); ind.className = 'swipe-ind'; ind.textContent = '↩️'; row.appendChild(ind); }
-                        ind.style.opacity = Math.min(1, d / 60); ind.style.transform = `translateY(-50%) scale(${d >= 60 ? 1.2 : .8})`;
+                        if (!ind) { ind = document.createElement('div'); ind.className = 'swipe-ind'; ind.innerHTML = '<svg viewBox="0 0 36 36" width="34" height="34"><circle cx="18" cy="18" r="15" fill="rgba(255,255,255,.85)"/><circle class="sw-ring" cx="18" cy="18" r="15" fill="none" stroke="var(--bubble-me,#0a84ff)" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2" transform="rotate(-90 18 18)"/><path d="M15 12l-5 5 5 5M10 17h10a5 5 0 015 5v1" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; row.appendChild(ind); ind._done = false; }
+                        const pr = Math.min(1, d / 60); ind.style.opacity = Math.min(1, d / 30);
+                        ind.querySelector('.sw-ring').setAttribute('stroke-dashoffset', String(94.2 * (1 - pr)));
+                        ind.style.transform = `translateY(-50%) scale(${pr >= 1 ? 1.15 : .7 + .3 * pr})`;
+                        if (pr >= 1 && !ind._done) { ind._done = true; try { navigator.vibrate && navigator.vibrate(10); } catch (er) {} } else if (pr < 1) ind._done = false;
                     }
                 }, { passive: true });
                 document.addEventListener('touchend', e => {
                     if (!b) return;
                     const dx = e.changedTouches[0].clientX - sx, id = Number(b.dataset.msgId), was = mode;
                     reset();
-                    if (was === 'swipe' && dx > 60) { replyById(id); if (navigator.vibrate) navigator.vibrate(15); }
+                    if (was === 'swipe' && dx > 60) { replyById(id); }
                 }, { passive: true });
                 document.addEventListener('touchcancel', reset, { passive: true });
             })();
@@ -2810,6 +2819,35 @@
                 ind._hiding = true;
                 w.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px) scale(.85)' }], { duration: 260, easing: _IOS, fill: 'forwards' }).onfinish = () => { if (ind._hiding) { ind.innerHTML = ''; ind._hiding = false; } };
             }
+            function _dust(el) {
+                try {
+                    const r = el.getBoundingClientRect(), cs = getComputedStyle(el).backgroundColor;
+                    for (let i = 0; i < 40; i++) {
+                        const p = document.createElement('div'), sz = 3 + Math.random() * 4;
+                        p.style.cssText = `position:fixed;left:${r.left + Math.random() * r.width}px;top:${r.top + Math.random() * r.height}px;width:${sz}px;height:${sz}px;border-radius:50%;background:${cs};pointer-events:none;z-index:9999`;
+                        document.body.appendChild(p);
+                        p.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${20 + Math.random() * 60}px,${-20 - Math.random() * 50}px) scale(.3)`, opacity: 0 }], { duration: 700 + Math.random() * 500, delay: Math.random() * 150, easing: _DEC, fill: 'forwards' }).onfinish = () => p.remove();
+                    }
+                } catch (e) {}
+            }
+            function _skeleton() {
+                const w = [55, 38, 62, 30, 48, 40];
+                return '<div class="skel">' + w.map((x, i) => `<div class="sk ${i % 3 === 1 ? 'me' : ''}" style="width:${x}%;animation-delay:${i * 90}ms"></div>`).join('') + '</div>';
+            }
+            function _linkCurve(fromPt, toEl) {
+                try {
+                    const t = toEl.getBoundingClientRect(), x1 = fromPt.x, y1 = Math.min(Math.max(fromPt.y, 20), innerHeight - 20);
+                    const x2 = t.left + t.width / 2, y2 = t.top + t.height / 2, cx = Math.min(x1, x2) - 80;
+                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    svg.setAttribute('style', 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9998');
+                    svg.innerHTML = `<path d="M${x1} ${y1} Q${cx} ${(y1 + y2) / 2} ${x2} ${y2}" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 7"/>`;
+                    document.body.appendChild(svg);
+                    const p = svg.firstChild, L = p.getTotalLength();
+                    p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+                    p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 500, easing: _DEC, fill: 'forwards' });
+                    setTimeout(() => svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).onfinish = () => svg.remove(), 1100);
+                } catch (e) {}
+            }
             function _cascade(cont) {
                 try {
                     if (!cont.animate) return;
@@ -2826,7 +2864,7 @@
                 const cont = document.getElementById('global-comments-container');
                 const c = chatCache[_ckey()];
                 cont._lastHtml = null; cont._opening = true;
-                cont.innerHTML = c || '';
+                cont.innerHTML = c || _skeleton();
                 cont._cascaded = !!c; if (c) _cascade(cont);
                 const old = document.getElementById('unread-separator'); if (old) old.remove();
                 cont.scrollTop = cont.scrollHeight;
@@ -3072,6 +3110,13 @@
 
             async function togglePin(id, state, auteur) {
                 if (!isAdmin || (auteur === "Yassine El" && currentUser !== "Yassine El")) return;
+                const bb = document.querySelector(`[data-msg-id="${id}"]`);
+                if (bb && bb.animate && !state) {
+                    const r = bb.getBoundingClientRect(), p = document.createElement('div');
+                    p.textContent = '📌'; p.style.cssText = `position:fixed;left:${r.right - 14}px;top:${r.top - 10}px;font-size:22px;z-index:9999;pointer-events:none`;
+                    document.body.appendChild(p);
+                    p.animate([{ transform: 'translateY(-60px) rotate(-30deg)', opacity: 0 }, { transform: 'translateY(4px) rotate(10deg)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: _IOS, fill: 'forwards' }).onfinish = () => { bb.animate([{ transform: 'none' }, { transform: 'translateY(3px) scale(.97)' }, { transform: 'none' }], { duration: 260, easing: _IOS }); setTimeout(() => p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => p.remove(), 500); };
+                }
                 await _supabase.from('commentaires').update({ is_pinned: !state }).eq('id', id); loadGlobalComments();
             }
 
@@ -3309,7 +3354,7 @@
             async function loadGlobalComments(forcedTag = null, markSeen = true) {
                 const cont = document.getElementById('global-comments-container');
                 const isBottom = cont.scrollHeight - cont.clientHeight <= cont.scrollTop + 50;
-                const isFirst = cont.innerHTML === "" || !!cont._opening;
+                const isFirst = cont.innerHTML === "" || !!cont._opening || !!cont.querySelector('.skel');
                 const _key = _ckey(); cont._opening = false;
                 let firstUnreadId = null;
 
@@ -3651,6 +3696,8 @@ async function markAsSeen(id) {
             async function deleteComment(id, auteur) {
                 if (auteur === "Yassine El" && currentUser !== "Yassine El") return;
                 if (await uiDialog({ title: 'Supprimer ce message ?', text: 'Il disparaîtra pour tout le monde.', okLabel: 'Supprimer', danger: true })) {
+                    const bb = document.querySelector(`[data-msg-id="${id}"]`);
+                    if (bb && bb.animate) { _dust(bb); await new Promise(r => bb.animate([{ opacity: 1, filter: 'blur(0)', transform: 'none' }, { opacity: 0, filter: 'blur(6px)', transform: 'scale(.92)' }], { duration: 450, easing: _IOS, fill: 'forwards' }).onfinish = r); }
                     await _supabase.from('commentaires').update({ is_deleted: true }).eq('id', id); loadGlobalComments();
                 }
             }
@@ -3747,6 +3794,13 @@ async function markAsSeen(id) {
                 cont.appendChild(pend); cont.scrollTop = cont.scrollHeight;
                 try {
                     const pb = pend.querySelector('.pend-b'), bar = document.getElementById('global-comment-text');
+                    if (m && pb && pb.animate) {
+                        const br0 = bar.getBoundingClientRect(), gr = pb.getBoundingClientRect(), g = document.createElement('div');
+                        g.textContent = m.replace(/\[POLL:[^\]]*\]/, '📊 Sondage').slice(0, 80);
+                        g.style.cssText = `position:fixed;left:${br0.left + 22}px;top:${br0.top + br0.height / 2 - 11}px;font-size:16px;color:#1f2937;white-space:nowrap;pointer-events:none;z-index:9999;max-width:${br0.width - 40}px;overflow:hidden`;
+                        document.body.appendChild(g);
+                        g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${gr.left - br0.left - 10}px,${gr.top - br0.top - br0.height / 2 + 18}px) scale(.85)`, opacity: 0 }], { duration: 380, easing: _DEC, fill: 'forwards' }).onfinish = () => g.remove();
+                    }
                     if (pb && pb.animate) {
                         const br = bar.getBoundingClientRect(), r = pb.getBoundingClientRect();
                         const dx = Math.max(-60, (br.left + 40) - r.left), dy = Math.min(80, Math.max(20, br.top - r.top));
@@ -3935,7 +3989,9 @@ async function markAsSeen(id) {
             function scrollToMessage(msgId) {
                 const target = document.getElementById(`msg-${msgId}`);
                 if (target) {
+                    const _from = _lastPt && Date.now() - _lastPtAt < 1500 ? { ..._lastPt } : null;
                     target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (_from) setTimeout(() => { const tb = target.querySelector('.msg-bubble') || target; _linkCurve(_from, tb); }, 520);
                     const bubble = target.querySelector('.msg-bubble, .liquid-bubble, .liquid-bubble-me');
                     if (bubble) { bubble.classList.remove('msg-hl'); void bubble.offsetWidth; bubble.classList.add('msg-hl'); setTimeout(() => bubble.classList.remove('msg-hl'), 2200); }
                 }
