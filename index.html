@@ -1145,7 +1145,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h50</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h55</div></div>
                 </div>
             </div>
         </div>
@@ -4022,9 +4022,7 @@ async function markAsSeen(id) {
             function scrollToMessage(msgId) {
                 const target = document.getElementById(`msg-${msgId}`);
                 if (target) {
-                    const _from = _lastPt && Date.now() - _lastPtAt < 1500 ? { ..._lastPt } : null;
                     target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    if (_from) setTimeout(() => { const tb = target.querySelector('.msg-bubble') || target; _linkCurve(_from, tb); }, 520);
                     const bubble = target.querySelector('.msg-bubble, .liquid-bubble, .liquid-bubble-me');
                     if (bubble) { bubble.classList.remove('msg-hl'); void bubble.offsetWidth; bubble.classList.add('msg-hl'); setTimeout(() => bubble.classList.remove('msg-hl'), 2200); }
                 }
