@@ -2849,9 +2849,9 @@
 
                     // 2. INSERT uniquement les nouveaux
                     const { error: insErr } = await _supabase.from('vues_messages')
-                        .upsert(toInsert.map(id => ({ message_id: id, user_pseudo: currentUser })), { onConflict: 'message_id,user_pseudo', ignoreDuplicates: true });
+                        .insert(toInsert.map(id => ({ message_id: id, user_pseudo: currentUser })));
 
-                    if (insErr && insErr.code !== '23505') {
+                    if (insErr) {
                         _vueToast(`INSERT échoué (${insErr.code}): ${insErr.message} — ${insErr.hint || ''}`, false);
                         console.error('[VUE] INSERT error:', insErr);
                         return;
