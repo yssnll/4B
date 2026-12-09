@@ -820,6 +820,8 @@
             .fw-foot .go:disabled{opacity:.35;box-shadow:none}
             .fw-foot .go:not(:disabled):active{transform:scale(.98)}
             .fwd-tag[data-o]{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+            @keyframes hlPulse{0%,100%{outline-color:rgba(250,204,21,0)}15%,70%{outline-color:#facc15}}
+            .msg-hl{outline:4px solid #facc15!important;outline-offset:3px!important;filter:brightness(1.1)!important;animation:hlPulse 2.2s ease}
             .fwd-box{border-left:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.16);border-radius:0 8px 8px 0;padding:5px 9px;margin:0 0 2px}
             .liquid-bubble .fwd-box{border-left-color:#94a3b8;background:rgba(15,23,42,.06)}
             .fwd-tag{display:flex!important;background:none!important;padding:0!important;margin:0 0 2px!important;font-size:12px!important;font-weight:800!important;border-radius:0!important;color:inherit!important;opacity:.9}
@@ -1250,7 +1252,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 15h52</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 15h56</div></div>
                 </div>
             </div>
         </div>
@@ -3825,13 +3827,8 @@ async function markAsSeen(id) {
                 const target = document.getElementById(`msg-${msgId}`);
                 if (target) {
                     target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    const bubble = target.querySelector('.liquid-bubble, .liquid-bubble-me');
-                    if(bubble) {
-                        const originalBg = bubble.style.backgroundColor;
-                        bubble.style.transition = "all 0.5s";
-                        bubble.style.backgroundColor = "rgba(255, 255, 0, 0.4)";
-                        setTimeout(() => { bubble.style.backgroundColor = originalBg; }, 1000);
-                    }
+                    const bubble = target.querySelector('.msg-bubble, .liquid-bubble, .liquid-bubble-me');
+                    if (bubble) { bubble.classList.remove('msg-hl'); void bubble.offsetWidth; bubble.classList.add('msg-hl'); setTimeout(() => bubble.classList.remove('msg-hl'), 2200); }
                 }
             }
 
