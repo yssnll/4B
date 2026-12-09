@@ -609,6 +609,12 @@
             .pend-b{transform-origin:bottom right}
             .pend-wrap{position:relative}
             .pend-st{position:absolute;right:4px;bottom:-15px;font-size:11px;color:#64748b;font-weight:600;white-space:nowrap}
+            .msg-bubble .seen-list{display:none!important;align-items:center;justify-content:flex-end;gap:5px;font-size:11px;font-weight:700;margin-top:4px;opacity:.9}
+            .msg-bubble .seen-list.sv-on{display:flex!important;animation:svIn .25s ease}
+            @keyframes svIn{from{opacity:0;transform:translateY(-3px)}to{opacity:.9;transform:none}}
+            .sv-avs{display:inline-flex;padding-left:5px}
+            .sv-av{width:16px;height:16px;border-radius:50%;margin-left:-5px;border:1.5px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;overflow:hidden}
+            .sv-av img{width:100%;height:100%;object-fit:cover}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1107,7 +1113,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 18h20</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 18h55</div></div>
                 </div>
             </div>
         </div>
@@ -2093,8 +2099,7 @@
                     userHasPdfAccess = data.has_pdf_access === true || currentUser === "Yassine El";
                     localStorage.setItem('agenda_pseudo', pseudo); localStorage.setItem('agenda_pwd', pwd.value); localStorage.setItem('agenda_uid', data.id);
                     if (data.theme_preference) setTheme(data.theme_preference);
-                    document.getElementById('login-screen').classList.add('hidden');
-                    document.getElementById('main-content').classList.remove('hidden');
+                    _enterApp();
                     if(currentUser === "Yassine El") { document.getElementById('btn-config-yassine').classList.remove('hidden'); }
                     if(data.has_panel_access || currentUser === "Yassine El") document.getElementById('btn-panel-membres').classList.remove('hidden');
                     // --- AJOUT : Gestion de l'affichage du chat privé et de sa notification ---
@@ -2655,13 +2660,49 @@
                 return `[PRIV_ID:${sorted[0]}:${sorted[1]}]`;
             }
 
+            function _enterApp() {
+                const ls = document.getElementById('login-screen'), mc = document.getElementById('main-content');
+                const E = 'cubic-bezier(.2,.85,.25,1)';
+                const show = () => {
+                    ls.classList.add('hidden'); mc.classList.remove('hidden');
+                    if (!mc.animate) return;
+                    const items = [...mc.querySelectorAll('.gbtn, #btn-settings, #welcome-user')].concat([...mc.children].slice(1));
+                    items.forEach((el, i) => { try { el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: Math.min(i, 10) * 60, easing: E, fill: 'backwards' }); } catch (e) {} });
+                };
+                if (ls.classList.contains('hidden') || !ls.animate) { show(); return; }
+                const card = ls.querySelector('.glass-card') || ls;
+                card.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-12px) scale(.98)' }], { duration: 280, easing: E, fill: 'forwards' }).onfinish = () => { show(); try { card.getAnimations().forEach(a => a.cancel()); } catch (e) {} };
+            }
+            const chatCache = {};
+            let _tapRect = null, _tapAt = 0;
+            document.addEventListener('pointerdown', e => { const r = e.target.closest && e.target.closest('.pl-row, .nb-go, #notif-banner, [data-open-chat]'); if (r) { _tapRect = r.getBoundingClientRect(); _tapAt = Date.now(); } }, true);
+            function _ckey() { return currentChatType === 'private' ? 'p' + assistanceTargetId : 'g'; }
+            function _prepChat() {
+                const cont = document.getElementById('global-comments-container');
+                const c = chatCache[_ckey()];
+                cont._lastHtml = null; cont._opening = true;
+                cont.innerHTML = c || '';
+                const old = document.getElementById('unread-separator'); if (old) old.remove();
+                cont.scrollTop = cont.scrollHeight;
+                const m = document.getElementById('chat-modal');
+                const wasHidden = m.classList.contains('hidden');
+                m.classList.remove('hidden');
+                if (wasHidden && m.animate) {
+                    const E = 'cubic-bezier(.2,.85,.25,1)', mc = document.getElementById('main-content');
+                    m.style.animation = 'none';
+                    m.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 380, easing: E });
+                    if (mc) mc.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-25%) scale(.95)', opacity: .5 }], { duration: 380, easing: E });
+                    setTimeout(() => { m.style.animation = ''; }, 420);
+                }
+                _tapRect = null;
+            }
             async function openGlobalChat() {
                 currentChatType = "general"; assistanceTargetUser = ""; assistanceTargetId = ""; isPinnedFilterActive = false; isHistoryMode = false; updatePinnedUI();
                 document.getElementById('chat-title').innerHTML = "🌎 Chat Général";
                 document.getElementById('btn-delete-convo').classList.add('hidden');
                 if (userHasPdfAccess) document.getElementById('btn-pdf-chat').classList.remove('hidden');
                 else document.getElementById('btn-pdf-chat').classList.add('hidden');
-                document.getElementById('chat-modal').classList.remove('hidden'); loadGlobalComments();
+                _prepChat(); loadGlobalComments();
             }
 
             async function openPrivateChat(targetPseudo, targetId) {
@@ -2680,7 +2721,7 @@
                     : '';
                 document.getElementById('chat-title').innerHTML = `<span style="color:${ncol(targetId,'')}">${escapeHTML(dn(targetId,targetPseudo))}</span> ${dotHtml}`;
                 document.getElementById('btn-delete-convo').classList.remove('hidden');
-                document.getElementById('chat-modal').classList.remove('hidden'); loadGlobalComments();
+                _prepChat(); loadGlobalComments();
             }
 
             function handleBellClick() {
@@ -2889,8 +2930,8 @@
 
             function toggleViews(id, ev) {
                 // Téléphone : un simple appui sur la bulle ouvre le menu
-                if (window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches) { toggleMsgMenu(id, ev || { stopPropagation() {} }); return; }
-                const el = document.querySelector(`#msg-${id} .seen-list`); if (el) el.style.display = (el.style.display === 'block') ? 'none' : 'block'; }
+                const el = document.querySelector(`#msg-${id} .seen-list`); if (el) el.classList.toggle('sv-on');
+                if (window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches) { toggleMsgMenu(id, ev || { stopPropagation() {} }); } }
 
             function initiateReply(id, auteur, message) {
                 replyToMsg = { id, auteur, message: message.substring(0, 50) + (message.length > 50 ? '...' : '') };
@@ -3121,7 +3162,8 @@
             async function loadGlobalComments(forcedTag = null, markSeen = true) {
                 const cont = document.getElementById('global-comments-container');
                 const isBottom = cont.scrollHeight - cont.clientHeight <= cont.scrollTop + 50;
-                const isFirst = cont.innerHTML === "";
+                const isFirst = cont.innerHTML === "" || !!cont._opening;
+                const _key = _ckey(); cont._opening = false;
                 let firstUnreadId = null;
 
                 // Récupérer les infos des utilisateurs pour filtrer les vues
@@ -3285,7 +3327,9 @@
                             return userShowReadMap[vp] !== false;
                           }).map(v => nm(v.user_pseudo)))].join(', ') || ""
                         : "";
-                    let vuesHtml = vStr ? `<div class="seen-list" ${isMe ? 'style="display:block"' : ''}>✓ Vu par ${escapeHTML(vStr)}</div>` : '<div></div>';
+                    const _vArr = vStr ? vStr.split(', ') : [];
+                    const _vAv = (c.vues_messages || []).map(v => canon(v.user_pseudo)).filter((p, i, a) => p !== 'Yassine El' && a.indexOf(p) === i && _vArr.includes(nm(p))).slice(0, 6).map(p => { const id = _idByPseudo[p], a = avatarMap[id], uc = userColor(p); return `<span class="sv-av" title="${escapeHTML(nm(p))}" style="background:${uc.bg};color:${uc.fg}">${a ? `<img src="${escapeHTML(a)}">` : escapeHTML((Array.from(p.trim())[0] || '?').toUpperCase())}</span>`; }).join('');
+                    let vuesHtml = vStr ? `<div class="seen-list" title="Vu par ${escapeHTML(vStr)}">Vu par ${_vArr.length}<span class="sv-avs">${_vAv}</span></div>` : '<div></div>';
                     const time = formatTime(c.created_at);
                     // Utiliser dbSeenIds (pas vuesIds) : localStorage ne doit pas bloquer l'écriture en DB
                     if(!isMe && !dbSeenIds.has(String(c.id))) unseenIds.push(c.id);
@@ -3361,7 +3405,11 @@
                 if (isFirst) {
                     const sep = document.getElementById('unread-separator');
                     if (sep) {
-                        requestAnimationFrame(() => { sep.scrollIntoView({ block: 'center' }); });
+                        requestAnimationFrame(() => {
+                            cont.scrollTop = Math.max(0, sep.offsetTop - 12);
+                            const fu = sep.nextElementSibling && sep.nextElementSibling.querySelector('.msg-bubble');
+                            if (fu) { fu.classList.remove('msg-hl'); void fu.offsetWidth; fu.classList.add('msg-hl'); setTimeout(() => fu.classList.remove('msg-hl'), 2200); }
+                        });
                     } else {
                         cont.scrollTop = cont.scrollHeight;
                     }
@@ -3369,6 +3417,7 @@
                     cont.scrollTop = cont.scrollHeight;
                 }
 
+                if (_key === _ckey()) { chatCache[_key] = cont._lastHtml || cont.innerHTML; }
                 applyChatSearch(true);
                 prefetchGifs();
                 updateScrollBtn(msgs.length, isBottom || isFirst);
