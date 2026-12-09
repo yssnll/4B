@@ -1022,8 +1022,10 @@
             .co-split .st-prev .ph{font-size:13px;padding:8px 12px}
             .co-split .st-ctl{min-height:0;background:rgba(255,255,255,.6);border-radius:22px;padding:12px}
             .co-split .st-tabs button{padding:8px 4px;font-size:14px}
-            .co-split #st-pal{max-height:none;flex:1;grid-template-columns:repeat(7,1fr);gap:7px;align-content:start}
-            @media (max-width:560px){.co-split #st-pal{grid-template-columns:repeat(6,1fr);gap:6px}.co-card{padding:12px;border-radius:26px}}
+            .co-split #st-pal{max-height:none;flex:1;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-content:start}
+            #st-pal .st-lab{grid-column:1/-1;font-size:12px;opacity:.7;margin:0 0 4px}
+            #st-pal .theme-swatch,#st-pal input[type=color]{min-width:0;max-width:34px;width:100%;height:auto;aspect-ratio:1;justify-self:center}
+            @media (max-width:560px){.co-split #st-pal{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.co-card{padding:12px;border-radius:26px}}
         
             .st-prevs{display:flex;flex-direction:column;gap:10px;min-height:0;height:100%}
             .st-prevs .st-prev{min-height:0;height:auto;padding:10px;gap:6px;position:relative}
@@ -1244,7 +1246,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Sara</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 15h27</div></div>
                 </div>
             </div>
         </div>
@@ -2014,7 +2016,7 @@
                 document.getElementById('st-tab-fond').classList.toggle('on',tab==='fond');
                 document.getElementById('st-tab-chat').classList.toggle('on',tab==='chat'); document.getElementById('st-tab-name').classList.toggle('on',tab==='name');
                 if(tab==='fond') p.innerHTML=Object.keys(themes).map(k=>`<div onclick="setTheme('${k}')" class="theme-swatch" title="${k}" style="background:${themes[k].grad}"></div>`).join('');
-                else if(tab==='name'){ const cs=['#1c1c1e','#ffffff','#64748b','#8b5e3c']; for(let h=0;h<360;h+=9){ cs.push(`hsl(${h},78%,45%)`); } for(let h=0;h<360;h+=30){ cs.push(`hsl(${h},70%,72%)`); } p.innerHTML='<div style="font-size:12px;opacity:.7;margin:0 0 8px">Couleur des pseudos dans le chat</div>'+cs.map(c=>`<div class="theme-swatch" onclick="setNameColor('${c}')" style="background:${c}"></div>`).join('')+'<input type="color" value="#1c1c1e" title="Autre couleur" oninput="setNameColor(this.value)">'; }
+                else if(tab==='name'){ const cs=['#1c1c1e','#ffffff','#64748b','#8b5e3c']; for(let h=0;h<360;h+=9){ cs.push(`hsl(${h},78%,45%)`); } for(let h=0;h<360;h+=30){ cs.push(`hsl(${h},70%,72%)`); } p.innerHTML='<div class="st-lab">Couleur des pseudos dans le chat</div>'+cs.map(c=>`<div class="theme-swatch" onclick="setNameColor('${c}')" style="background:${c}"></div>`).join('')+'<input type="color" value="#1c1c1e" title="Autre couleur" oninput="setNameColor(this.value)">'; }
                 else { const who=`<div class="st-who"><button class="${stWho==='me'?'on':''}" onclick="stWhoSet('me')">Mes messages</button><button class="${stWho==='other'?'on':''}" onclick="stWhoSet('other')">Les autres</button></div>`; const cs=['#0a84ff','#1c1c1e','#64748b','#8b5e3c','#ffffff']; for(let h=0;h<360;h+=9){ cs.push(`hsl(${h},78%,52%)`); } for(let h=0;h<360;h+=30){ cs.push(`hsl(${h},70%,72%)`); } p.innerHTML=who+cs.map(c=>`<div class="theme-swatch" onclick="setBubble('${c}')" style="background:${c}"></div>`).join('')+'<input type="color" value="#0a84ff" title="Autre couleur" oninput="setBubble(this.value)">'; }
             }
 
@@ -2849,9 +2851,9 @@
 
                     // 2. INSERT uniquement les nouveaux
                     const { error: insErr } = await _supabase.from('vues_messages')
-                        .insert(toInsert.map(id => ({ message_id: id, user_pseudo: currentUser })));
+                        .upsert(toInsert.map(id => ({ message_id: id, user_pseudo: currentUser })), { onConflict: 'message_id,user_pseudo', ignoreDuplicates: true });
 
-                    if (insErr) {
+                    if (insErr && insErr.code !== '23505') {
                         _vueToast(`INSERT échoué (${insErr.code}): ${insErr.message} — ${insErr.hint || ''}`, false);
                         console.error('[VUE] INSERT error:', insErr);
                         return;
