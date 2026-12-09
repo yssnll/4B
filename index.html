@@ -1983,7 +1983,7 @@
             let stWho='me';
             function bubFg(c){ try{ const d=document.createElement('div'); d.style.color=c; document.body.appendChild(d); const m=getComputedStyle(d).color.match(/[\d.]+/g).map(Number); d.remove(); return (0.299*m[0]+0.587*m[1]+0.114*m[2])>150?'#16233d':'#ffffff'; }catch(e){ return '#ffffff'; } }
             function applyBubble(who,c){ const v=who==='me'?'--bubble-me':'--bubble-other'; const st=document.documentElement.style; if(c){ st.setProperty(v,c); st.setProperty(v+'-fg',bubFg(c)); } else { st.removeProperty(v); st.removeProperty(v+'-fg'); } }
-            function setBubble(c,who){ who=who||stWho; try{localStorage.setItem(who==='me'?'agenda_bubble':'agenda_bubble_other',c)}catch(e){} applyBubble(who,c); }
+            function setBubble(c,who){ who=who||stWho; try{localStorage.setItem(who==='me'?'agenda_bubble':'agenda_bubble_other',c)}catch(e){} applyBubble(who,c); savePrefs(); }
             (function(){ try{ applyBubble('me',localStorage.getItem('agenda_bubble')); applyBubble('other',localStorage.getItem('agenda_bubble_other')); }catch(e){} })();
             function stWhoSet(w){ stWho=w; stPal('chat'); }
 
@@ -1998,17 +1998,41 @@
             function openColors(){ document.getElementById('settings-modal').classList.add('hidden'); document.getElementById('colors-modal').classList.remove('hidden'); stPal('fond'); }
             function closeColors(){ document.getElementById('colors-modal').classList.add('hidden'); document.getElementById('settings-modal').classList.remove('hidden'); }
 
-            function resetColors(){ setTheme('blue'); try{localStorage.removeItem('agenda_bubble')}catch(e){} applyBubble('me',null); applyBubble('other',null); try{localStorage.removeItem('agenda_bubble_other')}catch(e){} }
+            function resetColors(){ setTheme('blue'); try{localStorage.removeItem('agenda_bubble')}catch(e){} applyBubble('me',null); applyBubble('other',null); try{localStorage.removeItem('agenda_bubble_other')}catch(e){} savePrefs(); }
 
             function _nicks(){ try{ return JSON.parse(localStorage.getItem('agenda_nicks')||'{}'); }catch(e){ return {}; } }
             function dn(id,pseudo){ const n=_nicks()[String(id)]; return n||pseudo; }
+
+            let _prefsLoaded=false, _prefsT=null;
+            function savePrefs(){
+                if(!currentUserId) return;
+                clearTimeout(_prefsT);
+                _prefsT=setTimeout(async()=>{ try{
+                    const val=JSON.stringify({nicks:_nicks(),me:localStorage.getItem('agenda_bubble')||'',other:localStorage.getItem('agenda_bubble_other')||''});
+                    const key='prefs_'+currentUserId;
+                    const {data:ex}=await _supabase.from('config').select('key').eq('key',key).maybeSingle();
+                    if(ex) await _supabase.from('config').update({value:val}).eq('key',key); else await _supabase.from('config').insert([{key,value:val}]);
+                }catch(e){} },400);
+            }
+            async function loadPrefs(){
+                if(_prefsLoaded||!currentUserId) return; _prefsLoaded=true;
+                try{
+                    const {data}=await _supabase.from('config').select('value').eq('key','prefs_'+currentUserId).maybeSingle();
+                    if(data&&data.value){
+                        const p=JSON.parse(data.value);
+                        localStorage.setItem('agenda_nicks',JSON.stringify(p.nicks||{}));
+                        ['me','other'].forEach(w=>{ const k=w==='me'?'agenda_bubble':'agenda_bubble_other'; if(p[w]) localStorage.setItem(k,p[w]); else localStorage.removeItem(k); applyBubble(w,p[w]||null); });
+                        try{ loadGlobalComments(); }catch(e){}
+                    } else savePrefs();
+                }catch(e){}
+            }
             async function renameUser(id,pseudo){
                 const cur=_nicks()[String(id)]||'';
                 const r=await uiDialog({ title:'Renommer '+pseudo, text:'Visible seulement chez toi. Laisse vide pour remettre le vrai nom.', input:cur, okLabel:'Enregistrer' });
                 if(r===null) return;
                 const m=_nicks(); const v=String(r).trim();
                 if(v) m[String(id)]=v; else delete m[String(id)];
-                try{ localStorage.setItem('agenda_nicks',JSON.stringify(m)); }catch(e){}
+                try{ localStorage.setItem('agenda_nicks',JSON.stringify(m)); }catch(e){} savePrefs();
                 try{ loadGlobalComments(); }catch(e){}
                 const lm=document.getElementById('chat-list-modal'); if(lm && !lm.classList.contains('hidden')) openChatList();
                 if(currentChatType==='private' && String(assistanceTargetId)===String(id)){ const t=document.getElementById('chat-title'); if(t){ const dot=t.querySelector('.presence-dot'); t.innerHTML=escapeHTML(dn(id,pseudo))+' '+(dot?dot.outerHTML:''); } }
@@ -2376,6 +2400,7 @@
             // ── Photo de profil (choix de l'image + cadrage au zoom, cercle = partie visible) ──
             let avatarMap = {}, _avAt = 0;
             async function loadAvatars(force) {
+                loadPrefs();
                 if (!force && Date.now() - _avAt < 60000) return;
                 _avAt = Date.now();
                 try {
