@@ -631,7 +631,7 @@
             #global-comment-text{transition:border-color .25s,box-shadow .25s}
             #global-comment-text.has-txt{border-color:var(--bubble-me,#0a84ff)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--bubble-me,#0a84ff) 22%,transparent)!important}
             #send-btn{transition:opacity .25s,filter .25s,scale .2s}
-            #send-btn:not(.on){opacity:.45;filter:saturate(.4)}
+            #send-btn:not(.on){filter:saturate(.35) brightness(1.15)}
             #presence-dot-title.online{animation:prPulse 2.2s ease-in-out infinite}
             @keyframes prPulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}50%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
             .skel{display:flex;flex-direction:column;gap:12px;padding:20px 6px}
@@ -657,6 +657,13 @@
             .chat-hero b{font-size:19px;font-weight:900;color:#16233d}
             .chat-hero span{font-size:12px;font-weight:700;color:#64748b}
             .chat-hero span.on{color:#16a34a}
+            .reply-quote .rq-h{display:flex!important;align-items:center;gap:6px}
+            .rq-av{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;overflow:hidden;flex:none;border:1.5px solid rgba(255,255,255,.9)}
+            .rq-av img{width:100%;height:100%;object-fit:cover}
+            .msg-bubble.pill-b{border-radius:999px!important;padding:7px 16px!important}
+            .msg-bubble.card-b{border-radius:14px!important;line-height:1.5}
+            .msg-bubble.card-b.is-other{box-shadow:inset 3px 0 0 var(--rc2,#7F77DD),0 2px 8px rgba(0,0,0,.08)!important}
+            .msg-bubble.card-b.is-me{box-shadow:inset 3px 0 0 rgba(255,255,255,.7),0 2px 8px rgba(0,0,0,.15)!important}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -813,7 +820,7 @@
             /* Réactions : pastille posée sur le bord bas de la bulle (style WhatsApp / Instagram) */
             .msg-bubble.has-react{margin-bottom:0}
             .reactions-container.rx-out{position:relative!important;bottom:auto!important;z-index:3;display:flex!important;width:max-content;margin:-9px 10px 2px!important;background:#fff!important;border:none!important;border-radius:999px!important;padding:3px 8px!important;gap:3px!important;box-shadow:0 2px 8px rgba(0,0,0,.14)!important}
-            #global-comments-container{padding-bottom:18px!important}
+            #global-comments-container{padding-bottom:var(--cpad,120px)!important}
             .msg-bubble > .reactions-container{position:absolute!important;bottom:-12px!important;margin:0!important;z-index:3;width:max-content;background:#fff!important;border:none!important;border-radius:999px!important;padding:3px 8px!important;gap:3px!important;box-shadow:0 4px 12px rgba(0,0,0,.08)!important;line-height:1.3!important}
             .msg-bubble.is-other > .reactions-container{right:0;left:auto}
             .msg-bubble.is-me > .reactions-container{right:0;left:auto}
@@ -1158,7 +1165,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h05</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h15</div></div>
                 </div>
             </div>
         </div>
@@ -2804,6 +2811,13 @@
                             }
                         });
                     });
+                    cont.querySelectorAll('.msg-bubble').forEach(b => {
+                        if (b.querySelector('.reply-quote,.fwd-box,.poll,.once,.once-blur,.once-rev,img,.link-card,a.file-card,video,audio')) return;
+                        const t = b.querySelector(':scope > .break-words'); if (!t) return;
+                        const n = t.textContent.trim().length, lines = Math.round(t.getBoundingClientRect().height / (parseFloat(getComputedStyle(t).lineHeight) || 22));
+                        if (n && n <= 12 && lines <= 1) b.classList.add('pill-b');
+                        else if (lines >= 4) b.classList.add('card-b');
+                    });
                     cont._sv = sv; cont._tl = tl;
                     cont._ids = ids; cont._rx = rx; cont._pw = pw; cont._pm = pm;
                 } catch (e) {}
@@ -2898,10 +2912,10 @@
                 function fit() {
                     const c = document.getElementById('composer'), cont = document.getElementById('global-comments-container'), ty = document.getElementById('typing-indicator');
                     if (!c || !cont) return; const h = c.offsetHeight;
-                    cont.style.paddingBottom = (h + 14) + 'px'; if (ty) ty.style.bottom = (h - 4) + 'px';
+                    cont.style.setProperty('--cpad', (h + 16) + 'px'); if (ty) ty.style.bottom = (h - 4) + 'px';
                 }
                 window.addEventListener('load', () => { const c = document.getElementById('composer'); if (c && window.ResizeObserver) new ResizeObserver(fit).observe(c); fit(); });
-                window.addEventListener('resize', fit);
+                window.addEventListener('resize', fit); window._fitComposer = fit;
             })();
             (function () {
                 document.addEventListener('scroll', e => {
@@ -2927,6 +2941,7 @@
                 const cont = document.getElementById('global-comments-container');
                 const c = chatCache[_ckey()];
                 cont._lastHtml = null; cont._opening = true;
+                setTimeout(() => { try { window._fitComposer && window._fitComposer(); } catch (e) {} }, 0);
                 cont.innerHTML = c || _skeleton();
                 cont._cascaded = !!c; if (c) _cascade(cont);
                 const old = document.getElementById('unread-separator'); if (old) old.remove();
@@ -3529,7 +3544,7 @@
                             if (!cleanOrig && original.file_url) cleanOrig = "📎 Fichier";
                             { const ou = extractUrl(cleanOrig); if (ou && resolveImageUrl(ou) && cleanOrig.replace(ou, "").trim() === "") cleanOrig = "🖼️ GIF / image"; }
                             const oc = userColor(original.auteur);
-                            replyHtml = `<div onclick="event.stopPropagation();scrollToMessage('${replyId}')" class="reply-quote" style="--rc:${oc.fg}" title="Voir le message d'origine"><b>${escapeHTML(dn(original.auteur_id,canon(original.auteur)))}</b><span>${escapeHTML(cleanOrig)}</span></div>`;
+                            replyHtml = `<div onclick="event.stopPropagation();scrollToMessage('${replyId}')" class="reply-quote" style="--rc:${oc.fg}" title="Voir le message d'origine"><b class="rq-h">${(() => { const _p = canon(original.auteur), _a = avatarMap[original.auteur_id], _c = userColor(_p); return `<span class="rq-av" style="background:${_c.bg};color:${_c.fg}">${_a ? `<img src="${escapeHTML(_a)}">` : escapeHTML((Array.from(_p.trim())[0] || '?').toUpperCase())}</span>`; })()}${escapeHTML(dn(original.auteur_id,canon(original.auteur)))}</b><span>${escapeHTML(cleanOrig)}</span></div>`;
                         } else {
                             replyHtml = `<div class="reply-quote" style="--rc:#94a3b8;cursor:default"><b>↩ Réponse</b><span style="font-style:italic">Message supprimé ou introuvable</span></div>`;
                         }
@@ -4184,3 +4199,4 @@ async function markAsSeen(id) {
         </script>
     </body>
     </html>
+    
