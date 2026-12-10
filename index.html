@@ -897,12 +897,18 @@
             .pl-av .face img{width:100%;height:100%;object-fit:cover}
             .pl-av .presence-dot{position:absolute;right:0;bottom:0;border:2px solid rgba(255,255,255,.9);margin:0}
             .pl-mid{flex:1;min-width:0}
+            .pl-typ{font-size:12.5px;font-weight:700;color:var(--primary-color,#0a84ff);margin-top:1px}
+            .pl-typ i{display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;margin-left:2px;vertical-align:middle;animation:plTy 1.2s infinite}
+            .pl-typ i:nth-child(2){animation-delay:.2s}.pl-typ i:nth-child(3){animation-delay:.4s}
+            @keyframes plTy{0%,80%,100%{opacity:.25}40%{opacity:1}}
+            .msg-bubble.no-time > .msg-time{display:none}
+            @media (hover:hover){.msg-bubble.no-time:hover > .msg-time{display:inline}}
             .msg-bubble.is-other.gs-p{border-top-left-radius:6px!important}
             .msg-bubble.is-other.gs-n{border-bottom-left-radius:6px!important}
             .msg-bubble.is-me.gs-p{border-top-right-radius:6px!important}
             .msg-bubble.is-me.gs-n{border-bottom-right-radius:6px!important}
             #global-comments-container .grp-same{margin-top:-2px}
-            .msg-bubble.emoji-only{background:transparent!important;box-shadow:none!important;border:none!important;padding:0 2px!important;backdrop-filter:none!important}
+            #global-comments-container .msg-bubble.emoji-only{background:transparent!important;box-shadow:none!important;border:none!important;padding:0 2px!important;backdrop-filter:none!important}
             .msg-bubble.emoji-only > .break-words{font-size:42px;line-height:1.15;letter-spacing:2px}
             .msg-bubble.emoji-only .msg-time{float:none;display:block;text-align:right;margin:0;color:#64748b!important;opacity:.8}
             #chat-title{color:color-mix(in srgb,var(--primary-color,#2563eb) 72%,#0b1020)!important}
@@ -1334,7 +1340,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 02h10</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 02h20</div></div>
                 </div>
             </div>
         </div>
@@ -2383,6 +2389,7 @@
                 typingChannel = _supabase.channel('typing-indicator', { configs: { broadcast: { self: false } } })
                     .on('broadcast', { event: 'typing' }, (payload) => {
                         const { user, target, chat, text } = payload.payload;
+                        if (chat === 'private' && String(target) === String(currentUserId)) _listTyping(user, text);
                         const indicator = document.getElementById('typing-indicator');
 
                         let shouldShow = false;
@@ -2933,7 +2940,7 @@
                         const uc = userColor(u.pseudo), ini = (Array.from(u.pseudo.trim())[0] || '?').toUpperCase();
                         const face = avatarMap[u.id] ? `<img src="${escapeHTML(avatarMap[u.id])}">` : escapeHTML(ini);
                         const dot = userCanSeePresence ? `<span class="presence-dot ${onlineUsers.has(u.pseudo) ? 'online' : 'offline'}" data-presence-pseudo="${escapeHTML(u.pseudo)}"></span>` : '';
-                        return `<button class="pl-row" onclick="this.classList.add('pl-pick');openPrivateChat('${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}', '${u.id}')">
+                        return `<button class="pl-row" data-ps="${escapeHTML(u.pseudo)}" onclick="this.classList.add('pl-pick');openPrivateChat('${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}', '${u.id}')">
                             <div class="pl-av"><div class="face" style="background:${uc.bg};color:${uc.fg}">${face}</div>${dot}</div>
                             <div class="pl-mid"><div style="min-width:0;flex:1"><div class="pl-name" style="color:${ncol(u.id,'')}">${escapeHTML(dn(u.id,u.pseudo))}</div>${(() => { const d = _drafts()['p:' + u.id]; return d ? `<div class="pl-draft"><b>Brouillon :</b> ${escapeHTML(d.replace(/\s+/g, ' ').slice(0, 40))}${d.length > 40 ? '…' : ''}</div>` : ''; })()}</div><span class="pl-edit" title="Renommer" onclick="event.stopPropagation();renameUser('${u.id}','${escapeHTML(u.pseudo).replace(/'/g,'&#39;')}')">✎</span></div>
                         </button>`;
@@ -2981,7 +2988,7 @@
                         const isMe = !!row.querySelector('.msg-bubble.is-me');
                         if (!isFirst && prevIds && !prevIds.has(id) && !isMe) {
                             const b = row.querySelector('.msg-bubble') || row;
-                            b.animate([{ transform: 'translate(-22px,14px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: _DEC });
+                            b.style.transformOrigin = 'left bottom'; b.animate([{ transform: 'translateX(-30px) scale(.9)', opacity: 0 }, { transform: 'translateX(3px) scale(1.02)', opacity: 1, offset: .65 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: _IOS });
                         }
                         row.querySelectorAll('.reaction-item').forEach(it => {
                             const t = it.textContent.trim(), n = parseInt((t.match(/\d+/) || ['1'])[0], 10), key = id + '|' + t.replace(/\d+/g, '').trim();
@@ -3382,6 +3389,17 @@
             function _setDraft(k, v) { try { const d = _drafts(); if (v && v.trim()) d[k] = v; else delete d[k]; localStorage.setItem('agenda_drafts', JSON.stringify(d)); } catch (e) {} }
             function _restoreDraft() { const i = document.getElementById('global-comment-text'); if (!i) return; i.value = _drafts()[_draftKey()] || ''; i.dispatchEvent(new Event('input')); }
             document.addEventListener('input', e => { if (e.target && e.target.id === 'global-comment-text' && e.isTrusted) _setDraft(_draftKey(), e.target.value); });
+            function _listTyping(user, text) {
+                const T = window._lty || (window._lty = {});
+                const row = [...document.querySelectorAll('.pl-row')].find(r => r.dataset.ps === user); if (!row) return;
+                const mid = row.querySelector('.pl-name') && row.querySelector('.pl-name').parentElement; if (!mid) return;
+                let el = mid.querySelector('.pl-typ');
+                const off = () => { const e = mid.querySelector('.pl-typ'); if (!e) return; e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).onfinish = () => e.remove(); const d = mid.querySelector('.pl-draft'); if (d) d.style.display = ''; };
+                clearTimeout(T[user]);
+                if (text === '') { off(); return; }
+                if (!el) { el = document.createElement('div'); el.className = 'pl-typ'; el.innerHTML = 'écrit<i></i><i></i><i></i>'; mid.querySelector('.pl-name').after(el); el.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: _IOS }); const d = mid.querySelector('.pl-draft'); if (d) d.style.display = 'none'; }
+                T[user] = setTimeout(off, 2500);
+            }
             function _cascade(cont) {
                 try {
                     if (!cont.animate) return;
@@ -4112,7 +4130,7 @@
                             <div class="group relative flex flex-col ${isMe ? 'items-end' : 'items-start'} bubble-wrap">
                                 ${!same && !isMe ? `<span class="msg-author" style="color:${ncol(c.auteur_id,uc.fg)}" onclick="event.stopPropagation();renameUser('${c.auteur_id}','${escapeHTML(canon(c.auteur)).replace(/'/g,'&#39;')}')">${escapeHTML(dn(c.auteur_id,canon(c.auteur)))}</span>` : ''}
                                 <div class="flex items-center gap-1 max-w-full ${isMe ? 'flex-row-reverse' : 'flex-row'}">
-                                    <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${same ? 'gs-p' : ''} ${nextSame ? 'gs-n' : ''} ${isMe ? 'is-me' : 'is-other'} ${(!displayText && !onceKind && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
+                                    <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${same ? 'gs-p' : ''} ${nextSame ? 'gs-n' : ''} ${nextSame && (new Date(nxt.created_at) - new Date(c.created_at)) < 120000 ? 'no-time' : ''} ${isMe ? 'is-me' : 'is-other'} ${(!displayText && !onceKind && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
                                         ${deletedTag}
                                         ${replyHtml}
                                         ${fwdName !== null ? `<div class="fwd-box"><div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪ Transféré · ${escapeHTML(nm(fwdName))}</div>${fileHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}</div>${fwdNote ? `<div class="break-words" style="margin-top:7px">${escapeHTML(fwdNote)}</div>` : ''}` : (onceKind ? onceHtml : `${fileHtml}${pollHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}`)}${detectedUrl && !imgUrl && !onceKind ? linkCardHtml(detectedUrl) : ''}
