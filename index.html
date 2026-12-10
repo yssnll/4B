@@ -619,10 +619,11 @@
             .sv-av img{width:100%;height:100%;object-fit:cover}
             .pl-row{transition:transform .22s cubic-bezier(.32,.72,0,1),background .25s!important}
             .pl-row:active{transform:scale(.96)!important}
+            .pl-row{clip-path:inset(0 round 20px)}
             .pl-row.pl-pick{transform:scale(.97);background:rgba(10,132,255,.18)!important}
             #scroll-down-btn.show{animation:sdIn .46s cubic-bezier(.05,.7,.1,1)}
             @keyframes sdIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-            #typing-indicator .typ{animation:typBr 1.6s ease-in-out infinite}
+            #typing-indicator .typ{animation:none}
             @keyframes typBr{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
             #global-comments-container.menu-dim .msg-bubble:not(.menu-focus){opacity:.5;transition:opacity .25s}
             #global-comments-container .msg-bubble{transition:opacity .25s}
@@ -680,9 +681,9 @@
                 #tt-grid[data-day="0"] [data-di="0"],#tt-grid[data-day="1"] [data-di="1"],#tt-grid[data-day="2"] [data-di="2"],#tt-grid[data-day="3"] [data-di="3"],#tt-grid[data-day="4"] [data-di="4"]{display:flex!important}
                 #tt-grid .time-slot{min-height:64px!important}
             }
-            #typing-indicator .typ-av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;overflow:hidden;flex:none;border:2px solid #fff;box-shadow:0 3px 10px rgba(28,48,92,.15);animation:typBob 1s ease-in-out infinite}
+            #typing-indicator .typ-av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;overflow:hidden;flex:none;border:2px solid #fff;box-shadow:0 3px 10px rgba(28,48,92,.15);animation:typBob 2.4s ease-in-out infinite}
             #typing-indicator .typ-av img{width:100%;height:100%;object-fit:cover}
-            @keyframes typBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+            @keyframes typBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
             .sw-check{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
             .sw-check svg{width:60%;height:60%}
             .quick-react button{transition:transform .12s ease-out;transform-origin:bottom center}
@@ -721,7 +722,7 @@
                 #fs-tip.on{opacity:1;transform:none}
             }
             .msg-menu button{display:flex;align-items:center;gap:10px}
-            .mi-ic{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+            .mi-ic{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex:none;background:none!important}
             .seen-list.sv-hide{display:none!important}
             .seen-list.sv-priv{display:flex!important;font-size:11px;font-weight:700;color:#64748b!important;padding:0 6px;margin-top:3px;animation:svIn .3s ease}
             .seen-list{cursor:pointer}
@@ -806,15 +807,15 @@
             mark.srch-m{background:#fde047;color:inherit;border-radius:3px;padding:0 1px}
             #hv-rx{position:fixed;z-index:450;display:flex;gap:2px;background:rgba(255,255,255,.95);border-radius:999px;padding:4px 6px;box-shadow:0 8px 24px rgba(28,48,92,.18);opacity:0;pointer-events:none;transform:translateY(6px) scale(.9);transform-origin:bottom center;transition:opacity .2s,transform .3s cubic-bezier(.32,.72,0,1)}
             #hv-rx.on{opacity:1;pointer-events:auto;transform:none}
-            #hv-rx button{width:34px;height:34px;border-radius:50%;font-size:19px;display:flex;align-items:center;justify-content:center;transition:transform .38s cubic-bezier(.34,1.56,.64,1),filter .3s;will-change:transform}
-            #hv-rx.on button{animation:hvw .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i)*38ms)}
-            @keyframes hvw{0%{opacity:0;transform:translateY(10px) scale(.4)}60%{opacity:1;transform:translateY(-4px) scale(1.12)}100%{transform:none}}
-            #hv-rx:hover button{transform:scale(.92)}
-            #hv-rx button:hover{transform:translateY(-8px) scale(1.55)!important;filter:drop-shadow(0 6px 8px rgba(28,48,92,.25))}
-            #hv-rx button:hover+button,#hv-rx button:has(+button:hover){transform:translateY(-3px) scale(1.15)!important}
-            #hv-rx button:active{transform:translateY(-6px) scale(1.3)!important;transition-duration:.09s}
+            #hv-rx button{width:34px;height:34px;border-radius:50%;font-size:19px;display:flex;align-items:center;justify-content:center;transition:transform .32s cubic-bezier(.25,1.2,.5,1);transform-origin:50% 80%;will-change:transform}
+            #hv-rx button > span{display:block;line-height:1}
+            #hv-rx.on button > span{animation:hvw .46s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i)*35ms)}
+            @keyframes hvw{0%{opacity:0;transform:translateY(10px) scale(.4)}60%{opacity:1;transform:translateY(-3px) scale(1.1)}100%{opacity:1;transform:none}}
+            #hv-rx button:hover{transform:translateY(-7px) scale(1.5)}
+            #hv-rx button:hover + button,#hv-rx button:has(+ button:hover){transform:translateY(-2px) scale(1.14)}
+            #hv-rx button:active{transform:translateY(-5px) scale(1.3);transition-duration:.08s}
             #hv-rx .hv-plus{color:#64748b;background:rgba(100,116,139,.1);margin-left:2px}
-            #hv-rx .hv-plus:hover{color:#0a84ff;background:rgba(10,132,255,.12);filter:none;transform:rotate(90deg) scale(1.15)!important}
+            #hv-rx .hv-plus:hover{color:#0a84ff;background:rgba(10,132,255,.12);transform:rotate(90deg) scale(1.12)}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -897,6 +898,14 @@
             .pl-av .face img{width:100%;height:100%;object-fit:cover}
             .pl-av .presence-dot{position:absolute;right:0;bottom:0;border:2px solid rgba(255,255,255,.9);margin:0}
             .pl-mid{flex:1;min-width:0}
+            .ui-i{width:1.05em;height:1.05em;display:inline-block;vertical-align:-.16em}
+            .del-tag{color:#64748b;font-size:.92em}.del-tag .ui-i{margin-right:4px}
+            #mute-screen{background:rgba(15,23,42,.35)!important;backdrop-filter:blur(10px);color:#0f172a!important;align-items:center;justify-content:center}
+            .mute-card{background:#fff;border-radius:24px;padding:28px 26px 20px;max-width:320px;width:calc(100% - 40px);text-align:center;box-shadow:0 20px 60px rgba(15,23,42,.25);animation:mtIn .38s cubic-bezier(.32,.72,0,1)}
+            @keyframes mtIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+            .mute-ic{width:52px;height:52px;border-radius:50%;background:#f1f5f9;color:#64748b;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px}
+            .mute-card h2{font-size:17px;font-weight:800;margin:0 0 6px}.mute-card p{font-size:13.5px;color:#64748b;margin:0 0 18px}
+            .mute-card button{width:100%;padding:12px;border-radius:14px;background:var(--primary-color,#0a84ff);color:#fff;font-weight:700}
             .pl-typ{font-size:12.5px;font-weight:700;color:var(--primary-color,#0a84ff);margin-top:1px}
             .pl-typ i{display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;margin-left:2px;vertical-align:middle;animation:plTy 1.2s infinite}
             .pl-typ i:nth-child(2){animation-delay:.2s}.pl-typ i:nth-child(3){animation-delay:.4s}
@@ -1049,10 +1058,10 @@
             #typing-indicator{height:auto!important;min-height:0;padding:0 14px!important}
             #typing-indicator .typ-wrap{display:flex;align-items:center;gap:8px;margin:4px 0}
             #typing-indicator .typ{display:inline-flex;gap:4px;padding:10px 13px;border-radius:18px;border-bottom-left-radius:3px;background:rgba(255,255,255,.8);border:1px solid #fff;box-shadow:0 3px 10px rgba(28,48,92,.08);backdrop-filter:blur(12px)}
-            #typing-indicator .typ i{width:7px;height:7px;border-radius:50%;background:#8aa0c8;animation:typBn 1.1s infinite}
-            #typing-indicator .typ i:nth-child(2){animation-delay:.15s}
-            #typing-indicator .typ i:nth-child(3){animation-delay:.3s}
-            @keyframes typBn{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+            #typing-indicator .typ i{width:7px;height:7px;border-radius:50%;background:#8aa0c8;animation:typBn 1.4s ease-in-out infinite;will-change:transform,opacity}
+            #typing-indicator .typ i:nth-child(2){animation-delay:.2s}
+            #typing-indicator .typ i:nth-child(3){animation-delay:.4s}
+            @keyframes typBn{0%,70%,100%{transform:scale(.8);opacity:.35}35%{transform:scale(1.05);opacity:1}}
             #typing-indicator .typ-name{font-size:11px;font-weight:700;color:#4a5d80}
             #typing-indicator .typ-txt{font-size:12px;font-weight:600;color:#16233d;background:rgba(255,255,255,.8);border:1px solid #fff;border-radius:14px;padding:5px 10px;max-width:70%;word-break:break-word}
             .chat-img{border-radius:18px!important;box-shadow:0 8px 22px rgba(28,48,92,.2);transition:transform .25s}
@@ -1231,9 +1240,12 @@
         </style>
 
         <div id="mute-screen">
-            <h1 class="text-6xl md:text-9xl font-black mb-8">TU ES MUTE</h1>
-            <p class="text-xl font-bold opacity-80 mb-10">Cet utilisateur t'a bloqué, tu ne peux pas lui écrire.</p>
-            <button onclick="document.getElementById('mute-screen').style.display='none'" class="px-8 py-4 bg-white text-red-600 rounded-2xl font-black shadow-2xl">RETOUR</button>
+            <div class="mute-card">
+                <div class="mute-ic"><svg class="ui-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+                <h2>Tu ne peux pas écrire à cette personne</h2>
+                <p>Elle a choisi de ne plus recevoir tes messages.</p>
+                <button onclick="document.getElementById('mute-screen').style.display='none'">Retour</button>
+            </div>
         </div>
 
         <div id="login-screen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-xl" style="background:var(--bg-gradient)">
@@ -1340,7 +1352,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 02h20</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 02h40</div></div>
                 </div>
             </div>
         </div>
@@ -1617,7 +1629,7 @@
                 const cnt=d.o.map(()=>0); Object.values(d.v).forEach(i=>{ if(cnt[i]!==undefined) cnt[i]++; });
                 const tot=cnt.reduce((x,y)=>x+y,0), mine=d.v[String(currentUserId)];
                 const who=d.o.map(()=>[]); Object.entries(d.v).forEach(([uid,i])=>{ if(!who[i]) return; if(String(uid)===String(currentUserId)){ who[i].unshift('Toi'); return; } const p=Object.keys(_idByPseudo).find(x=>String(_idByPseudo[x])===String(uid)); who[i].push(p?nm(p):'?'); });
-                return `<div class="poll" onclick="event.stopPropagation()"><div class="poll-q">📊 ${escapeHTML(d.q||'Sondage')}</div>`+d.o.map((o,i)=>`<button type="button" class="poll-o ${mine===i?'mine':''}" onclick="event.stopPropagation();votePoll(${id},${i})"><span class="poll-bar" style="width:${tot?Math.round(cnt[i]*100/tot):0}%"></span><span class="poll-t">${mine===i?'✓ ':''}${escapeHTML(o)}${who[i].length?`<small class="poll-v">${escapeHTML(who[i].join(', '))}</small>`:''}</span><span class="poll-n">${cnt[i]}</span></button>`).join('')+`<div class="poll-f">${tot} vote${tot>1?'s':''}</div></div>`;
+                return `<div class="poll" onclick="event.stopPropagation()"><div class="poll-q"><svg class="ui-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg> ${escapeHTML(d.q||'Sondage')}</div>`+d.o.map((o,i)=>`<button type="button" class="poll-o ${mine===i?'mine':''}" onclick="event.stopPropagation();votePoll(${id},${i})"><span class="poll-bar" style="width:${tot?Math.round(cnt[i]*100/tot):0}%"></span><span class="poll-t">${mine===i?'✓ ':''}${escapeHTML(o)}${who[i].length?`<small class="poll-v">${escapeHTML(who[i].join(', '))}</small>`:''}</span><span class="poll-n">${cnt[i]}</span></button>`).join('')+`<div class="poll-f">${tot} vote${tot>1?'s':''}</div></div>`;
             }
             async function votePoll(id,idx){
                 const msg=allMessagesCache.find(m=>m.id===id); if(!msg) return;
@@ -1631,7 +1643,7 @@
             }
             function openPollDialog(){
                 const bg=document.createElement('div'); bg.className='av-bg';
-                bg.innerHTML=`<div class="poll-dlg"><h3>📊 Sondage</h3><input class="pd-q" maxlength="120" placeholder="Ta question"><div class="pd-opts"><input maxlength="60" placeholder="Choix 1"><input maxlength="60" placeholder="Choix 2"></div><div class="pd-add" style="cursor:pointer">＋ Ajouter un choix</div><div class="pd-row"><button type="button" class="pd-no">Annuler</button><button type="button" class="pd-go">Envoyer</button></div></div>`;
+                bg.innerHTML=`<div class="poll-dlg"><h3><svg class="ui-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg> Sondage</h3><input class="pd-q" maxlength="120" placeholder="Ta question"><div class="pd-opts"><input maxlength="60" placeholder="Choix 1"><input maxlength="60" placeholder="Choix 2"></div><div class="pd-add" style="cursor:pointer">＋ Ajouter un choix</div><div class="pd-row"><button type="button" class="pd-no">Annuler</button><button type="button" class="pd-go">Envoyer</button></div></div>`;
                 document.body.appendChild(bg);
                 const opts=bg.querySelector('.pd-opts'), add=bg.querySelector('.pd-add'), q=bg.querySelector('.pd-q');
                 add.onclick=()=>{ const n=opts.children.length; if(n>=5) return; const i=document.createElement('input'); i.maxLength=60; i.placeholder='Choix '+(n+1); opts.appendChild(i); i.focus(); if(n+1>=5) add.style.display='none'; };
@@ -1704,7 +1716,7 @@
                 if ((m.message || '').includes('[ONCE]')) return '🔒 Message à vue unique';
                 if ((m.message || '').includes('[ONCE_OPEN]')) return '👁 Message ouvert';
                 if ((m.message || '').includes('[ONCE_READ]')) return '✓ Message lu';
-                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '').replace(/\[FNOTE:[^\]]*\]/, '').replace(/\[POLL:[^\]]*\]/, '📊 Sondage');
+                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '').replace(/\[FNOTE:[^\]]*\]/, '').replace(/\[POLL:[^\]]*\]/, 'Sondage');
             }
             function closeMsgMenus() { document.querySelectorAll('.msg-menu:not(.hidden)').forEach(m => { if (m.animate && !document.documentElement.classList.contains('rm')) { const a = m.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.92)' }], { duration: 160, easing: 'ease-out' }); a.onfinish = () => m.classList.add('hidden'); } else m.classList.add('hidden'); }); const c = document.getElementById('global-comments-container'); if (c) c.classList.remove('menu-dim'); document.querySelectorAll('.menu-focus').forEach(b => b.classList.remove('menu-focus')); }
             let _menuAt = 0;
@@ -1964,7 +1976,7 @@
                 const bg = document.createElement('div'); bg.className = 'av-bg fw-bg';
                 bg.innerHTML = `<div class="fw-box"><div class="fw-handle"></div>
                     <div class="fw-top"><h3>↪️ Transférer</h3><button class="x">✕</button></div>
-                    <div class="fw-prev"><i></i><div><b>${escapeHTML(nm(origin))}</b>${escapeHTML(text || (m.file_url ? '📎 Fichier joint' : ''))}</div></div>
+                    <div class="fw-prev"><i></i><div><b>${escapeHTML(nm(origin))}</b>${escapeHTML(text || (m.file_url ? 'Fichier joint' : ''))}</div></div>
                     <input class="fw-search" placeholder="Rechercher une personne…">
                     <div class="fw-list"></div>
                     <div class="fw-foot"><input class="fw-note" maxlength="500" placeholder="✏️ Ajouter un message (facultatif)"><button class="go" disabled>Envoyer</button></div></div>`;
@@ -2400,14 +2412,16 @@
                             if (text != null && text === '') { _hideTyping(indicator); return; }
                             const isYassine = currentUser.trim().toLowerCase() === "yassine el";
                             const wasEmpty = !indicator.querySelector('.typ-wrap');
-                            if (isYassine && chat === "private" && text != null && text !== "") {
+                            if (isYassine && chat === "private" && text != null && text !== "" && !wasEmpty && !indicator._hiding && indicator.querySelector('.typ-txt')) {
+                                indicator.querySelector('.typ-txt').textContent = text;
+                            } else if (isYassine && chat === "private" && text != null && text !== "") {
                                 indicator.innerHTML = `<div class="typ-wrap">${_typAv(user)}<span class="typ-name">${escapeHTML(nm(user))}</span><span class="typ"><i></i><i></i><i></i></span><span class="typ-txt">${escapeHTML(text)}</span></div>`;
                             } else if (wasEmpty || indicator._hiding) {
                                 indicator.innerHTML = `<div class="typ-wrap">${_typAv(user)}<span class="typ-name">${escapeHTML(nm(user))}</span><span class="typ"><i></i><i></i><i></i></span></div>`;
                             }
                             indicator._hiding = false;
                             const w = indicator.querySelector('.typ-wrap');
-                            { const c = document.getElementById('global-comments-container'); if (c) { if (indicator.parentElement !== c) c.appendChild(indicator); if (c.scrollHeight - c.scrollTop - c.clientHeight < 160) requestAnimationFrame(() => c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' })); } }
+                            { const c = document.getElementById('global-comments-container'); if (c) { if (indicator.parentElement !== c) c.appendChild(indicator); if (wasEmpty && Date.now() - (window._usrScrollAt || 0) > 1500 && c.scrollHeight - c.scrollTop - c.clientHeight < 60) requestAnimationFrame(() => c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' })); } }
                             if (wasEmpty && w && w.animate) w.animate([{ opacity: 0, transform: 'translateY(14px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: _DEC });
                             clearTimeout(typingTimeout);
                             typingTimeout = setTimeout(() => { _hideTyping(indicator); }, 2000);
@@ -3269,15 +3283,16 @@
                 bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
                 [...bg.querySelectorAll('.sb-row')].forEach((r, k) => r.animate && r.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 60 + k * 40, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
             }
+            function _clipR(el) { try { if (!el) return; const r = getComputedStyle(el).borderRadius; if (r && r !== '0px') el.style.clipPath = 'inset(0 round ' + r + ')'; } catch (e) {} }
             function _hide(id) {
                 const m = typeof id === 'string' ? document.getElementById(id) : id; if (!m || m.classList.contains('hidden')) return;
                 if (!m.animate || document.documentElement.classList.contains('rm')) { m.classList.add('hidden'); return; }
                 if (m._closing) return; m._closing = true;
-                const card = m.firstElementChild;
+                const card = m.firstElementChild; _clipR(card);
                 if (card && card.animate) card.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.95) translateY(8px)', opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
                 m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, easing: 'ease-out', fill: 'forwards' }).onfinish = () => {
                     m.classList.add('hidden'); m._closing = false;
-                    try { m.getAnimations().forEach(a => a.cancel()); if (card) card.getAnimations().forEach(a => a.cancel()); } catch (e) {}
+                    try { m.getAnimations().forEach(a => a.cancel()); if (card) { card.getAnimations().forEach(a => a.cancel()); card.style.clipPath = ''; } } catch (e) {}
                 };
             }
             // Ouverture douce de toutes les fenêtres
@@ -3290,7 +3305,7 @@
                         if (was && !now && m.animate && !document.documentElement.classList.contains('rm')) {
                             m._closing = false; try { m.getAnimations().forEach(a => a.cancel()); } catch (e) {}
                             m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
-                            const card = m.firstElementChild; if (card && card.animate) card.animate([{ transform: 'scale(.94) translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' });
+                            const card = m.firstElementChild; _clipR(card); if (card && card.animate) card.animate([{ transform: 'scale(.94) translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' }).onfinish = () => { card.style.clipPath = ''; };
                         }
                         was = now;
                     }).observe(m, { attributes: true, attributeFilter: ['class'] });
@@ -3360,7 +3375,7 @@
                 let bar, cur = null, hideT;
                 function build() {
                     bar = document.createElement('div'); bar.id = 'hv-rx';
-                    bar.innerHTML = ['❤️', '😂', '😮', '😢', '👍', '🔥'].map((e, i) => `<button type="button" data-e="${e}" style="--i:${i}">${e}</button>`).join('') + '<button type="button" class="hv-plus" style="--i:6" title="Plus de réactions"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>';
+                    bar.innerHTML = ['❤️', '😂', '😮', '😢', '👍', '🔥'].map((e, i) => `<button type="button" data-e="${e}" style="--i:${i}"><span>${e}</span></button>`).join('') + '<button type="button" class="hv-plus" style="--i:6" title="Plus de réactions"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>';
                     document.body.appendChild(bar);
                     bar.addEventListener('mouseenter', () => clearTimeout(hideT));
                     bar.addEventListener('mouseleave', hide);
@@ -3389,6 +3404,7 @@
             function _setDraft(k, v) { try { const d = _drafts(); if (v && v.trim()) d[k] = v; else delete d[k]; localStorage.setItem('agenda_drafts', JSON.stringify(d)); } catch (e) {} }
             function _restoreDraft() { const i = document.getElementById('global-comment-text'); if (!i) return; i.value = _drafts()[_draftKey()] || ''; i.dispatchEvent(new Event('input')); }
             document.addEventListener('input', e => { if (e.target && e.target.id === 'global-comment-text' && e.isTrusted) _setDraft(_draftKey(), e.target.value); });
+            ['wheel', 'touchmove'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('#global-comments-container')) window._usrScrollAt = Date.now(); }, { passive: true }));
             function _listTyping(user, text) {
                 const T = window._lty || (window._lty = {});
                 const row = [...document.querySelectorAll('.pl-row')].find(r => r.dataset.ps === user); if (!row) return;
@@ -4039,7 +4055,7 @@
                         const original = allMessagesCache.find(m => String(m.id) === String(replyId));
                         if (original) {
                             let cleanOrig = original.message.replace(/\[PRIV_ID:.*?\]/, "").replace(/^\[REPLY:\d+\]/, "").replace(/\[REACTIONS:({.*?})\]/, "").trim();
-                            if (!cleanOrig && original.file_url) cleanOrig = "📎 Fichier";
+                            if (!cleanOrig && original.file_url) cleanOrig = "Fichier";
                             { const ou = extractUrl(cleanOrig); if (ou && resolveImageUrl(ou) && cleanOrig.replace(ou, "").trim() === "") cleanOrig = "🖼️ GIF / image"; }
                             const oc = userColor(original.auteur);
                             replyHtml = `<div onclick="event.stopPropagation();scrollToMessage('${replyId}')" class="reply-quote" style="--rc:${oc.fg}" title="Voir le message d'origine"><b class="rq-h">${(() => { const _p = canon(original.auteur), _a = avatarMap[original.auteur_id] || avatarMap[String(original.auteur_id)], _c = userColor(_p); return `<span class="rq-av" style="background:${_c.bg};color:${_c.fg}">${_a ? `<img src="${escapeHTML(_a)}">` : escapeHTML((Array.from(_p.trim())[0] || '?').toUpperCase())}</span>`; })()}${escapeHTML(dn(original.auteur_id,canon(original.auteur)))}</b><span>${escapeHTML(cleanOrig)}</span></div>`;
@@ -4112,17 +4128,17 @@
                     const canDel = isAdmin && (c.auteur !== "Yassine El" || currentUser === "Yassine El");
                     const canPin = isAdmin && !(c.auteur === "Yassine El" && currentUser !== "Yassine El");
                     const isDel = isHistoryMode && c.is_deleted;
-                    const deletedStyle = isDel ? 'opacity:0.5;border:2px dashed #ef4444 !important;' : '';
-                    const deletedTag = isDel ? '<span class="text-[8px] font-black text-red-500 block">[EFFACÉ]</span>' : '';
+                    const deletedStyle = isDel ? 'background:rgba(255,255,255,.5)!important;color:#64748b!important;box-shadow:none!important;' : '';
+                    const deletedTag = isDel ? '<span class="del-tag"><svg class="ui-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-3 4.2M6.6 6.6A13 13 0 0 0 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.5 4.8-1.3"/></svg><i>Supprimé</i> · </span>' : '';
                     const tail = nextSame ? '' : (isMe ? 'border-bottom-right-radius:6px;' : 'border-bottom-left-radius:6px;');
 
                     const menuItems = `
-                        <button onclick="event.stopPropagation();replyById(${c.id})"><span class="mi-ic" style="background:#0a84ff"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></span>Répondre</button>
-                        <button onclick="event.stopPropagation();forwardById(${c.id})"><span class="mi-ic" style="background:#22c55e"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>Envoyer à…</button>
+                        <button onclick="event.stopPropagation();replyById(${c.id})"><span class="mi-ic" style="color:#0a84ff"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></span>Répondre</button>
+                        <button onclick="event.stopPropagation();forwardById(${c.id})"><span class="mi-ic" style="color:#22c55e"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>Envoyer à…</button>
                         <div class="quick-react">${['❤️','👍','😂','😮','😢','🙏'].map(e => `<button onclick="event.stopPropagation();quickReact(${c.id},'${e}',true)">${e}</button>`).join('')}<button onclick="reactById(${c.id}, event)" title="Plus">＋</button></div>
-                        ${canPin ? `<button onclick="event.stopPropagation();pinById(${c.id})">📌 ${c.is_pinned ? 'Désépingler' : 'Épingler'}</button>` : ''}
-                        ${isMe && !c.is_deleted ? `<button onclick="event.stopPropagation();editById(${c.id})">✏️ Modifier</button>` : ''}
-                        ${(canDel || isMe) && !c.is_deleted ? `<button class="danger" onclick="event.stopPropagation();deleteById(${c.id})">🗑️ Supprimer</button>` : ''}`;
+                        ${canPin ? `<button onclick="event.stopPropagation();pinById(${c.id})"><span class="mi-ic" style="color:#f59e0b"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6zM12 15v6"/></svg></span>${c.is_pinned ? 'Désépingler' : 'Épingler'}</button>` : ''}
+                        ${isMe && !c.is_deleted ? `<button onclick="event.stopPropagation();editById(${c.id})"><span class="mi-ic" style="color:#8b5cf6"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></span>Modifier</button>` : ''}
+                        ${(canDel || isMe) && !c.is_deleted ? `<button class="danger" onclick="event.stopPropagation();deleteById(${c.id})"><span class="mi-ic" style="color:#ef4444"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span>Supprimer</button>` : ''}`;
 
                     html += `
                         <div id="msg-${c.id}" data-exp="${ephExp || ''}" class="flex items-start gap-2 ${isMe ? 'justify-end' : 'justify-start'} ${same ? 'grp-same' : 'grp-start'}">
@@ -4134,7 +4150,7 @@
                                         ${deletedTag}
                                         ${replyHtml}
                                         ${fwdName !== null ? `<div class="fwd-box"><div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪ Transféré · ${escapeHTML(nm(fwdName))}</div>${fileHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}</div>${fwdNote ? `<div class="break-words" style="margin-top:7px">${escapeHTML(fwdNote)}</div>` : ''}` : (onceKind ? onceHtml : `${fileHtml}${pollHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}`)}${detectedUrl && !imgUrl && !onceKind ? linkCardHtml(detectedUrl) : ''}
-                                        <span class="msg-time ${isMe ? 'text-blue-100' : 'text-gray-500'}">${isEph ? '⏱️ ' : ''}${time}</span>
+                                        <span class="msg-time ${isMe ? 'text-blue-100' : 'text-gray-500'}">${isEph ? '<svg class="ui-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg> ' : ''}${time}</span>
                                     </div>
                                     <div class="msg-menu-wrap">
                                         <button class="msg-menu-btn" onclick="toggleMsgMenu(${c.id}, event)" title="Actions">⋯</button>
@@ -4374,7 +4390,7 @@ async function markAsSeen(id) {
                 const cont = document.getElementById('global-comments-container');
                 const pend = document.createElement('div');
                 pend.className = 'flex flex-col items-end mt-1 pend-wrap';
-                pend.innerHTML = `<div class="msg-bubble is-me pend-b" style="border-bottom-right-radius:5px">${files.length ? '📎 ' + files.map(f => escapeHTML(f.name)).join(', ') + (m ? '<br>' : '') : ''}${m ? fmtMsg(m.replace(/\[POLL:[^\]]*\]/, '📊 Sondage')) : ''}</div><div class="pend-st">Envoi…</div>`;
+                pend.innerHTML = `<div class="msg-bubble is-me pend-b" style="border-bottom-right-radius:5px">${files.length ? '<svg class="ui-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.3 3.3 0 0 1 4.7 4.7l-9 9a1.7 1.7 0 0 1-2.4-2.4l8.3-8.3"/></svg> ' + files.map(f => escapeHTML(f.name)).join(', ') + (m ? '<br>' : '') : ''}${m ? fmtMsg(m.replace(/\[POLL:[^\]]*\]/, '📊 Sondage')) : ''}</div><div class="pend-st">Envoi…</div>`;
                 pend._t = Date.now(); pend._m = m; pend._ids = new Set((allMessagesCache || []).map(x => x.id));
                 pendingSends.add(pend);
                 cont.appendChild(pend); cont.scrollTop = cont.scrollHeight;
@@ -4382,7 +4398,7 @@ async function markAsSeen(id) {
                     const pb = pend.querySelector('.pend-b'), bar = document.getElementById('global-comment-text');
                     if (m && pb && pb.animate) {
                         const br0 = bar.getBoundingClientRect(), gr = pb.getBoundingClientRect(), g = document.createElement('div');
-                        g.textContent = m.replace(/\[POLL:[^\]]*\]/, '📊 Sondage').slice(0, 80);
+                        g.textContent = m.replace(/\[POLL:[^\]]*\]/, 'Sondage').slice(0, 80);
                         g.style.cssText = `position:fixed;left:${br0.left + 22}px;top:${br0.top + br0.height / 2 - 11}px;font-size:16px;color:#1f2937;white-space:nowrap;pointer-events:none;z-index:9999;max-width:${br0.width - 40}px;overflow:hidden`;
                         document.body.appendChild(g);
                         g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${gr.left - br0.left - 10}px,${gr.top - br0.top - br0.height / 2 + 18}px) scale(.85)`, opacity: 0 }], { duration: 380, easing: _DEC, fill: 'forwards' }).onfinish = () => g.remove();
@@ -4455,7 +4471,7 @@ async function markAsSeen(id) {
                     if (insErr) { console.error('[Send] insert:', insErr); showToast('⚠️ Message pas envoyé · ' + _errTxt()); return false; }
 
                     if (chatType === "private") {
-                        triggerPushToUser(targetId, `Message de ${currentUser}`, (m.includes('[ONCE]') ? '🔒 Message à vue unique' : (m.replace(/\[POLL:[^\]]*\]/, '📊 Sondage') || '📎 Fichier joint')).substring(0, 100));
+                        triggerPushToUser(targetId, `Message de ${currentUser}`, (m.includes('[ONCE]') ? '🔒 Message à vue unique' : (m.replace(/\[POLL:[^\]]*\]/, '📊 Sondage') || 'Fichier joint')).substring(0, 100));
                     }
                     await loadGlobalComments(null, true);   // j'ai répondu : tout ce qui est affiché est lu
                     return true;
@@ -4560,7 +4576,7 @@ async function markAsSeen(id) {
             (function setupFileDnD() {
                 const modal = document.getElementById('chat-modal');
                 const ov = document.createElement('div');
-                ov.id = 'drop-overlay'; ov.innerHTML = '<div>📎 Dépose tes fichiers ici</div>';
+                ov.id = 'drop-overlay'; ov.innerHTML = '<div><svg class="ui-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.3 3.3 0 0 1 4.7 4.7l-9 9a1.7 1.7 0 0 1-2.4-2.4l8.3-8.3"/></svg> Dépose tes fichiers ici</div>';
                 modal.appendChild(ov);
                 let depth = 0;
                 const chatOpen = () => !modal.classList.contains('hidden') && !isHistoryMode;
