@@ -623,7 +623,8 @@
             @keyframes sdIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
             #typing-indicator .typ{animation:typBr 1.6s ease-in-out infinite}
             @keyframes typBr{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-            #global-comments-container.menu-dim .msg-bubble:not(.menu-focus){filter:blur(2px);opacity:.75;transition:filter .25s,opacity .25s}
+            #global-comments-container.menu-dim .msg-bubble:not(.menu-focus){opacity:.5;transition:opacity .25s}
+            #global-comments-container .msg-bubble{transition:opacity .25s}
             #global-comments-container .msg-bubble.menu-focus{scale:1.03;transition:scale .3s cubic-bezier(.32,.72,0,1)}
             
             .break-words.long-cl{display:block;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
@@ -693,6 +694,8 @@
             .pin-n:not(:empty){margin-left:2px;background:#f59e0b;color:#fff;border-radius:999px;padding:0 6px;font-size:11px}
             .st-anim{margin:10px 0 0;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.7);display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#16233d}
             html.rm *,html.rm *::before,html.rm *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+            #chat-modal,#global-comments-container,.msg-bubble{will-change:auto}
+            #chat-modal{backface-visibility:hidden}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1168,7 +1171,7 @@
                     <button onclick="dismissAllBellNotifs()" class="text-[10px] font-black text-red-500 uppercase hover:underline">Tout supprimer</button>
                 </div>
                 <div id="bell-notif-list" class="space-y-3 overflow-y-auto pr-2 flex-1"></div>
-                <button onclick="document.getElementById('bell-modal').classList.add('hidden')" class="w-full mt-6 py-3 bg-gray-100 rounded-2xl font-bold text-gray-500">Fermer</button>
+                <button onclick="_hide('bell-modal')" class="w-full mt-6 py-3 bg-gray-100 rounded-2xl font-bold text-gray-500">Fermer</button>
             </div>
         </div>
 
@@ -1182,7 +1185,7 @@
                     <div class="st-t st-out" onclick="logout()"><span class="st-ic" style="background:#ff3b30"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8M7 6.5a8 8 0 1 0 10 0"/></svg></span>Déconnexion</div>
                 </div>
                 <label class="rt-row st-anim">✨ Animations<input type="checkbox" id="rm-sw" checked onchange="toggleRM(this.checked)"></label>
-                <button onclick="document.getElementById('settings-modal').classList.add('hidden')" class="st-close">Fermer</button>
+                <button onclick="_hide('settings-modal')" class="st-close">Fermer</button>
             </div>
         </div>
 
@@ -1198,7 +1201,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 22h35</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 22h50</div></div>
                 </div>
             </div>
         </div>
@@ -1206,7 +1209,7 @@
         <div id="chat-list-modal" class="hidden fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md" onmousedown="if(event.target===this)this.classList.add('hidden')">
             <div class="fw-box">
                 <div class="fw-handle"></div>
-                <div class="fw-top"><h3>💬 Conversations<span id="online-count-badge"></span></h3><button class="x" onclick="document.getElementById('chat-list-modal').classList.add('hidden')">✕</button></div>
+                <div class="fw-top"><h3>💬 Conversations<span id="online-count-badge"></span></h3><button class="x" onclick="_hide('chat-list-modal')">✕</button></div>
                 <input id="pl-search" class="fw-search" placeholder="🔍 Rechercher une personne…" autocomplete="off">
                 <div id="private-users-list"></div>
             </div>
@@ -1216,7 +1219,7 @@
             <div class="glass-card w-full max-w-md p-8 rounded-[2.5rem] modal-animate">
                 <h2 class="text-2xl font-bold mb-6 text-purple-900">Spy Panel (Privé)</h2>
                 <div id="history-chats-list" class="space-y-3 max-h-[60vh] overflow-y-auto pr-2"></div>
-                <button onclick="document.getElementById('history-modal').classList.add('hidden')" class="w-full mt-6 py-3 bg-gray-200 rounded-xl font-bold">Fermer</button>
+                <button onclick="_hide('history-modal')" class="w-full mt-6 py-3 bg-gray-200 rounded-xl font-bold">Fermer</button>
             </div>
         </div>
 
@@ -1251,7 +1254,7 @@
                     <p id="synthese-upload-status" class="text-xs text-center text-gray-400 hidden">⏳ Téléversement en cours…</p>
                 </div>
                 <div id="syntheses-list" class="space-y-2 max-h-[40vh] overflow-y-auto pr-1"></div>
-                <button onclick="document.getElementById('syntheses-modal').classList.add('hidden')" class="w-full mt-5 py-3 bg-gray-200 rounded-xl font-bold">Fermer</button>
+                <button onclick="_hide('syntheses-modal')" class="w-full mt-5 py-3 bg-gray-200 rounded-xl font-bold">Fermer</button>
             </div>
         </div>
 
@@ -1574,7 +1577,7 @@
                 if ((m.message || '').includes('[ONCE_READ]')) return '✓ Message lu';
                 return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '').replace(/\[FNOTE:[^\]]*\]/, '').replace(/\[POLL:[^\]]*\]/, '📊 Sondage');
             }
-            function closeMsgMenus() { document.querySelectorAll('.msg-menu').forEach(m => m.classList.add('hidden')); const c = document.getElementById('global-comments-container'); if (c) c.classList.remove('menu-dim'); document.querySelectorAll('.menu-focus').forEach(b => b.classList.remove('menu-focus')); }
+            function closeMsgMenus() { document.querySelectorAll('.msg-menu:not(.hidden)').forEach(m => { if (m.animate && !document.documentElement.classList.contains('rm')) { const a = m.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.92)' }], { duration: 160, easing: 'ease-out' }); a.onfinish = () => m.classList.add('hidden'); } else m.classList.add('hidden'); }); const c = document.getElementById('global-comments-container'); if (c) c.classList.remove('menu-dim'); document.querySelectorAll('.menu-focus').forEach(b => b.classList.remove('menu-focus')); }
             let _menuAt = 0;
             const _isTouch = () => window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches;
             function toggleMsgMenu(id, e, anchor) {
@@ -2077,8 +2080,8 @@
                 else { const who=`<div class="st-who"><button class="${stWho==='me'?'on':''}" onclick="stWhoSet('me')">Mes messages</button><button class="${stWho==='other'?'on':''}" onclick="stWhoSet('other')">Les autres</button></div>`; const cs=['#0a84ff','#1c1c1e','#64748b','#8b5e3c','#ffffff']; for(let h=0;h<360;h+=9){ cs.push(`hsl(${h},78%,52%)`); } for(let h=0;h<360;h+=30){ cs.push(`hsl(${h},70%,72%)`); } p.innerHTML=who+cs.map(c=>`<div class="theme-swatch" onclick="setBubble('${c}')" style="background:${c}"></div>`).join('')+'<input type="color" value="#0a84ff" title="Autre couleur" oninput="setBubble(this.value)">'; }
             }
 
-            function openColors(){ document.getElementById('settings-modal').classList.add('hidden'); document.getElementById('colors-modal').classList.remove('hidden'); stPal('fond'); }
-            function closeColors(){ document.getElementById('colors-modal').classList.add('hidden'); document.getElementById('settings-modal').classList.remove('hidden'); }
+            function openColors(){ _hide('settings-modal'); document.getElementById('colors-modal').classList.remove('hidden'); stPal('fond'); }
+            function closeColors(){ _hide('colors-modal'); document.getElementById('settings-modal').classList.remove('hidden'); }
 
             function resetColors(){ const t=_stTab; if(t==='fond'){ setTheme('blue'); } else if(t==='chat'){ try{localStorage.removeItem('agenda_bubble');localStorage.removeItem('agenda_bubble_other')}catch(e){} applyBubble('me',null); applyBubble('other',null); } else { try{localStorage.removeItem('agenda_namecolors')}catch(e){} stPrevName(); try{ loadGlobalComments(); }catch(e){} } savePrefs(); }
 
@@ -2278,7 +2281,7 @@
                         // Si c'est pour l'utilisateur actuel, recharger la liste des messages privés
                         if (String(userId) === String(currentUserId) && !value) {
                             // Si l'accès aux messages privés est retiré, fermer le modal et recharger
-                            document.getElementById('chat-list-modal').classList.add('hidden');
+                            _hide('chat-list-modal');
                             document.getElementById('btn-private-chat').style.display = 'none';
                         }
                         // Recharger la liste si le modal est ouvert
@@ -2473,7 +2476,7 @@
                 }
             }
 
-            function closeConfigPanel() { document.getElementById('config-modal').classList.add('hidden'); }
+            function closeConfigPanel() { _hide('config-modal'); }
 
             async function openSynthesesPanel() {
                 document.getElementById('syntheses-modal').classList.remove('hidden');
@@ -2554,7 +2557,7 @@
                 openMembersPanel();
             }
 
-            function closeMembersPanel() { document.getElementById('members-modal').classList.add('hidden'); }
+            function closeMembersPanel() { _hide('members-modal'); }
 
             // ── Photo de profil (choix de l'image + cadrage au zoom, cercle = partie visible) ──
             let avatarMap = {}, _avAt = 0;
@@ -2759,7 +2762,7 @@
                 refreshDetailList();
             }
 
-            function closeModal() { document.getElementById('detail-modal').classList.add('hidden'); }
+            function closeModal() { _hide('detail-modal'); }
             
             async function openChatList() {
                 document.getElementById('assistance-notif').style.display = 'none';
@@ -2790,7 +2793,7 @@
                 render();
                 try {
                     const E = 'cubic-bezier(.2,.85,.25,1)', mc = document.getElementById('main-content');
-                    if (mc && mc.animate) mc.animate([{ filter: 'blur(0)' }, { filter: 'blur(6px)' }], { duration: 450, easing: 'cubic-bezier(.32,.72,0,1)' });
+                    if (mc && mc.animate) mc.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.97)', opacity: .6 }], { duration: 450, easing: 'cubic-bezier(.32,.72,0,1)' });
                     [...list.querySelectorAll('.pl-row')].slice(0, 14).forEach((r, k) => r.animate([{ opacity: 0, transform: 'translateX(32px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 90 + k * 55, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
                 } catch (e) {}
             }
@@ -2801,6 +2804,7 @@
             }
 
             function _enterApp() {
+                if (!document.getElementById('login-screen').classList.contains('hidden')) { try { _splash(); } catch (e) {} }
                 const ls = document.getElementById('login-screen'), mc = document.getElementById('main-content');
                 const E = 'cubic-bezier(.2,.85,.25,1)';
                 const show = () => {
@@ -3055,8 +3059,7 @@
                     c.style.transform = ''; if (hat) { hat.style.opacity = 0; hat.style.transform = 'translate(-50%,0) scale(0)'; } d = 0;
                 }, { passive: true });
             })();
-            (function () {
-                try { if (sessionStorage.getItem('splash_ok')) return; sessionStorage.setItem('splash_ok', '1'); } catch (e) {}
+            window._splash = function () {
                 const sp = document.createElement('div'); sp.id = 'splash'; sp.innerHTML = '<span>🎓</span>';
                 (document.body || document.documentElement).appendChild(sp);
                 const h = sp.firstChild;
@@ -3065,7 +3068,8 @@
                     h.animate([{ transform: 'none' }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
                     sp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 80, fill: 'forwards' }).onfinish = () => sp.remove();
                 };
-            })();
+            };
+            window._splash();
             window.addEventListener('DOMContentLoaded', () => { try { applyOnceUI(); } catch (e) {} });
             // 9. erreurs en mots simples
             function _errTxt(){ return navigator.onLine === false ? 'pas de connexion internet' : 'réessaie dans un instant'; }
@@ -3099,6 +3103,33 @@
                 window.toggleRM = (on) => { try { localStorage.setItem('agenda_rm', on ? '0' : '1'); } catch (e) {} apply(); const c = document.getElementById('rm-sw'); if (c) c.checked = !_rmOn(); };
                 window.addEventListener('DOMContentLoaded', () => { const c = document.getElementById('rm-sw'); if (c) c.checked = !_rmOn(); });
             })();
+            function _hide(id) {
+                const m = typeof id === 'string' ? document.getElementById(id) : id; if (!m || m.classList.contains('hidden')) return;
+                if (!m.animate || document.documentElement.classList.contains('rm')) { m.classList.add('hidden'); return; }
+                if (m._closing) return; m._closing = true;
+                const card = m.firstElementChild;
+                if (card && card.animate) card.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.95) translateY(8px)', opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
+                m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, easing: 'ease-out', fill: 'forwards' }).onfinish = () => {
+                    m.classList.add('hidden'); m._closing = false;
+                    try { m.getAnimations().forEach(a => a.cancel()); if (card) card.getAnimations().forEach(a => a.cancel()); } catch (e) {}
+                };
+            }
+            // Ouverture douce de toutes les fenêtres
+            window.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('[id$="-modal"]').forEach(m => {
+                    if (m.id === 'chat-modal') return;
+                    let was = m.classList.contains('hidden');
+                    new MutationObserver(() => {
+                        const now = m.classList.contains('hidden');
+                        if (was && !now && m.animate && !document.documentElement.classList.contains('rm')) {
+                            m._closing = false; try { m.getAnimations().forEach(a => a.cancel()); } catch (e) {}
+                            m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+                            const card = m.firstElementChild; if (card && card.animate) card.animate([{ transform: 'scale(.94) translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' });
+                        }
+                        was = now;
+                    }).observe(m, { attributes: true, attributeFilter: ['class'] });
+                });
+            });
             function _cascade(cont) {
                 try {
                     if (!cont.animate) return;
@@ -3152,7 +3183,7 @@
 
                 currentChatType = "private"; assistanceTargetUser = targetPseudo; assistanceTargetId = targetId; isPinnedFilterActive = false; isHistoryMode = false; updatePinnedUI();
                 document.getElementById('btn-pdf-chat').classList.add('hidden');
-                document.getElementById('chat-list-modal').classList.add('hidden');
+                _hide('chat-list-modal');
                 const isYassineEl = userCanSeePresence;
                 const dotHtml = isYassineEl
                     ? `<span id="presence-dot-title" class="presence-dot ${onlineUsers.has(targetPseudo) ? 'online' : 'offline'}" title="${onlineUsers.has(targetPseudo) ? 'En ligne' : 'Hors ligne'}"></span>`
@@ -3234,7 +3265,7 @@
                 }
                 list.innerHTML = privateUnreadList.map(n => {
                     const cleanMsg = (n.message.includes('[ONCE]') ? '🔒 Message à vue unique' : n.message).replace(/\[PRIV_ID:.*?\]/, "").replace(/\[FNOTE:[^\]]*\]/, "").replace(/\[POLL:[^\]]*\]/, "📊 Sondage").replace(/\[FWD:[^\]]*\]/, "↪️ ").substring(0, 30) + "...";
-                    return `<div class="p-4 bg-white/60 rounded-2xl border border-white/40 flex justify-between items-start gap-2 modal-animate"><div class="flex-1 cursor-pointer" onclick="document.getElementById('bell-modal').classList.add('hidden'); openPrivateChat('${escapeHTML(n.auteur)}', '${n.auteur_id}')"><p class="text-[10px] font-black text-blue-600 uppercase mb-1">${escapeHTML(dn(n.auteur_id,canon(n.auteur)))}</p><p class="text-xs text-gray-700 font-medium">${escapeHTML(cleanMsg)}</p></div><button onclick="dismissBellNotif(${n.id})" class="p-1 text-gray-300 hover:text-red-500 transition-colors">✕</button></div>`;
+                    return `<div class="p-4 bg-white/60 rounded-2xl border border-white/40 flex justify-between items-start gap-2 modal-animate"><div class="flex-1 cursor-pointer" onclick="_hide('bell-modal'); openPrivateChat('${escapeHTML(n.auteur)}', '${n.auteur_id}')"><p class="text-[10px] font-black text-blue-600 uppercase mb-1">${escapeHTML(dn(n.auteur_id,canon(n.auteur)))}</p><p class="text-xs text-gray-700 font-medium">${escapeHTML(cleanMsg)}</p></div><button onclick="dismissBellNotif(${n.id})" class="p-1 text-gray-300 hover:text-red-500 transition-colors">✕</button></div>`;
                 }).join('');
             }
 
@@ -3348,7 +3379,7 @@
             }
 
             function spyChat(id1, id2, n1, n2) {
-                document.getElementById('history-modal').classList.add('hidden'); currentChatType = "private"; assistanceTargetId = id2; isHistoryMode = true;
+                _hide('history-modal'); currentChatType = "private"; assistanceTargetId = id2; isHistoryMode = true;
                 const spyTag = getPrivateTag(id1, id2); document.getElementById('chat-title').innerHTML = `<span class="text-purple-600">🕵️ Historique :</span> ${n1} & ${n2}`;
                 document.getElementById('chat-modal').classList.remove('hidden'); loadGlobalComments(spyTag);
             }
