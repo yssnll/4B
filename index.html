@@ -709,6 +709,15 @@
             #cs-th{position:absolute;left:50%;top:0;width:9px;height:26px;margin-left:-4.5px;border-radius:9px;background:var(--bubble-me,#0a84ff);box-shadow:0 2px 6px color-mix(in srgb,var(--bubble-me,#0a84ff) 45%,transparent);cursor:grab;transition:width .15s,margin .15s}
             #cs-th:hover,#cs-th.drag{width:11px;margin-left:-5.5px}
             #cs-th.drag{cursor:grabbing}
+            #global-comments-container{overscroll-behavior:contain}
+            #fs-h{display:none}
+            @media (max-width:700px),(pointer:coarse){
+                #fs-h{display:flex;position:absolute;right:3px;width:24px;height:44px;border-radius:13px;background:var(--bubble-me,#0a84ff);color:#fff;font-size:11px;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:26;opacity:0;pointer-events:none;transition:opacity .3s,width .2s,right .2s;touch-action:none}
+                #fs-h.on{opacity:1;pointer-events:auto}
+                #fs-h.drag{width:30px;right:2px}
+                #fs-tip{position:absolute;right:40px;z-index:26;background:#1e293b;color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;white-space:nowrap;opacity:0;pointer-events:none;transform:translateX(8px);transition:opacity .2s,transform .25s cubic-bezier(.32,.72,0,1)}
+                #fs-tip.on{opacity:1;transform:none}
+            }
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1214,7 +1223,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 23h05</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 23h20</div></div>
                 </div>
             </div>
         </div>
@@ -3049,30 +3058,9 @@
                     sw.style.position = 'relative'; sw.appendChild(c);
                     c.querySelector('path').animate([{ strokeDashoffset: 24 }, { strokeDashoffset: 0 }], { duration: 360, easing: IOS, fill: 'forwards' });
                 });
-                // 7. tirer vers le bas en haut du chat : le chapeau tourne et recharge
-                let y0 = null, d = 0, hat = null, inner = null;
-                document.addEventListener('touchstart', e => { const c = e.target.closest && e.target.closest('#global-comments-container'); if (c && c.scrollTop <= 0) { y0 = e.touches[0].clientY; d = 0; } else y0 = null; }, { passive: true });
-                document.addEventListener('touchmove', e => {
-                    if (y0 == null) return; const c = document.getElementById('global-comments-container');
-                    d = Math.max(0, Math.min(90, (e.touches[0].clientY - y0) * .5)); if (!d) return;
-                    if (!hat) { hat = document.createElement('div'); hat.id = 'pull-hat'; hat.textContent = '🎓'; document.getElementById('chat-modal').appendChild(hat); }
-                    const r = c.getBoundingClientRect(); hat.style.top = (r.top + 6) + 'px'; hat.style.left = (r.left + r.width / 2) + 'px';
-                    hat.style.transform = `translate(-50%,0) scale(${Math.min(1, d / 55)}) rotate(${d * 5}deg)`; hat.style.opacity = Math.min(1, d / 40);
-                    c.style.transform = `translateY(${d}px)`; c.style.transition = 'none';
-                }, { passive: true });
-                document.addEventListener('touchend', async () => {
-                    if (y0 == null) return; y0 = null; const c = document.getElementById('global-comments-container'); if (!c) return;
-                    c.style.transition = 'transform .45s ' + IOS;
-                    if (d > 55 && hat) {
-                        c.style.transform = 'translateY(46px)';
-                        const a = hat.animate([{ transform: 'translate(-50%,0) scale(1) rotate(0)' }, { transform: 'translate(-50%,0) scale(1) rotate(720deg)' }], { duration: 900, easing: IOS });
-                        try { await loadGlobalComments(); } catch (er) {}
-                        await a.finished.catch(() => {});
-                    }
-                    c.style.transform = ''; if (hat) { hat.style.opacity = 0; hat.style.transform = 'translate(-50%,0) scale(0)'; } d = 0;
-                }, { passive: true });
             })();
             window._splash = function () {
+                if (window._splashAt && Date.now() - window._splashAt < 4000) return; window._splashAt = Date.now();
                 const sp = document.createElement('div'); sp.id = 'splash'; sp.innerHTML = '<span>🎓</span>';
                 (document.body || document.documentElement).appendChild(sp);
                 const h = sp.firstChild;
@@ -3181,6 +3169,27 @@
                 window.addEventListener('DOMContentLoaded', () => { build(); upd(); });
                 window.addEventListener('resize', upd);
                 setInterval(() => { if (rail && !document.getElementById('chat-modal').classList.contains('hidden')) upd(); }, 700);
+            })();
+            // Téléphone : poignée pour défiler vite + bulle avec le jour
+            (function () {
+                const tel = () => matchMedia('(max-width:700px), (pointer:coarse)').matches;
+                let h, tip, hideT, drag = false, y0 = 0, s0 = 0;
+                function cont() { return document.getElementById('global-comments-container'); }
+                function area() { const c = cont(), m = document.getElementById('chat-modal'), cr = c.getBoundingClientRect(), mr = m.getBoundingClientRect(), comp = document.getElementById('composer'); const top = cr.top - mr.top + 8, bottom = (comp ? comp.offsetHeight : 80) + 10; return { top, h: m.clientHeight - top - bottom - h.offsetHeight }; }
+                function label() { const c = cont(); let cur = ''; c.querySelectorAll('.date-sep').forEach(d => { if (d.offsetTop <= c.scrollTop + 30) cur = d.textContent.trim(); }); if (!cur) { const f = c.querySelector('.date-sep'); cur = f ? f.textContent.trim() : ''; } return cur; }
+                function place() { const c = cont(), a = area(), max = c.scrollHeight - c.clientHeight || 1; const y = a.top + a.h * c.scrollTop / max; h.style.top = y + 'px'; tip.style.top = (y + h.offsetHeight / 2 - 13) + 'px'; if (drag) tip.textContent = label() || '…'; }
+                function show() { if (!tel() || !h) return; const c = cont(); if (c.scrollHeight <= c.clientHeight + 40) return; place(); h.classList.add('on'); clearTimeout(hideT); hideT = setTimeout(() => { if (!drag) h.classList.remove('on'); }, 1200); }
+                window.addEventListener('DOMContentLoaded', () => {
+                    const m = document.getElementById('chat-modal');
+                    h = document.createElement('div'); h.id = 'fs-h'; h.textContent = '⇅';
+                    tip = document.createElement('div'); tip.id = 'fs-tip';
+                    m.appendChild(h); m.appendChild(tip);
+                    cont().addEventListener('scroll', show, { passive: true });
+                    h.addEventListener('pointerdown', e => { drag = true; y0 = e.clientY; s0 = cont().scrollTop; h.setPointerCapture(e.pointerId); h.classList.add('drag', 'on'); tip.textContent = label() || '…'; tip.classList.add('on'); try { navigator.vibrate && navigator.vibrate(8); } catch (er) {} e.preventDefault(); });
+                    h.addEventListener('pointermove', e => { if (!drag) return; const c = cont(), a = area(); c.scrollTop = s0 + (e.clientY - y0) / (a.h || 1) * (c.scrollHeight - c.clientHeight); place(); });
+                    const up = () => { if (!drag) return; drag = false; h.classList.remove('drag'); setTimeout(() => tip.classList.remove('on'), 350); show(); };
+                    h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+                });
             })();
             function _cascade(cont) {
                 try {
