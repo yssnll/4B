@@ -696,6 +696,10 @@
             html.rm *,html.rm *::before,html.rm *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
             #chat-modal,#global-comments-container,.msg-bubble{will-change:auto}
             #chat-modal{backface-visibility:hidden}
+            .av-bg{animation:avIn .22s ease-out}
+            .av-bg>*{animation:avCard .38s cubic-bezier(.32,.72,0,1)}
+            @keyframes avIn{from{opacity:0}to{opacity:1}}
+            @keyframes avCard{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1175,7 +1179,7 @@
             </div>
         </div>
 
-        <div id="settings-modal" class="hidden fixed inset-0 z-[210] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md" onmousedown="if(event.target===this)this.classList.add('hidden')">
+        <div id="settings-modal" class="hidden fixed inset-0 z-[210] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md" onmousedown="if(event.target===this)_hide(this)">
             <div class="glass-card w-full max-w-sm p-6 rounded-[2.5rem] modal-animate" style="max-height:92vh;overflow:auto">
                 <div class="st-me"><div id="st-pdp" class="st-pdp" onclick="openAvatarEditor()"></div><div id="st-name" class="st-name"></div><div class="st-sm">Touche la photo pour la changer</div></div>
                 <div class="st-tiles">
@@ -1201,12 +1205,12 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 22h50</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 22h55</div></div>
                 </div>
             </div>
         </div>
 
-        <div id="chat-list-modal" class="hidden fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md" onmousedown="if(event.target===this)this.classList.add('hidden')">
+        <div id="chat-list-modal" class="hidden fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md" onmousedown="if(event.target===this)_hide(this)">
             <div class="fw-box">
                 <div class="fw-handle"></div>
                 <div class="fw-top"><h3>💬 Conversations<span id="online-count-badge"></span></h3><button class="x" onclick="_hide('chat-list-modal')">✕</button></div>
@@ -1506,7 +1510,7 @@
                 document.body.appendChild(bg);
                 const opts=bg.querySelector('.pd-opts'), add=bg.querySelector('.pd-add'), q=bg.querySelector('.pd-q');
                 add.onclick=()=>{ const n=opts.children.length; if(n>=5) return; const i=document.createElement('input'); i.maxLength=60; i.placeholder='Choix '+(n+1); opts.appendChild(i); i.focus(); if(n+1>=5) add.style.display='none'; };
-                const close=()=>bg.remove();
+                const close=()=>_fadeRemove(bg);
                 bg.querySelector('.pd-no').onclick=close;
                 bg.addEventListener('mousedown',e=>{ if(e.target===bg) close(); });
                 bg.querySelector('.pd-go').onclick=async()=>{
@@ -1856,7 +1860,7 @@
                     go.textContent = sel.size ? `Envoyer à ${sel.size} personne${sel.size > 1 ? 's' : ''}  ➤` : 'Choisis une personne';
                 });
                 search.addEventListener('input', render);
-                const close = () => bg.remove();
+                const close = () => _fadeRemove(bg);
                 bg.querySelector('.x').onclick = close;
                 bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
                 document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
@@ -2585,8 +2589,8 @@
                 const u = avatarMap[id]; if (!u) return;
                 const bg = document.createElement('div'); bg.className = 'av-bg'; bg.style.flexDirection = 'column'; bg.style.gap = '14px'; bg.style.cursor = 'zoom-out';
                 bg.innerHTML = `<img src="${escapeHTML(u)}" style="width:min(80vw,420px);height:min(80vw,420px);object-fit:cover;border-radius:50%;box-shadow:0 20px 60px rgba(0,0,0,.5);border:4px solid #fff"><div style="color:#fff;font-weight:900;font-size:18px">${escapeHTML(name || '')}</div>`;
-                bg.onclick = () => bg.remove();
-                document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { bg.remove(); document.removeEventListener('keydown', esc); } });
+                bg.onclick = () => _fadeRemove(bg);
+                document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { _fadeRemove(bg); document.removeEventListener('keydown', esc); } });
                 document.body.appendChild(bg);
             }
             function avatarHtml(id, uc, initial, name) {
@@ -2603,7 +2607,7 @@
                 const done = f => { if (f && f.type.startsWith('image/')) { cleanup(); cropAvatar(f); } };
                 const onPaste = e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) { e.preventDefault(); done(it.getAsFile()); } };
                 const onKey = e => { if (e.key === 'Escape') cleanup(); };
-                const cleanup = () => { document.removeEventListener('paste', onPaste); document.removeEventListener('keydown', onKey); bg.remove(); };
+                const cleanup = () => { document.removeEventListener('paste', onPaste); document.removeEventListener('keydown', onKey); _fadeRemove(bg); };
                 document.addEventListener('paste', onPaste); document.addEventListener('keydown', onKey);
                 const choose = () => { const p = document.createElement('input'); p.type = 'file'; p.accept = 'image/*'; p.onchange = () => done(p.files[0]); p.click(); };
                 bg.querySelector('.pick').onclick = choose;
@@ -2657,7 +2661,7 @@
                 });
                 const up = e => { ptr.delete(e.pointerId); pd = 0; };
                 stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
-                const close = () => { URL.revokeObjectURL(url); document.removeEventListener('paste', onPasteCrop); bg.remove(); };
+                const close = () => { URL.revokeObjectURL(url); document.removeEventListener('paste', onPasteCrop); _fadeRemove(bg); };
                 bg.querySelector('.cancel').onclick = close;
                 bg.querySelector('.change').onclick = () => { close(); openAvatarEditor(); };
                 const onPasteCrop = e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) { e.preventDefault(); close(); cropAvatar(it.getAsFile()); } };
@@ -2793,7 +2797,7 @@
                 render();
                 try {
                     const E = 'cubic-bezier(.2,.85,.25,1)', mc = document.getElementById('main-content');
-                    if (mc && mc.animate) mc.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.97)', opacity: .6 }], { duration: 450, easing: 'cubic-bezier(.32,.72,0,1)' });
+                    
                     [...list.querySelectorAll('.pl-row')].slice(0, 14).forEach((r, k) => r.animate([{ opacity: 0, transform: 'translateX(32px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 90 + k * 55, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
                 } catch (e) {}
             }
@@ -3103,6 +3107,14 @@
                 window.toggleRM = (on) => { try { localStorage.setItem('agenda_rm', on ? '0' : '1'); } catch (e) {} apply(); const c = document.getElementById('rm-sw'); if (c) c.checked = !_rmOn(); };
                 window.addEventListener('DOMContentLoaded', () => { const c = document.getElementById('rm-sw'); if (c) c.checked = !_rmOn(); });
             })();
+            function _fadeRemove(el) {
+                if (!el || el._gone) return; el._gone = true;
+                if (!el.animate || document.documentElement.classList.contains('rm')) { el.remove(); return; }
+                const c = el.firstElementChild;
+                if (c && c.animate) c.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.95) translateY(8px)', opacity: 0 }], { duration: 200, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
+                el.style.pointerEvents = 'none';
+                el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }).onfinish = () => el.remove();
+            }
             function _hide(id) {
                 const m = typeof id === 'string' ? document.getElementById(id) : id; if (!m || m.classList.contains('hidden')) return;
                 if (!m.animate || document.documentElement.classList.contains('rm')) { m.classList.add('hidden'); return; }
@@ -3957,7 +3969,7 @@ async function markAsSeen(id) {
                     const bg = document.createElement('div'); bg.className = 'ui-dlg-bg';
                     bg.innerHTML = `<div class="ui-dlg"><h3>${escapeHTML(title)}</h3>${text ? `<p>${escapeHTML(text)}</p>` : ''}${input !== undefined ? '<textarea></textarea>' : ''}<div class="row"><button class="cancel">Annuler</button><button class="${danger ? 'danger' : 'ok'} go">${escapeHTML(okLabel || 'OK')}</button></div></div>`;
                     const ta = bg.querySelector('textarea');
-                    const close = v => { bg.remove(); res(v); };
+                    const close = v => { _fadeRemove(bg); res(v); };
                     bg.querySelector('.cancel').onclick = () => close(null);
                     bg.querySelector('.go').onclick = () => close(ta ? ta.value : true);
                     bg.addEventListener('mousedown', e => { if (e.target === bg) close(null); });
