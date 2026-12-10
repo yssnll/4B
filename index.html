@@ -625,7 +625,7 @@
             @keyframes typBr{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
             #global-comments-container.menu-dim .msg-bubble:not(.menu-focus){filter:blur(2px);opacity:.75;transition:filter .25s,opacity .25s}
             #global-comments-container .msg-bubble.menu-focus{scale:1.03;transition:scale .3s cubic-bezier(.32,.72,0,1)}
-            button:active,.gbtn:active,.theme-swatch:active,.st-t:active,.pl-row:active,.poll-o:active,.reaction-item:active{scale:.94}
+            
             .break-words.long-cl{display:block;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
             .long-more{display:block;margin-top:4px;font-size:13px;font-weight:800;opacity:.9;text-decoration:underline;text-underline-offset:2px;color:inherit}
             #global-comment-text{transition:border-color .25s,box-shadow .25s}
@@ -680,6 +680,10 @@
             #typing-indicator .typ-av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;overflow:hidden;flex:none;border:2px solid #fff;box-shadow:0 3px 10px rgba(28,48,92,.15);animation:typBob 1s ease-in-out infinite}
             #typing-indicator .typ-av img{width:100%;height:100%;object-fit:cover}
             @keyframes typBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+            .sw-check{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+            .sw-check svg{width:60%;height:60%}
+            .quick-react button{transition:transform .12s ease-out;transform-origin:bottom center}
+            #pull-hat{position:fixed;z-index:50;font-size:26px;pointer-events:none;opacity:0;transition:opacity .3s,transform .3s}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1003,7 +1007,9 @@
             .rt-head b{font-size:18px}
             .rt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.85);border:1px solid rgba(28,48,92,.1);font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 10px rgba(28,48,92,.08)}
             .rt-row input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:#c7cfdd;position:relative;transition:background .2s;flex:none;cursor:pointer}
-            .rt-row input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .2s}
+            .rt-row input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .38s cubic-bezier(.32,.72,0,1),width .18s ease}
+            .rt-row input:active::after{width:29px}
+            .rt-row input:checked:active::after{width:29px;transform:translateX(11px)!important}
             .rt-row input:checked{background:#34c759}
             .rt-row input:checked::after{transform:translateX(18px)}
         
@@ -1182,7 +1188,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h45</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 22h00</div></div>
                 </div>
             </div>
         </div>
@@ -2966,6 +2972,78 @@
                     const k = Math.max(0, Math.min(1, 1 - cont.scrollTop / 160));
                     h.style.transform = `scale(${.7 + .3 * k})`; h.style.opacity = String(.3 + .7 * k);
                 }, true);
+            })();
+            (function () {
+                const IOS = 'cubic-bezier(.32,.72,0,1)';
+                const PRESS = 'button,.gbtn,.st-t,.pl-row,.theme-swatch,.poll-o,.reaction-item,.once-blur,.nb-go,.nb-no';
+                // Principe : réponse immédiate (écrasement), puis rebond qui dépasse un peu, avec une légère variation à chaque fois
+                document.addEventListener('pointerdown', e => {
+                    const b = e.target.closest && e.target.closest(PRESS); if (!b || !b.animate) return;
+                    b._pa && b._pa.cancel();
+                    b._pa = b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.93)' }], { duration: 90, fill: 'forwards', composite: 'add' });
+                }, true);
+                const release = e => {
+                    const b = e.target.closest && e.target.closest(PRESS); if (!b || !b._pa) return;
+                    const k = 1.04 + Math.random() * .03;
+                    b._pa.cancel(); b._pa = null;
+                    b.animate([{ transform: 'scale(.93)' }, { transform: `scale(${k})` }, { transform: 'scale(1)' }], { duration: 420, easing: IOS, composite: 'add' });
+                };
+                document.addEventListener('pointerup', release, true);
+                document.addEventListener('pointercancel', e => { const b = e.target.closest && e.target.closest(PRESS); if (b && b._pa) { b._pa.cancel(); b._pa = null; } }, true);
+                // 3. bulle en gelée
+                document.addEventListener('pointerdown', e => {
+                    const b = e.target.closest && e.target.closest('#global-comments-container .msg-bubble'); if (!b || e.target.closest('button,a,.poll,.reply-quote')) return;
+                    b._jl = b.animate([{ transform: 'none' }, { transform: 'scale(1.05,.93)' }], { duration: 110, fill: 'forwards' });
+                    const up = () => { document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); if (b._jl) { b._jl.cancel(); b._jl = null; } b.animate([{ transform: 'scale(1.05,.93)' }, { transform: 'scale(.96,1.05)' }, { transform: 'scale(1.015,.99)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' }); };
+                    document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+                }, true);
+                // 1. envoyer : l'avion s'envole
+                document.addEventListener('click', e => {
+                    const sb = e.target.closest && e.target.closest('#send-btn'); if (!sb || !sb.classList.contains('on')) return;
+                    const r = sb.getBoundingClientRect(), p = document.createElement('div');
+                    p.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
+                    p.style.cssText = `position:fixed;left:${r.left + r.width / 2 - 11}px;top:${r.top + r.height / 2 - 11}px;z-index:9999;pointer-events:none`;
+                    document.body.appendChild(p);
+                    const dx = 40 + Math.random() * 30, dy = -(60 + Math.random() * 30);
+                    p.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .15 }, { transform: `translate(${dx}px,${dy}px) rotate(-12deg) scale(.7)`, opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = () => p.remove();
+                }, true);
+                // 5. emojis qui grossissent sous la souris (réactions rapides)
+                document.addEventListener('mousemove', e => {
+                    const row = e.target.closest && e.target.closest('.quick-react'); if (!row) return;
+                    row.querySelectorAll('button').forEach(s => { const r = s.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)); s.style.transform = `scale(${Math.max(1, 1.7 - d / 45)})`; });
+                });
+                document.addEventListener('mouseout', e => { const row = e.target.closest && e.target.closest('.quick-react'); if (row && !row.contains(e.relatedTarget)) row.querySelectorAll('button').forEach(s => s.style.transform = ''); });
+                // 6. coche qui se dessine sur la pastille choisie
+                document.addEventListener('click', e => {
+                    const sw = e.target.closest && e.target.closest('.theme-swatch'); if (!sw) return;
+                    const box = sw.parentElement; box.querySelectorAll('.sw-check').forEach(x => x.remove());
+                    const c = document.createElement('span'); c.className = 'sw-check';
+                    c.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="24" stroke-dashoffset="24"/></svg>';
+                    sw.style.position = 'relative'; sw.appendChild(c);
+                    c.querySelector('path').animate([{ strokeDashoffset: 24 }, { strokeDashoffset: 0 }], { duration: 360, easing: IOS, fill: 'forwards' });
+                });
+                // 7. tirer vers le bas en haut du chat : le chapeau tourne et recharge
+                let y0 = null, d = 0, hat = null, inner = null;
+                document.addEventListener('touchstart', e => { const c = e.target.closest && e.target.closest('#global-comments-container'); if (c && c.scrollTop <= 0) { y0 = e.touches[0].clientY; d = 0; } else y0 = null; }, { passive: true });
+                document.addEventListener('touchmove', e => {
+                    if (y0 == null) return; const c = document.getElementById('global-comments-container');
+                    d = Math.max(0, Math.min(90, (e.touches[0].clientY - y0) * .5)); if (!d) return;
+                    if (!hat) { hat = document.createElement('div'); hat.id = 'pull-hat'; hat.textContent = '🎓'; document.getElementById('chat-modal').appendChild(hat); }
+                    const r = c.getBoundingClientRect(); hat.style.top = (r.top + 6) + 'px'; hat.style.left = (r.left + r.width / 2) + 'px';
+                    hat.style.transform = `translate(-50%,0) scale(${Math.min(1, d / 55)}) rotate(${d * 5}deg)`; hat.style.opacity = Math.min(1, d / 40);
+                    c.style.transform = `translateY(${d}px)`; c.style.transition = 'none';
+                }, { passive: true });
+                document.addEventListener('touchend', async () => {
+                    if (y0 == null) return; y0 = null; const c = document.getElementById('global-comments-container'); if (!c) return;
+                    c.style.transition = 'transform .45s ' + IOS;
+                    if (d > 55 && hat) {
+                        c.style.transform = 'translateY(46px)';
+                        const a = hat.animate([{ transform: 'translate(-50%,0) scale(1) rotate(0)' }, { transform: 'translate(-50%,0) scale(1) rotate(720deg)' }], { duration: 900, easing: IOS });
+                        try { await loadGlobalComments(); } catch (er) {}
+                        await a.finished.catch(() => {});
+                    }
+                    c.style.transform = ''; if (hat) { hat.style.opacity = 0; hat.style.transform = 'translate(-50%,0) scale(0)'; } d = 0;
+                }, { passive: true });
             })();
             function _cascade(cont) {
                 try {
