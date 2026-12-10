@@ -734,6 +734,28 @@
             .sb-av img{width:100%;height:100%;object-fit:cover}
             .sb-row b{font-size:15px;color:#1f2937}
             .sb-x{margin-top:12px;padding:11px;border-radius:14px;font-weight:800;background:rgba(28,48,92,.08);color:#16233d}
+            .mb-card{width:100%;max-width:30rem;max-height:86vh;display:flex;flex-direction:column;background:rgba(255,255,255,.95);border-radius:28px;padding:18px;box-shadow:0 30px 70px rgba(0,0,0,.25)}
+            .mb-h{display:flex;align-items:center;gap:8px;font-size:20px;color:#16233d;margin:2px 2px 12px}
+            .mb-h b{font-weight:800}
+            .mb-cnt{min-width:26px;height:24px;padding:0 8px;border-radius:999px;background:var(--bubble-me,#0a84ff);color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+            .mb-x{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#f1f5f9;color:#64748b;font-size:14px}
+            .mb-q{width:100%;padding:11px 14px;border-radius:14px;background:#f1f5f9;border:0;outline:none;font-size:14px;margin-bottom:10px}
+            .mb-list{overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:2px}
+            .mb-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:#f8fafc}
+            .mb-row.banned{opacity:.6}
+            .mb-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;overflow:hidden;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+            .mb-av img{width:100%;height:100%;object-fit:cover}
+            .mb-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+            .mb-t b{font-size:15px;color:#1f2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+            .mb-pw{font-family:ui-monospace,monospace;font-size:12px;color:#64748b;cursor:pointer;align-self:flex-start;padding:1px 6px;border-radius:8px}
+            .mb-pw.on{background:#eef4ff;color:#1d4ed8}
+            .mb-ban{font-size:12px;color:#dc2626;font-weight:700}
+            .mb-dots{width:34px;height:34px;border-radius:50%;background:#fff;color:#64748b;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.08);flex:none}
+            .mb-empty{text-align:center;color:#94a3b8;padding:20px}
+            .mb-pop{position:fixed;z-index:10001;width:170px;background:#fff;border-radius:16px;padding:6px;box-shadow:0 14px 36px rgba(0,0,0,.22)}
+            .mb-pop button{width:100%;text-align:left;padding:10px 12px;border-radius:11px;font-weight:800;font-size:14px}
+            .mb-pop .danger{color:#dc2626}.mb-pop .danger:hover{background:#fee2e2}
+            .mb-pop .ok{color:#16a34a}.mb-pop .ok:hover{background:#dcfce7}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1239,7 +1261,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 00h08</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 00h20</div></div>
                 </div>
             </div>
         </div>
@@ -1296,23 +1318,13 @@
             </div>
         </div>
 
-        <div id="members-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md">
-            <div class="glass-card w-full max-w-xl p-8 rounded-[2.5rem] modal-animate">
-                <h2 class="text-2xl font-bold mb-6">👥 Liste des Membres</h2>
-                <div class="overflow-x-auto max-h-[60vh] overflow-y-auto">
-                    <table class="w-full text-left text-sm">
-                        <thead>
-                            <tr class="border-b border-gray-200 text-gray-500 uppercase text-[10px] font-black">
-                                <th class="py-2">Pseudo</th>
-                                <th class="py-2">Mot de passe</th>
-                                <th class="py-2 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="members-list-body"></tbody>
-                    </table>
-                </div>
-                <button onclick="closeMembersPanel()" class="w-full mt-6 py-3 bg-gray-200 rounded-xl font-bold">Fermer</button>
+        <div id="members-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md" onmousedown="if(event.target===this)closeMembersPanel()">
+            <div class="mb-card">
+                <div class="mb-h"><span>👥</span><b>Membres</b><span class="mb-cnt" id="mb-cnt"></span><button type="button" class="mb-x" onclick="closeMembersPanel()" aria-label="Fermer">✕</button></div>
+                <input id="mb-q" class="mb-q" placeholder="🔍 Chercher un membre…" oninput="renderMembers()">
+                <div id="members-list-body" class="mb-list"></div>
             </div>
+        </div>
         </div>
 
         <div id="chat-modal" class="hidden fixed inset-0 z-[150] flex flex-col bg-white/40 backdrop-blur-2xl modal-animate">
@@ -2578,15 +2590,36 @@
                 await loadSynthesesList();
             }
 
+            let _members = [];
             async function openMembersPanel() {
                 document.getElementById('members-modal').classList.remove('hidden');
+                const q = document.getElementById('mb-q'); if (q) q.value = '';
                 const { data: users } = await _supabase.from('utilisateurs').select('*').neq('pseudo', 'Yassine El').order('pseudo');
-                const body = document.getElementById('members-list-body');
-                body.innerHTML = users.map(u => {
+                _members = users || []; renderMembers(true);
+            }
+            function renderMembers(anim) {
+                const body = document.getElementById('members-list-body'), q = (document.getElementById('mb-q').value || '').trim().toLowerCase();
+                const list = _members.filter(u => !q || dn(u.id, u.pseudo).toLowerCase().includes(q) || u.pseudo.toLowerCase().includes(q));
+                document.getElementById('mb-cnt').textContent = _members.length;
+                body.innerHTML = list.map(u => {
                     const isBanned = u.banned_until && new Date(u.banned_until) > new Date();
-                    const displayPwd = canViewPasswordsGlobal ? u.password : '***';
-                    return `<tr class="border-b border-gray-100"><td class="py-3 font-bold text-gray-800">${escapeHTML(dn(u.id,u.pseudo))}</td><td class="py-3 font-mono text-xs text-blue-600">${displayPwd}</td><td class="py-3 text-right">${isAdmin ? `<button onclick="${isBanned ? `unbanUser('${u.id}', '${u.pseudo}')` : `banUser('${u.pseudo}')`}" class="px-3 py-1 rounded-lg text-[10px] font-black uppercase transition-all ${isBanned ? 'bg-green-100 text-green-600 hover:bg-green-200' : 'bg-red-100 text-red-600 hover:bg-red-200'}">${isBanned ? 'Débannir' : 'Bannir'}</button>` : ''}</td></tr>`;
-                }).join('');
+                    const uc = userColor(u.pseudo), a = avatarMap[u.id];
+                    const pw = canViewPasswordsGlobal ? `<span class="mb-pw" data-p="${escapeHTML(encodeURIComponent(u.password || ''))}" onclick="event.stopPropagation();mbPw(this)">•••••• 👁</span>` : '';
+                    return `<div class="mb-row ${isBanned ? 'banned' : ''}"><span class="mb-av" style="background:${uc.bg};color:${uc.fg}">${a ? `<img src="${escapeHTML(a)}">` : escapeHTML((Array.from(u.pseudo.trim())[0] || '?').toUpperCase())}</span><div class="mb-t"><b>${escapeHTML(dn(u.id, u.pseudo))}</b>${isBanned ? '<small class="mb-ban">⛔ Banni</small>' : pw}</div>${isAdmin ? `<button type="button" class="mb-dots" onclick="event.stopPropagation();mbMenu(this,'${u.id}','${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}',${isBanned ? 1 : 0})">⋯</button>` : ''}</div>`;
+                }).join('') || '<div class="mb-empty">Personne trouvé</div>';
+                if (anim) [...body.children].slice(0, 12).forEach((r, k) => r.animate && r.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 50 + k * 35, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
+            }
+            function mbPw(el) { const show = el.textContent.startsWith('•'); let p = ''; try { p = decodeURIComponent(el.dataset.p); } catch (e) {} el.textContent = show ? p + ' 🙈' : '•••••• 👁'; el.classList.toggle('on', show); }
+            function mbMenu(btn, id, pseudo, banned) {
+                document.querySelectorAll('.mb-pop').forEach(p => p.remove());
+                const p = document.createElement('div'); p.className = 'mb-pop';
+                p.innerHTML = banned ? `<button type="button" class="ok">✅ Débannir</button>` : `<button type="button" class="danger">⛔ Bannir</button>`;
+                document.body.appendChild(p);
+                const r = btn.getBoundingClientRect(); p.style.top = (r.bottom + 6) + 'px'; p.style.left = Math.max(8, r.right - 170) + 'px';
+                if (r.bottom + 60 > innerHeight) p.style.top = (r.top - 54) + 'px';
+                p.animate && p.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
+                p.querySelector('button').onclick = () => { p.remove(); banned ? unbanUser(id, pseudo) : banUser(pseudo); };
+                setTimeout(() => document.addEventListener('mousedown', function off(e) { if (!p.contains(e.target)) { p.remove(); document.removeEventListener('mousedown', off); } }), 0);
             }
 
             async function unbanUser(userId, pseudo) {
