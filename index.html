@@ -1,4 +1,4 @@
-<!DOCTYPE html>hh
+<!DOCTYPE html>
     <html lang="fr" class="h-full">
     <head>
         <meta charset="UTF-8">
@@ -720,6 +720,20 @@
             }
             .msg-menu button{display:flex;align-items:center;gap:10px}
             .mi-ic{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+            .seen-list.sv-hide{display:none!important}
+            .seen-list.sv-priv{display:flex!important;font-size:11px;font-weight:700;color:#64748b!important;padding:0 6px;margin-top:3px;animation:svIn .3s ease}
+            .seen-list{cursor:pointer}
+            .sb-card{width:min(340px,92vw);max-height:70vh;display:flex;flex-direction:column;background:#fff;border-radius:24px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+            .sb-h{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;color:#16233d;margin:2px 2px 12px;letter-spacing:-.01em}
+            .sb-n{min-width:26px;height:26px;padding:0 8px;border-radius:999px;background:var(--bubble-me,#0a84ff);color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+            .sb-c{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#f1f5f9;color:#64748b;font-size:13px;display:flex;align-items:center;justify-content:center}
+            .sb-list{overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin:0 -4px;padding:0 4px}
+            .sb-row{display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:14px}
+            .sb-row:nth-child(odd){background:#f5f7fb}
+            .sb-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;overflow:hidden;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+            .sb-av img{width:100%;height:100%;object-fit:cover}
+            .sb-row b{font-size:15px;color:#1f2937}
+            .sb-x{margin-top:12px;padding:11px;border-radius:14px;font-weight:800;background:rgba(28,48,92,.08);color:#16233d}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1225,7 +1239,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 23h25</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 00h08</div></div>
                 </div>
             </div>
         </div>
@@ -2900,6 +2914,9 @@
                         if (n && n <= 12 && lines <= 1) b.classList.add('pill-b');
                         else if (lines >= 4) b.classList.add('card-b');
                     });
+                    if (currentChatType === 'private') {
+                        cont.querySelectorAll('.seen-list').forEach(sl => { const t = sl.firstChild; if (t && t.nodeType === 3) t.textContent = 'Vu'; });
+                    }
                     cont._sv = sv; cont._tl = tl;
                     cont._ids = ids; cont._rx = rx; cont._pw = pw; cont._pm = pm;
                 } catch (e) {}
@@ -3113,6 +3130,20 @@
                 if (c && c.animate) c.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.95) translateY(8px)', opacity: 0 }], { duration: 200, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
                 el.style.pointerEvents = 'none';
                 el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }).onfinish = () => el.remove();
+            }
+            function openSeenBy(el) {
+                if (currentChatType === 'private') return;
+                let list = []; try { list = JSON.parse(decodeURIComponent(el.dataset.who || '%5B%5D')); } catch (e) {}
+                if (!list.length) return;
+                const bg = document.createElement('div'); bg.className = 'av-bg';
+                const rows = list.map(p => { const id = _idByPseudo[p], a = id != null ? avatarMap[id] : null, uc = userColor(p);
+                    return `<div class="sb-row"><span class="sb-av" style="background:${uc.bg};color:${uc.fg}">${a ? `<img src="${escapeHTML(a)}">` : escapeHTML((Array.from(p.trim())[0] || '?').toUpperCase())}</span><b>${escapeHTML(id != null ? dn(id, p) : nm(p))}</b></div>`; }).join('');
+                bg.innerHTML = `<div class="sb-card"><div class="sb-h"><span>Vu par</span><span class="sb-n">${list.length}</span><button type="button" class="sb-c" aria-label="Fermer">✕</button></div><div class="sb-list">${rows}</div><button type="button" class="sb-x">Fermer</button></div>`;
+                document.body.appendChild(bg);
+                const close = () => _fadeRemove(bg);
+                bg.querySelector('.sb-x').onclick = close; bg.querySelector('.sb-c').onclick = close;
+                bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
+                [...bg.querySelectorAll('.sb-row')].forEach((r, k) => r.animate && r.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 60 + k * 40, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
             }
             function _hide(id) {
                 const m = typeof id === 'string' ? document.getElementById(id) : id; if (!m || m.classList.contains('hidden')) return;
@@ -3515,12 +3546,11 @@
                 };
 
                 picker.addEventListener('emoji-click', (e) => {
-                    wrapper.classList.remove('open');
+                    if (!window._emojiForInput) wrapper.classList.remove('open');
                     if (window._emojiForInput) {
-                        window._emojiForInput = false;
                         const i = document.getElementById('global-comment-text'), u = e.detail.unicode;
                         const a = i.selectionStart == null ? i.value.length : i.selectionStart, b2 = i.selectionEnd == null ? a : i.selectionEnd;
-                        i.value = i.value.slice(0, a) + u + i.value.slice(b2); i.focus();
+                        i.value = i.value.slice(0, a) + u + i.value.slice(b2); if (!matchMedia('(pointer:coarse)').matches) i.focus();
                         try { i.setSelectionRange(a + u.length, a + u.length); } catch (er) {}
                         i.dispatchEvent(new Event('input'));
                         return;
@@ -3529,8 +3559,8 @@
                 });
 
                 document.addEventListener('mousedown', (e) => {
-                    if (!wrapper.contains(e.target) && !e.target.classList.contains('reaction-trigger')) {
-                        wrapper.classList.remove('open');
+                    if (!wrapper.contains(e.target) && !e.target.classList.contains('reaction-trigger') && !(window._emojiForInput && e.target.id === 'global-comment-text')) {
+                        wrapper.classList.remove('open'); window._emojiForInput = false;
                     }
                 });
             })();
@@ -3872,8 +3902,9 @@
                           }).map(v => nm(v.user_pseudo)))].join(', ') || ""
                         : "";
                     const _vArr = vStr ? vStr.split(', ') : [];
-                    const _vAv = (c.vues_messages || []).map(v => canon(v.user_pseudo)).filter((p, i, a) => p !== 'Yassine El' && a.indexOf(p) === i && _vArr.includes(nm(p))).slice(0, 6).map(p => { const id = _idByPseudo[p], a = avatarMap[id], uc = userColor(p); return `<span class="sv-av" title="${escapeHTML(nm(p))}" style="background:${uc.bg};color:${uc.fg}">${a ? `<img src="${escapeHTML(a)}">` : escapeHTML((Array.from(p.trim())[0] || '?').toUpperCase())}</span>`; }).join('');
-                    let vuesHtml = vStr ? `<div class="seen-list" title="Vu par ${escapeHTML(vStr)}">Vu par ${_vArr.length}<span class="sv-avs">${_vAv}</span></div>` : '<div></div>';
+                    const _vAll = (c.vues_messages || []).map(v => canon(v.user_pseudo)).filter((p, i, a) => p !== 'Yassine El' && a.indexOf(p) === i && _vArr.includes(nm(p)));
+                    const _vAv = _vAll.slice(0, 6).map(p => { const id = _idByPseudo[p], a = avatarMap[id], uc = userColor(p); return `<span class="sv-av" title="${escapeHTML(nm(p))}" style="background:${uc.bg};color:${uc.fg}">${a ? `<img src="${escapeHTML(a)}">` : escapeHTML((Array.from(p.trim())[0] || '?').toUpperCase())}</span>`; }).join('');
+                    let vuesHtml = vStr ? `<div class="seen-list" data-who="${escapeHTML(encodeURIComponent(JSON.stringify(_vAll)))}" onclick="event.stopPropagation();openSeenBy(this)" title="Vu par ${escapeHTML(vStr)}">Vu par ${_vArr.length}<span class="sv-avs">${_vAv}</span></div>` : '<div></div>';
                     const time = formatTime(c.created_at);
                     // Utiliser dbSeenIds (pas vuesIds) : localStorage ne doit pas bloquer l'écriture en DB
                     if(!isMe && !dbSeenIds.has(String(c.id))) unseenIds.push(c.id);
