@@ -98,7 +98,7 @@
             .hdr-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#1c2a44;background:linear-gradient(135deg,#fff,#d9e4f8);box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(10,132,255,.35),0 6px 16px rgba(28,48,92,.2);transition:transform .2s}
             .hdr-avatar:hover{transform:scale(1.06)}
             .dow{font-size:11.5px!important;font-weight:700!important;letter-spacing:.12em;text-transform:uppercase;color:#6b7a94!important;padding:8px 0;border-radius:999px}
-            .dow-today{color:#0a84ff!important;background:rgba(10,132,255,.1);box-shadow:inset 0 0 0 1px rgba(10,132,255,.22),0 0 22px rgba(10,132,255,.22)}
+            .dow-today{color:var(--primary-color,#0a84ff)!important;background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--primary-color,#0a84ff) 45%,transparent),0 3px 10px rgba(28,48,92,.08)}
             @media (max-width:700px){.hdr{border-radius:30px!important;padding:12px!important}.gbtn span:not(.gic):not(.hidden){font-size:13px}}
             /* ===== fin ACCUEIL ===== */
 
@@ -806,8 +806,15 @@
             mark.srch-m{background:#fde047;color:inherit;border-radius:3px;padding:0 1px}
             #hv-rx{position:fixed;z-index:450;display:flex;gap:2px;background:rgba(255,255,255,.95);border-radius:999px;padding:4px 6px;box-shadow:0 8px 24px rgba(28,48,92,.18);opacity:0;pointer-events:none;transform:translateY(6px) scale(.9);transform-origin:bottom center;transition:opacity .2s,transform .3s cubic-bezier(.32,.72,0,1)}
             #hv-rx.on{opacity:1;pointer-events:auto;transform:none}
-            #hv-rx button{width:34px;height:34px;border-radius:50%;font-size:19px;display:flex;align-items:center;justify-content:center;transition:transform .15s cubic-bezier(.32,.72,0,1),background .15s}
-            #hv-rx button:hover{transform:scale(1.3) translateY(-3px);background:rgba(10,132,255,.08)}
+            #hv-rx button{width:34px;height:34px;border-radius:50%;font-size:19px;display:flex;align-items:center;justify-content:center;transition:transform .38s cubic-bezier(.34,1.56,.64,1),filter .3s;will-change:transform}
+            #hv-rx.on button{animation:hvw .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i)*38ms)}
+            @keyframes hvw{0%{opacity:0;transform:translateY(10px) scale(.4)}60%{opacity:1;transform:translateY(-4px) scale(1.12)}100%{transform:none}}
+            #hv-rx:hover button{transform:scale(.92)}
+            #hv-rx button:hover{transform:translateY(-8px) scale(1.55)!important;filter:drop-shadow(0 6px 8px rgba(28,48,92,.25))}
+            #hv-rx button:hover+button,#hv-rx button:has(+button:hover){transform:translateY(-3px) scale(1.15)!important}
+            #hv-rx button:active{transform:translateY(-6px) scale(1.3)!important;transition-duration:.09s}
+            #hv-rx .hv-plus{color:#64748b;background:rgba(100,116,139,.1);margin-left:2px}
+            #hv-rx .hv-plus:hover{color:#0a84ff;background:rgba(10,132,255,.12);filter:none;transform:rotate(90deg) scale(1.15)!important}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -890,6 +897,12 @@
             .pl-av .face img{width:100%;height:100%;object-fit:cover}
             .pl-av .presence-dot{position:absolute;right:0;bottom:0;border:2px solid rgba(255,255,255,.9);margin:0}
             .pl-mid{flex:1;min-width:0}
+            .pl-draft{font-size:12.5px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+            .pl-draft b{color:#e11d48;font-weight:700}
+            .reaction-count{display:inline-block;overflow:hidden;vertical-align:bottom;height:1.25em;line-height:1.25em}
+            .reaction-count>span{display:inline-block}
+            .rc-up{animation:rcUp .42s cubic-bezier(.32,.72,0,1)}
+            @keyframes rcUp{0%{transform:translateY(100%);opacity:0}100%{transform:none;opacity:1}}
             .pl-name{font-weight:900;color:#0f172a;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
             .pl-prev{font-size:13px;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
             .pl-row.unread .pl-prev{color:#0f172a;font-weight:800}
@@ -1311,7 +1324,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 01h35</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 01h55</div></div>
                 </div>
             </div>
         </div>
@@ -1391,7 +1404,7 @@
                 </div>
                 <div class="flex items-center gap-3">
                     <button id="btn-delete-convo" onclick="deletePrivateConversation()" class="hidden w-10 h-10 flex items-center justify-center bg-red-100/70 rounded-full text-xl hover:bg-red-200 transition-colors" title="Supprimer la discussion"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#d92d20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
-                    <button onclick="closeChat()" class="w-12 h-12 flex items-center justify-center bg-white/40 rounded-full text-3xl hover:bg-white transition-colors">&times;</button>
+                    <button onclick="closeChat()" aria-label="Fermer" class="w-12 h-12 flex items-center justify-center bg-white/40 rounded-full hover:bg-white transition-colors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="display:block"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 </div>
             </div>
             <div id="chat-search-bar" class="hidden max-w-none mx-auto w-full px-6 pt-3">
@@ -1448,7 +1461,7 @@
                         <h2 id="detail-title" class="text-xl font-bold text-gray-800"></h2>
                         <p id="detail-course" class="text-xs font-black text-blue-500 uppercase tracking-widest"></p>
                     </div>
-                    <button onclick="closeModal()" class="w-10 h-10 flex items-center justify-center bg-white/50 rounded-full text-2xl hover:bg-white">&times;</button>
+                    <button onclick="closeModal()" aria-label="Fermer" class="w-10 h-10 flex items-center justify-center bg-white/50 rounded-full hover:bg-white"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="display:block"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 </div>
                 <div class="p-6 overflow-y-auto">
                     <h3 class="text-xs font-bold text-gray-400 uppercase mb-4">À faire</h3>
@@ -2912,7 +2925,7 @@
                         const dot = userCanSeePresence ? `<span class="presence-dot ${onlineUsers.has(u.pseudo) ? 'online' : 'offline'}" data-presence-pseudo="${escapeHTML(u.pseudo)}"></span>` : '';
                         return `<button class="pl-row" onclick="this.classList.add('pl-pick');openPrivateChat('${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}', '${u.id}')">
                             <div class="pl-av"><div class="face" style="background:${uc.bg};color:${uc.fg}">${face}</div>${dot}</div>
-                            <div class="pl-mid"><div class="pl-name" style="color:${ncol(u.id,'')}">${escapeHTML(dn(u.id,u.pseudo))}</div><span class="pl-edit" title="Renommer" onclick="event.stopPropagation();renameUser('${u.id}','${escapeHTML(u.pseudo).replace(/'/g,'&#39;')}')">✎</span></div>
+                            <div class="pl-mid"><div style="min-width:0;flex:1"><div class="pl-name" style="color:${ncol(u.id,'')}">${escapeHTML(dn(u.id,u.pseudo))}</div>${(() => { const d = _drafts()['p:' + u.id]; return d ? `<div class="pl-draft"><b>Brouillon :</b> ${escapeHTML(d.replace(/\s+/g, ' ').slice(0, 40))}${d.length > 40 ? '…' : ''}</div>` : ''; })()}</div><span class="pl-edit" title="Renommer" onclick="event.stopPropagation();renameUser('${u.id}','${escapeHTML(u.pseudo).replace(/'/g,'&#39;')}')">✎</span></div>
                         </button>`;
                     }).join('') : '<p style="text-align:center;color:#64748b;font-size:13px;padding:30px">Personne trouvé.</p>';
                     _updateOnlineCountBadge();
@@ -3328,11 +3341,11 @@
                 let bar, cur = null, hideT;
                 function build() {
                     bar = document.createElement('div'); bar.id = 'hv-rx';
-                    bar.innerHTML = ['❤️', '😂', '😮', '😢', '👍', '🔥'].map(e => `<button type="button" data-e="${e}">${e}</button>`).join('');
+                    bar.innerHTML = ['❤️', '😂', '😮', '😢', '👍', '🔥'].map((e, i) => `<button type="button" data-e="${e}" style="--i:${i}">${e}</button>`).join('') + '<button type="button" class="hv-plus" style="--i:6" title="Plus de réactions"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>';
                     document.body.appendChild(bar);
                     bar.addEventListener('mouseenter', () => clearTimeout(hideT));
                     bar.addEventListener('mouseleave', hide);
-                    bar.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || !cur) return; reactionTargetId = Number(cur.dataset.msgId); window._emojiForInput = false; addReactionToMessage(b.dataset.e); hide(true); });
+                    bar.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || !cur) return; if (b.classList.contains('hv-plus')) { const id = Number(cur.dataset.msgId), r = b.getBoundingClientRect(); hide(true); openEmojiPicker(id, { clientX: r.left, clientY: r.bottom + 6 }); return; } reactionTargetId = Number(cur.dataset.msgId); window._emojiForInput = false; addReactionToMessage(b.dataset.e); hide(true); });
                 }
                 function hide(now) { clearTimeout(hideT); hideT = setTimeout(() => { if (bar) bar.classList.remove('on'); cur = null; }, now === true ? 0 : 220); }
                 document.addEventListener('mouseover', e => {
@@ -3342,7 +3355,7 @@
                     if (!bar) build();
                     clearTimeout(hideT); if (cur === bub) return; cur = bub;
                     const r = bub.getBoundingClientRect(), mine = bub.classList.contains('is-me');
-                    const bw = 236, bh = 42;
+                    const bw = 278, bh = 42;
                     bar.style.top = Math.max(8, r.top + r.height / 2 - bh / 2) + 'px';
                     let lx = mine ? r.left - bw - 44 : r.right + 44;
                     if (lx + bw > innerWidth - 8) lx = innerWidth - bw - 8; if (lx < 8) lx = 8;
@@ -3351,6 +3364,12 @@
                 });
                 document.addEventListener('scroll', () => hide(true), true);
             })();
+            function _rxUp(id, e, n) { const M = window._rxPrev || (window._rxPrev = {}), k = id + e, p = M[k]; M[k] = n; return p !== undefined && n > p ? 'rc-up' : ''; }
+            function _draftKey() { return currentChatType === 'private' ? 'p:' + assistanceTargetId : 'g'; }
+            function _drafts() { try { return JSON.parse(localStorage.getItem('agenda_drafts') || '{}'); } catch (e) { return {}; } }
+            function _setDraft(k, v) { try { const d = _drafts(); if (v && v.trim()) d[k] = v; else delete d[k]; localStorage.setItem('agenda_drafts', JSON.stringify(d)); } catch (e) {} }
+            function _restoreDraft() { const i = document.getElementById('global-comment-text'); if (!i) return; i.value = _drafts()[_draftKey()] || ''; i.dispatchEvent(new Event('input')); }
+            document.addEventListener('input', e => { if (e.target && e.target.id === 'global-comment-text' && e.isTrusted) _setDraft(_draftKey(), e.target.value); });
             function _cascade(cont) {
                 try {
                     if (!cont.animate) return;
@@ -3394,7 +3413,7 @@
                 document.getElementById('btn-delete-convo').classList.add('hidden');
                 if (userHasPdfAccess) document.getElementById('btn-pdf-chat').classList.remove('hidden');
                 else document.getElementById('btn-pdf-chat').classList.add('hidden');
-                _prepChat(); loadGlobalComments();
+                _prepChat(); loadGlobalComments(); _restoreDraft();
             }
 
             async function openPrivateChat(targetPseudo, targetId) {
@@ -3413,7 +3432,7 @@
                     : '';
                 document.getElementById('chat-title').innerHTML = `<span style="color:${ncol(targetId,'')}">${escapeHTML(dn(targetId,targetPseudo))}</span> ${dotHtml}`;
                 document.getElementById('btn-delete-convo').classList.remove('hidden');
-                _prepChat(); loadGlobalComments();
+                _prepChat(); loadGlobalComments(); _restoreDraft();
             }
 
             function handleBellClick() {
@@ -4017,7 +4036,7 @@
                                         ? (userHasReacted ? `${names}\nCliquer pour retirer` : names)
                                         : (userHasReacted ? 'Cliquer pour retirer' : '');
                                     const safeNames = names.replace(/"/g, '&quot;');
-                                    reactionsHtml += `<span class="reaction-item ${userHasReacted ? 'reaction-user-active' : ''}" onclick="event.stopPropagation();handleReactionClickDesktop(${c.id}, '${emoji}', ${userHasReacted})" data-names="${safeNames}" data-can-remove="${userHasReacted ? '1' : '0'}" data-msg-id="${c.id}" data-emoji="${emoji}" title="${tooltipText}">${emoji}${count > 1 ? `<span class="reaction-count">${count}</span>` : ''}</span>`;
+                                    reactionsHtml += `<span class="reaction-item ${userHasReacted ? 'reaction-user-active' : ''}" onclick="event.stopPropagation();handleReactionClickDesktop(${c.id}, '${emoji}', ${userHasReacted})" data-names="${safeNames}" data-can-remove="${userHasReacted ? '1' : '0'}" data-msg-id="${c.id}" data-emoji="${emoji}" title="${tooltipText}">${emoji}${count > 1 ? `<span class="reaction-count"><span class="${_rxUp(c.id, emoji, count)}">${count}</span></span>` : ''}</span>`;
                                 }
                             }
                             reactionsHtml += `</div>`;
@@ -4302,6 +4321,7 @@ async function markAsSeen(id) {
                 let eph = false;
                 if (/(^|\s)\/e$/i.test(m) && !m.startsWith('/supp ')) { eph = true; m = m.replace(/\s*\/e$/i, '').trim(); }
                 if (!m && !files.length) return;
+                _setDraft(_draftKey(), '');
                 if (!files.length && /^https?:\/\/\S+$/.test(m)) { const iu = resolveImageUrl(m); if (iu && /gif|giphy|tenor/i.test(m)) saveGifRecent(m, iu); }
                 // 2e clic / 2e Entrée : champ déjà vide → rien
 
