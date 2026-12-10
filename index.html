@@ -718,6 +718,8 @@
                 #fs-tip{position:absolute;right:40px;z-index:26;background:#1e293b;color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;white-space:nowrap;opacity:0;pointer-events:none;transform:translateX(8px);transition:opacity .2s,transform .25s cubic-bezier(.32,.72,0,1)}
                 #fs-tip.on{opacity:1;transform:none}
             }
+            .msg-menu button{display:flex;align-items:center;gap:10px}
+            .mi-ic{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:none}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1223,7 +1225,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 23h20</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 23h25</div></div>
                 </div>
             </div>
         </div>
@@ -3885,8 +3887,8 @@
                     const tail = nextSame ? '' : (isMe ? 'border-bottom-right-radius:6px;' : 'border-bottom-left-radius:6px;');
 
                     const menuItems = `
-                        <button onclick="event.stopPropagation();replyById(${c.id})">↩️ Répondre</button>
-                        <button onclick="event.stopPropagation();forwardById(${c.id})">↪️ Transférer</button>
+                        <button onclick="event.stopPropagation();replyById(${c.id})"><span class="mi-ic" style="background:#0a84ff"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></span>Répondre</button>
+                        <button onclick="event.stopPropagation();forwardById(${c.id})"><span class="mi-ic" style="background:#22c55e"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>Envoyer à…</button>
                         <div class="quick-react">${['❤️','👍','😂','😮','😢','🙏'].map(e => `<button onclick="event.stopPropagation();quickReact(${c.id},'${e}',true)">${e}</button>`).join('')}<button onclick="reactById(${c.id}, event)" title="Plus">＋</button></div>
                         ${canPin ? `<button onclick="event.stopPropagation();pinById(${c.id})">📌 ${c.is_pinned ? 'Désépingler' : 'Épingler'}</button>` : ''}
                         ${isMe && !c.is_deleted ? `<button onclick="event.stopPropagation();editById(${c.id})">✏️ Modifier</button>` : ''}
