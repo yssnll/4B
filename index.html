@@ -756,6 +756,11 @@
             .mb-pop button{width:100%;text-align:left;padding:10px 12px;border-radius:11px;font-weight:800;font-size:14px}
             .mb-pop .danger{color:#dc2626}.mb-pop .danger:hover{background:#fee2e2}
             .mb-pop .ok{color:#16a34a}.mb-pop .ok:hover{background:#dcfce7}
+            .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+            .mb-pw{display:inline-flex;align-items:center;gap:6px}
+            .mb-ban,.mb-pop button{display:flex;align-items:center;gap:8px}
+            .mb-gi{display:flex;color:var(--bubble-me,#0a84ff)}
+            .mb-qw{position:relative}.mb-qw .ic{position:absolute;left:13px;top:13px;color:#94a3b8}.mb-qw .mb-q{padding-left:38px}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1261,7 +1266,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 00h20</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 00h25</div></div>
                 </div>
             </div>
         </div>
@@ -1320,8 +1325,8 @@
 
         <div id="members-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md" onmousedown="if(event.target===this)closeMembersPanel()">
             <div class="mb-card">
-                <div class="mb-h"><span>👥</span><b>Membres</b><span class="mb-cnt" id="mb-cnt"></span><button type="button" class="mb-x" onclick="closeMembersPanel()" aria-label="Fermer">✕</button></div>
-                <input id="mb-q" class="mb-q" placeholder="🔍 Chercher un membre…" oninput="renderMembers()">
+                <div class="mb-h"><span class="mb-gi"><svg class="ic" viewBox="0 0 24 24" style="width:22px;height:22px"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.8"/><path d="M15.5 14.2A5 5 0 0121.5 19"/></svg></span><b>Membres</b><span class="mb-cnt" id="mb-cnt"></span><button type="button" class="mb-x" onclick="closeMembersPanel()" aria-label="Fermer">✕</button></div>
+                <div class="mb-qw"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="mb-q" class="mb-q" placeholder="Chercher un membre…" oninput="renderMembers()"></div>
                 <div id="members-list-body" class="mb-list"></div>
             </div>
         </div>
@@ -2604,16 +2609,16 @@
                 body.innerHTML = list.map(u => {
                     const isBanned = u.banned_until && new Date(u.banned_until) > new Date();
                     const uc = userColor(u.pseudo), a = avatarMap[u.id];
-                    const pw = canViewPasswordsGlobal ? `<span class="mb-pw" data-p="${escapeHTML(encodeURIComponent(u.password || ''))}" onclick="event.stopPropagation();mbPw(this)">•••••• 👁</span>` : '';
-                    return `<div class="mb-row ${isBanned ? 'banned' : ''}"><span class="mb-av" style="background:${uc.bg};color:${uc.fg}">${a ? `<img src="${escapeHTML(a)}">` : escapeHTML((Array.from(u.pseudo.trim())[0] || '?').toUpperCase())}</span><div class="mb-t"><b>${escapeHTML(dn(u.id, u.pseudo))}</b>${isBanned ? '<small class="mb-ban">⛔ Banni</small>' : pw}</div>${isAdmin ? `<button type="button" class="mb-dots" onclick="event.stopPropagation();mbMenu(this,'${u.id}','${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}',${isBanned ? 1 : 0})">⋯</button>` : ''}</div>`;
+                    const pw = canViewPasswordsGlobal ? `<span class="mb-pw" data-p="${escapeHTML(encodeURIComponent(u.password || ''))}" onclick="event.stopPropagation();mbPw(this)"><span class="mb-pt">••••••</span><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>` : '';
+                    return `<div class="mb-row ${isBanned ? 'banned' : ''}"><span class="mb-av" style="background:${uc.bg};color:${uc.fg}">${a ? `<img src="${escapeHTML(a)}">` : escapeHTML((Array.from(u.pseudo.trim())[0] || '?').toUpperCase())}</span><div class="mb-t"><b>${escapeHTML(dn(u.id, u.pseudo))}</b>${isBanned ? '<small class="mb-ban"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Banni</small>' : pw}</div>${isAdmin ? `<button type="button" class="mb-dots" onclick="event.stopPropagation();mbMenu(this,'${u.id}','${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}',${isBanned ? 1 : 0})">⋯</button>` : ''}</div>`;
                 }).join('') || '<div class="mb-empty">Personne trouvé</div>';
                 if (anim) [...body.children].slice(0, 12).forEach((r, k) => r.animate && r.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 50 + k * 35, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
             }
-            function mbPw(el) { const show = el.textContent.startsWith('•'); let p = ''; try { p = decodeURIComponent(el.dataset.p); } catch (e) {} el.textContent = show ? p + ' 🙈' : '•••••• 👁'; el.classList.toggle('on', show); }
+            function mbPw(el) { const show = !el.classList.contains('on'); let p = ''; try { p = decodeURIComponent(el.dataset.p); } catch (e) {} el.innerHTML = `<span class="mb-pt"></span>${show ? '<svg class="ic" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.1 3.9M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>' : '<svg class="ic" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'}`; el.firstChild.textContent = show ? p : '••••••'; el.classList.toggle('on', show); }
             function mbMenu(btn, id, pseudo, banned) {
                 document.querySelectorAll('.mb-pop').forEach(p => p.remove());
                 const p = document.createElement('div'); p.className = 'mb-pop';
-                p.innerHTML = banned ? `<button type="button" class="ok">✅ Débannir</button>` : `<button type="button" class="danger">⛔ Bannir</button>`;
+                p.innerHTML = banned ? `<button type="button" class="ok"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Débannir</button>` : `<button type="button" class="danger"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Bannir</button>`;
                 document.body.appendChild(p);
                 const r = btn.getBoundingClientRect(); p.style.top = (r.bottom + 6) + 'px'; p.style.left = Math.max(8, r.right - 170) + 'px';
                 if (r.bottom + 60 > innerHeight) p.style.top = (r.top - 54) + 'px';
