@@ -1285,7 +1285,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 00h40</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 00h45</div></div>
                 </div>
             </div>
         </div>
@@ -3408,7 +3408,7 @@
             }
 
 
-            function _ago(d) { const m = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 60000)); if (m < 1) return 'maintenant'; if (m < 60) return m + ' min'; const h = Math.round(m / 60); if (h < 24) return h + ' h'; return Math.round(h / 24) + ' j'; }
+            function _ago(d) { if (!d || isNaN(new Date(d).getTime())) return ''; const m = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 60000)); if (m < 1) return 'maintenant'; if (m < 60) return m + ' min'; const h = Math.round(m / 60); if (h < 24) return h + ' h'; return Math.round(h / 24) + ' j'; }
             function renderBellNotifs() {
                 const list = document.getElementById('bell-notif-list'), n0 = privateUnreadList.length;
                 const cnt = document.getElementById('bl-cnt'); if (cnt) cnt.textContent = n0 || '';
@@ -3417,7 +3417,7 @@
                 list.innerHTML = privateUnreadList.map(n => {
                     const cleanMsg = (n.message.includes('[ONCE]') ? 'Message à vue unique' : n.message).replace(/\[PRIV_ID:.*?\]/, "").replace(/\[FNOTE:[^\]]*\]/, "").replace(/\[POLL:[^\]]*\]/, "Sondage").replace(/\[FWD:[^\]]*\]/, "Transféré · ").replace(/\[REPLY:\d+\]/, '').replace(/\[REACTIONS:.*?\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[SYSTEM_TAG\]/, '').trim() || 'Fichier';
                     const p = canon(n.auteur), uc = userColor(p), a = avatarMap[n.auteur_id];
-                    return `<div class="bl-row" onclick="_hide('bell-modal'); openPrivateChat('${escapeHTML(n.auteur).replace(/'/g, '&#39;')}', '${n.auteur_id}')"><span class="bl-av" style="background:${uc.bg};color:${uc.fg}">${a ? `<img src="${escapeHTML(a)}">` : escapeHTML((Array.from(p.trim())[0] || '?').toUpperCase())}</span><div class="bl-t"><div><b>${escapeHTML(dn(n.auteur_id, p))}</b><small> · ${_ago(n.created_at)}</small></div><p>${escapeHTML(cleanMsg)}</p></div><span class="bl-dot"></span></div>`;
+                    return `<div class="bl-row" onclick="_hide('bell-modal'); openPrivateChat('${escapeHTML(n.auteur).replace(/'/g, '&#39;')}', '${n.auteur_id}')"><span class="bl-av" style="background:${uc.bg};color:${uc.fg}">${a ? `<img src="${escapeHTML(a)}">` : escapeHTML((Array.from(p.trim())[0] || '?').toUpperCase())}</span><div class="bl-t"><div><b>${escapeHTML(dn(n.auteur_id, p))}</b>${_ago(n.created_at) ? `<small> · ${_ago(n.created_at)}</small>` : ''}</div><p>${escapeHTML(cleanMsg)}</p></div><span class="bl-dot"></span></div>`;
                 }).join('');
                 [...list.children].slice(0, 10).forEach((r, k) => r.animate && r.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 40 + k * 35, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
             }
@@ -3497,7 +3497,7 @@
 
                 // Messages privés pour moi
                 const { data: privMsgs } = await _supabase.from('commentaires')
-                    .select('id, message, auteur, auteur_id')
+                    .select('id, message, auteur, auteur_id, created_at')
                     .is('devoir_id', null).eq('is_deleted', false)
                     .or(`message.like.%:${currentUserId}:%,message.like.%:${currentUserId}]%`)
                     .neq('auteur_id', currentUserId);
