@@ -664,6 +664,19 @@
             .msg-bubble.card-b{border-radius:14px!important;line-height:1.5}
             .msg-bubble.card-b.is-other{box-shadow:inset 3px 0 0 var(--rc2,#7F77DD),0 2px 8px rgba(0,0,0,.08)!important}
             .msg-bubble.card-b.is-me{box-shadow:inset 3px 0 0 rgba(255,255,255,.7),0 2px 8px rgba(0,0,0,.15)!important}
+            #tt-days{display:none}
+            @media (max-width:700px){
+                #tt-card{padding:14px!important;overflow:hidden!important}
+                #tt-days{display:flex;gap:6px;margin:0 0 12px}
+                #tt-days button{flex:1;padding:9px 0;border-radius:14px;font-weight:800;font-size:14px;color:#475569;background:rgba(255,255,255,.5);transition:background .25s,color .25s}
+                #tt-days button.on{background:var(--primary-color,#0a84ff);color:#fff;box-shadow:0 6px 16px rgba(10,132,255,.3)}
+                #tt-grid{min-width:0!important;grid-template-columns:54px 1fr!important;gap:8px!important}
+                #tt-grid .dow{display:none}
+                #tt-grid > div:first-child{display:none}
+                #tt-grid [data-di]{display:none!important}
+                #tt-grid[data-day="0"] [data-di="0"],#tt-grid[data-day="1"] [data-di="1"],#tt-grid[data-day="2"] [data-di="2"],#tt-grid[data-day="3"] [data-di="3"],#tt-grid[data-day="4"] [data-di="4"]{display:flex!important}
+                #tt-grid .time-slot{min-height:64px!important}
+            }
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1111,14 +1124,15 @@
                 </div>
             </header>
 
-            <div class="glass-card rounded-[2.5rem] p-6 overflow-x-auto">
-                <div class="grid grid-cols-6 gap-4 min-w-[1000px]">
+            <div class="glass-card rounded-[2.5rem] p-6 overflow-x-auto" id="tt-card">
+                <div id="tt-days"><button data-d="0">Lun</button><button data-d="1">Mar</button><button data-d="2">Mer</button><button data-d="3">Jeu</button><button data-d="4">Ven</button></div>
+                <div class="grid grid-cols-6 gap-4 min-w-[1000px]" id="tt-grid">
                     <div class="h-10 text-center text-xs text-gray-400 font-bold uppercase pt-2">Heure</div>
-                    <div class="dow text-center">Lun</div>
-                    <div class="dow text-center">Mar</div>
-                    <div class="dow text-center">Mer</div>
-                    <div class="dow text-center">Jeu</div>
-                    <div class="dow text-center">Ven</div>
+                    <div class="dow text-center d0">Lun</div>
+                    <div class="dow text-center d1">Mar</div>
+                    <div class="dow text-center d2">Mer</div>
+                    <div class="dow text-center d3">Jeu</div>
+                    <div class="dow text-center d4">Ven</div>
                     <div id="timetable-rows" class="contents"></div>
                 </div>
             </div>
@@ -1165,7 +1179,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h25</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h40</div></div>
                 </div>
             </div>
         </div>
@@ -1852,7 +1866,7 @@
                 const { data: o } = await _supabase.from('commentaires').select('id, message, auteur_id, is_deleted').eq('id', origId).maybeSingle();
                 if (!o || o.is_deleted) { showToast('Le message d\'origine n\'existe plus.'); return; }
                 const pv = (o.message || '').match(/\[PRIV_ID:([^:\]]+):([^\]]+)\]/);
-                const goScroll = () => { let n = 0; const t = setInterval(() => { if (document.getElementById('msg-' + origId) || ++n > 20) { clearInterval(t); if (document.getElementById('msg-' + origId)) scrollToMessage(origId); else showToast('Message introuvable dans l\'historique.'); } }, 200); };
+                const goScroll = () => { let n = 0; const t = setInterval(() => { const c = document.getElementById('global-comments-container'); if ((document.getElementById('msg-' + origId) && c && !c._opening && !c.querySelector('.skel')) || ++n > 25) { clearInterval(t); if (document.getElementById('msg-' + origId)) setTimeout(() => scrollToMessage(origId), 900); else showToast('Message introuvable dans l\'historique.'); } }, 200); };
                 if (!pv) { await openGlobalChat(); goScroll(); return; }
                 const a = String(pv[1]), b = String(pv[2]), me = String(currentUserId);
                 if (a !== me && b !== me) { showToast('🔒 Conversation d\'origine privée.'); return; }
@@ -2696,11 +2710,28 @@
                     container.innerHTML += `<div class="flex items-center justify-center text-[10px] font-bold text-gray-400">${time}</div>`;
                     days.forEach((day, i) => {
                         const c = schedule[time][i]; const isP = c === "PAUSE";
-                        container.innerHTML += `<div id="cell-${day}-${time}" onclick="${!isP ? `openDetail('${day}','${time}','${c}')`:''}" class="time-slot rounded-[1.2rem] p-2 min-h-[90px] flex flex-col ${isP?'pause':''}"><span class="text-[9px] font-bold text-blue-600 truncate">${isP?'':(c==='Cours Vide'?'Libre':c)}</span><div class="content-area mt-1 space-y-1"></div></div>`;
+                        container.innerHTML += `<div data-di="${i}" id="cell-${day}-${time}" onclick="${!isP ? `openDetail('${day}','${time}','${c}')`:''}" class="time-slot rounded-[1.2rem] p-2 min-h-[90px] flex flex-col ${isP?'pause':''}"><span class="text-[9px] font-bold text-blue-600 truncate">${isP?'':(c==='Cours Vide'?'Libre':c)}</span><div class="content-area mt-1 space-y-1"></div></div>`;
                     });
                 });
             }
 
+            (function () {
+                let cur = (() => { const g = new Date().getDay(); return g >= 1 && g <= 5 ? g - 1 : 0; })();
+                function setDay(d, dir) {
+                    cur = (d + 5) % 5;
+                    const grid = document.getElementById('tt-grid'); if (!grid) return;
+                    grid.dataset.day = cur;
+                    document.querySelectorAll('#tt-days button').forEach(b => b.classList.toggle('on', +b.dataset.d === cur));
+                    if (dir && grid.animate) grid.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.05,.7,.1,1)' });
+                }
+                window.addEventListener('DOMContentLoaded', () => {
+                    setDay(cur);
+                    document.getElementById('tt-days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const d = +b.dataset.d; setDay(d, d > cur ? 1 : -1); } });
+                    let sx = null, sy = 0; const card = document.getElementById('tt-card');
+                    card.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+                    card.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) setDay(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }, { passive: true });
+                });
+            })();
             function openDetail(d, h, c) {
                 selectedDay = d; selectedHour = h;
                 document.getElementById('detail-title').innerText = d + " " + h;
