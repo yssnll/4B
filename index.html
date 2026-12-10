@@ -700,6 +700,15 @@
             .av-bg>*{animation:avCard .38s cubic-bezier(.32,.72,0,1)}
             @keyframes avIn{from{opacity:0}to{opacity:1}}
             @keyframes avCard{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+            @media (min-width:701px) and (pointer:fine){
+                #global-comments-container{scrollbar-width:none}
+                #global-comments-container::-webkit-scrollbar{display:none}
+            }
+            #cs-rail{position:absolute;right:14px;width:3px;border-radius:9px;background:color-mix(in srgb,var(--bubble-me,#0a84ff) 22%,transparent);z-index:25;cursor:pointer}
+            #cs-rail::before{content:"";position:absolute;inset:0 -8px}
+            #cs-th{position:absolute;left:50%;top:0;width:9px;height:26px;margin-left:-4.5px;border-radius:9px;background:var(--bubble-me,#0a84ff);box-shadow:0 2px 6px color-mix(in srgb,var(--bubble-me,#0a84ff) 45%,transparent);cursor:grab;transition:width .15s,margin .15s}
+            #cs-th:hover,#cs-th.drag{width:11px;margin-left:-5.5px}
+            #cs-th.drag{cursor:grabbing}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1205,7 +1214,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 22h55</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 23h05</div></div>
                 </div>
             </div>
         </div>
@@ -2978,7 +2987,7 @@
                 function fit() {
                     const c = document.getElementById('composer'), cont = document.getElementById('global-comments-container'), ty = document.getElementById('typing-indicator');
                     if (!c || !cont) return; const h = c.offsetHeight;
-                    cont.style.setProperty('--cpad', (h + 16) + 'px'); if (ty) ty.style.bottom = (h - 4) + 'px';
+                    const atB = cont.scrollHeight - cont.scrollTop - cont.clientHeight < 140; const nv = (h + 16) + 'px'; if (cont.style.getPropertyValue('--cpad') !== nv) { cont.style.setProperty('--cpad', nv); if (atB) cont.scrollTop = cont.scrollHeight; } if (ty) ty.style.bottom = (h - 4) + 'px';
                 }
                 window.addEventListener('load', () => { const c = document.getElementById('composer'); if (c && window.ResizeObserver) new ResizeObserver(fit).observe(c); fit(); });
                 window.addEventListener('resize', fit); window._fitComposer = fit;
@@ -3142,6 +3151,37 @@
                     }).observe(m, { attributes: true, attributeFilter: ['class'] });
                 });
             });
+            // Barre de défilement perso (PC) : rail fin + petit curseur couleur des bulles
+            (function () {
+                const pc = () => matchMedia('(min-width:701px) and (pointer:fine)').matches;
+                let rail, th;
+                function build() {
+                    const m = document.getElementById('chat-modal'); if (!m || rail) return;
+                    rail = document.createElement('div'); rail.id = 'cs-rail'; th = document.createElement('div'); th.id = 'cs-th'; rail.appendChild(th); m.appendChild(rail);
+                    const cont = document.getElementById('global-comments-container');
+                    cont.addEventListener('scroll', upd, { passive: true });
+                    rail.addEventListener('click', e => { if (e.target !== rail) return; const R = rail.getBoundingClientRect(); cont.scrollTo({ top: (e.clientY - R.top) / R.height * (cont.scrollHeight - cont.clientHeight), behavior: 'smooth' }); });
+                    let y0 = null, s0 = 0;
+                    th.addEventListener('pointerdown', e => { y0 = e.clientY; s0 = cont.scrollTop; th.setPointerCapture(e.pointerId); th.classList.add('drag'); e.preventDefault(); });
+                    th.addEventListener('pointermove', e => { if (y0 == null) return; const r = rail.clientHeight - th.offsetHeight; cont.scrollTop = s0 + (e.clientY - y0) / (r || 1) * (cont.scrollHeight - cont.clientHeight); });
+                    const end = () => { y0 = null; th.classList.remove('drag'); };
+                    th.addEventListener('pointerup', end); th.addEventListener('pointercancel', end);
+                    new ResizeObserver(upd).observe(cont);
+                }
+                function upd() {
+                    if (!rail) return; const cont = document.getElementById('global-comments-container'), m = document.getElementById('chat-modal');
+                    if (!pc()) { rail.style.display = 'none'; return; }
+                    const cr = cont.getBoundingClientRect(), mr = m.getBoundingClientRect(), comp = document.getElementById('composer');
+                    const bottomGap = comp ? comp.offsetHeight + 14 : 90;
+                    rail.style.display = cont.scrollHeight > cont.clientHeight + 4 ? '' : 'none';
+                    rail.style.top = (cr.top - mr.top + 14) + 'px'; rail.style.bottom = bottomGap + 'px';
+                    const r = rail.clientHeight, h = th.offsetHeight, max = cont.scrollHeight - cont.clientHeight || 1;
+                    th.style.transform = `translateY(${Math.max(0, Math.min(r - h, (r - h) * cont.scrollTop / max))}px)`;
+                }
+                window.addEventListener('DOMContentLoaded', () => { build(); upd(); });
+                window.addEventListener('resize', upd);
+                setInterval(() => { if (rail && !document.getElementById('chat-modal').classList.contains('hidden')) upd(); }, 700);
+            })();
             function _cascade(cont) {
                 try {
                     if (!cont.animate) return;
@@ -3159,7 +3199,7 @@
                 const cont = document.getElementById('global-comments-container');
                 const c = chatCache[_ckey()];
                 cont._lastHtml = null; cont._opening = true;
-                setTimeout(() => { try { window._fitComposer && window._fitComposer(); } catch (e) {} }, 0);
+                try { window._fitComposer && window._fitComposer(); } catch (e) {}
                 cont.innerHTML = c || _skeleton();
                 cont._cascaded = !!c; if (c) _cascade(cont);
                 const old = document.getElementById('unread-separator'); if (old) old.remove();
