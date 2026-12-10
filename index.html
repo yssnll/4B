@@ -684,6 +684,10 @@
             .sw-check svg{width:60%;height:60%}
             .quick-react button{transition:transform .12s ease-out;transform-origin:bottom center}
             #pull-hat{position:fixed;z-index:50;font-size:26px;pointer-events:none;opacity:0;transition:opacity .3s,transform .3s}
+            .pend-fail .pend-b{background:#f87171!important;color:#fff!important;opacity:1!important}
+            .pend-retry{display:block;margin:4px 4px 0 auto;font-size:12px;font-weight:800;color:#dc2626;background:rgba(255,255,255,.85);border-radius:999px;padding:3px 10px}
+            #splash{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:var(--bg-gradient,linear-gradient(135deg,#dbeafe,#ede9fe));pointer-events:none}
+            #splash span{font-size:72px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.2))}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1188,7 +1192,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 22h00</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 22h15</div></div>
                 </div>
             </div>
         </div>
@@ -3045,6 +3049,17 @@
                     c.style.transform = ''; if (hat) { hat.style.opacity = 0; hat.style.transform = 'translate(-50%,0) scale(0)'; } d = 0;
                 }, { passive: true });
             })();
+            (function () {
+                try { if (sessionStorage.getItem('splash_ok')) return; sessionStorage.setItem('splash_ok', '1'); } catch (e) {}
+                const sp = document.createElement('div'); sp.id = 'splash'; sp.innerHTML = '<span>🎓</span>';
+                (document.body || document.documentElement).appendChild(sp);
+                const h = sp.firstChild;
+                if (!h.animate) { sp.remove(); return; }
+                h.animate([{ transform: 'translateY(-120px) rotate(-30deg)', opacity: 0 }, { transform: 'translateY(8px) rotate(8deg)', opacity: 1, offset: .6 }, { transform: 'translateY(-4px) rotate(-3deg)', offset: .8 }, { transform: 'none' }], { duration: 650, easing: 'ease-out' }).onfinish = () => {
+                    h.animate([{ transform: 'none' }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
+                    sp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 80, fill: 'forwards' }).onfinish = () => sp.remove();
+                };
+            })();
             function _cascade(cont) {
                 try {
                     if (!cont.animate) return;
@@ -4012,17 +4027,26 @@ async function markAsSeen(id) {
                     }
                 } catch (e) {}
 
-                (async () => {
+                const attempt = async (fl) => {
                     const failed = []; let textOk = true;
-                    if (!files.length) textOk = await doSend({ m: m + onceTag, file: null, reply, chatType, targetId, targetUser, eph });
-                    else for (let i = 0; i < files.length; i++) {
-                        const ok = await doSend({ m: (i === 0 ? m : '') + onceTag, file: files[i], reply: i === 0 ? reply : null, chatType, targetId, targetUser, eph: eph && i === 0 });
-                        if (!ok) { failed.push(files[i]); if (i === 0) textOk = false; }
+                    if (!fl.length) textOk = await doSend({ m: m + onceTag, file: null, reply, chatType, targetId, targetUser, eph });
+                    else for (let i = 0; i < fl.length; i++) {
+                        const ok = await doSend({ m: (i === 0 ? m : '') + onceTag, file: fl[i], reply: i === 0 ? reply : null, chatType, targetId, targetUser, eph: eph && i === 0 });
+                        if (!ok) { failed.push(fl[i]); if (i === 0) textOk = false; }
                     }
-                    pendingSends.delete(pend); pend.remove();
-                    if (!textOk && !input.value) input.value = m;   // échec : on rend le texte pour réessayer
-                    if (failed.length) { selectedFiles.push(...failed); renderFilePreview(); }
-                })();
+                    if (textOk && !failed.length) { pendingSends.delete(pend); pend.remove(); return; }
+                    // Échec : la bulle reste, devient rouge, tremble, et propose de réessayer
+                    pend._ids = new Set((allMessagesCache || []).map(x => x.id)); pend._m = '\u0000';
+                    pend.classList.add('pend-fail');
+                    const pb = pend.querySelector('.pend-b');
+                    if (pb && pb.animate) pb.animate([{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }], { duration: 450, easing: 'ease-out' });
+                    try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (e) {}
+                    let rb = pend.querySelector('.pend-retry');
+                    if (!rb) { rb = document.createElement('button'); rb.type = 'button'; rb.className = 'pend-retry'; pend.appendChild(rb); }
+                    rb.textContent = '⚠ Pas envoyé · Réessayer';
+                    rb.onclick = async (ev) => { ev.stopPropagation(); rb.textContent = 'Envoi…'; pend.classList.remove('pend-fail'); await attempt(failed.length ? failed : []); };
+                };
+                attempt(files);
             }
 
             async function doSend({ m, file, reply, chatType, targetId, targetUser, eph }) {
