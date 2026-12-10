@@ -677,6 +677,9 @@
                 #tt-grid[data-day="0"] [data-di="0"],#tt-grid[data-day="1"] [data-di="1"],#tt-grid[data-day="2"] [data-di="2"],#tt-grid[data-day="3"] [data-di="3"],#tt-grid[data-day="4"] [data-di="4"]{display:flex!important}
                 #tt-grid .time-slot{min-height:64px!important}
             }
+            #typing-indicator .typ-av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;overflow:hidden;flex:none;border:2px solid #fff;box-shadow:0 3px 10px rgba(28,48,92,.15);animation:typBob 1s ease-in-out infinite}
+            #typing-indicator .typ-av img{width:100%;height:100%;object-fit:cover}
+            @keyframes typBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1179,7 +1182,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h40</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h45</div></div>
                 </div>
             </div>
         </div>
@@ -2243,9 +2246,9 @@
                             const isYassine = currentUser.trim().toLowerCase() === "yassine el";
                             const wasEmpty = !indicator.querySelector('.typ-wrap');
                             if (isYassine && chat === "private" && text != null && text !== "") {
-                                indicator.innerHTML = `<div class="typ-wrap"><span class="typ-name">${escapeHTML(nm(user))}</span><span class="typ"><i></i><i></i><i></i></span><span class="typ-txt">${escapeHTML(text)}</span></div>`;
+                                indicator.innerHTML = `<div class="typ-wrap">${_typAv(user)}<span class="typ-name">${escapeHTML(nm(user))}</span><span class="typ"><i></i><i></i><i></i></span><span class="typ-txt">${escapeHTML(text)}</span></div>`;
                             } else if (wasEmpty || indicator._hiding) {
-                                indicator.innerHTML = `<div class="typ-wrap"><span class="typ-name">${escapeHTML(nm(user))}</span><span class="typ"><i></i><i></i><i></i></span></div>`;
+                                indicator.innerHTML = `<div class="typ-wrap">${_typAv(user)}<span class="typ-name">${escapeHTML(nm(user))}</span><span class="typ"><i></i><i></i><i></i></span></div>`;
                             }
                             indicator._hiding = false;
                             const w = indicator.querySelector('.typ-wrap');
@@ -2880,6 +2883,10 @@
                 if (!m.animate || m.classList.contains('hidden')) { m.classList.add('hidden'); return; }
                 m.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], { duration: 420, easing: _IOS }).onfinish = () => m.classList.add('hidden');
                 if (mc) mc.animate([{ transform: 'translateX(-22%) scale(.96)', opacity: .55 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: _IOS });
+            }
+            function _typAv(user) {
+                try { const p = canon(user), id = _idByPseudo[p], a = id != null ? avatarMap[id] : null, c = userColor(p);
+                    return `<span class="typ-av" style="background:${c.bg};color:${c.fg}">${a ? `<img src="${escapeHTML(a)}">` : escapeHTML((Array.from(p.trim())[0] || '?').toUpperCase())}</span>`; } catch (e) { return ''; }
             }
             function _hideTyping(ind) {
                 const w = ind.querySelector('.typ-wrap'); clearTimeout(typingTimeout);
