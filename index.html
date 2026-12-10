@@ -574,7 +574,8 @@
                 .msg-bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
                 .msg-menu{position:fixed;z-index:200}
             }
-            #btn-plus{display:flex;align-items:center;justify-content:center;width:40px;flex:none;border-radius:16px;background:rgba(255,255,255,.55);font-size:24px;font-weight:900;color:#475569;transition:transform .2s}
+            #btn-plus{display:flex;align-items:center;justify-content:center;width:40px;flex:none;border-radius:16px;background:rgba(255,255,255,.55);font-size:24px;font-weight:900;color:#475569;transition:transform .45s cubic-bezier(.32,.72,0,1),scale .15s}
+            #btn-plus:active{scale:.9}
             #btn-plus.open{transform:rotate(45deg)}
             #btn-gif{display:none!important}
             #plus-pop{display:none}
@@ -1306,7 +1307,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 01h20</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 01h22</div></div>
                 </div>
             </div>
         </div>
@@ -3120,7 +3121,7 @@
                 const PRESS = 'button,.gbtn,.st-t,.pl-row,.theme-swatch,.poll-o,.reaction-item,.once-blur,.nb-go,.nb-no';
                 // Principe : réponse immédiate (écrasement), puis rebond qui dépasse un peu, avec une légère variation à chaque fois
                 document.addEventListener('pointerdown', e => {
-                    const b = e.target.closest && e.target.closest(PRESS); if (!b || !b.animate) return;
+                    const b = e.target.closest && e.target.closest(PRESS); if (!b || !b.animate || b.id === 'btn-plus') return;
                     b._pa && b._pa.cancel();
                     b._pa = b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.93)' }], { duration: 90, fill: 'forwards', composite: 'add' });
                 }, true);
