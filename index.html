@@ -804,6 +804,10 @@
             #login-pseudo,#login-pwd{transition:box-shadow .25s,border-color .25s,transform .2s}
             #login-pseudo:focus,#login-pwd:focus{border-color:var(--primary-color,#0a84ff)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--primary-color,#0a84ff) 22%,transparent)!important}
             mark.srch-m{background:#fde047;color:inherit;border-radius:3px;padding:0 1px}
+            #hv-rx{position:fixed;z-index:450;display:flex;gap:2px;background:rgba(255,255,255,.95);border-radius:999px;padding:4px 6px;box-shadow:0 8px 24px rgba(28,48,92,.18);opacity:0;pointer-events:none;transform:translateY(6px) scale(.9);transform-origin:bottom center;transition:opacity .2s,transform .3s cubic-bezier(.32,.72,0,1)}
+            #hv-rx.on{opacity:1;pointer-events:auto;transform:none}
+            #hv-rx button{width:34px;height:34px;border-radius:50%;font-size:19px;display:flex;align-items:center;justify-content:center;transition:transform .15s cubic-bezier(.32,.72,0,1),background .15s}
+            #hv-rx button:hover{transform:scale(1.3) translateY(-3px);background:rgba(10,132,255,.08)}
             .poll{min-width:210px;max-width:100%}
             .poll-q{font-weight:800;margin:0 0 7px}
             .poll-o{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;margin:0 0 5px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);color:inherit;font-size:14px}
@@ -1307,7 +1311,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 01h22</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 01h35</div></div>
                 </div>
             </div>
         </div>
@@ -3312,6 +3316,41 @@
                     h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
                 });
             })();
+            // Copié : clic droit > Copier ou Ctrl+C dans le chat
+            document.addEventListener('copy', e => {
+                const sel = String(window.getSelection ? window.getSelection() : '').trim();
+                const inChat = e.target && e.target.closest && e.target.closest('#chat-modal');
+                if (inChat && sel && !(e.target.closest('input,textarea'))) showToast('Copié');
+            });
+            // Barre de réactions au survol (PC)
+            (function () {
+                if (!matchMedia('(pointer:fine)').matches) return;
+                let bar, cur = null, hideT;
+                function build() {
+                    bar = document.createElement('div'); bar.id = 'hv-rx';
+                    bar.innerHTML = ['❤️', '😂', '😮', '😢', '👍', '🔥'].map(e => `<button type="button" data-e="${e}">${e}</button>`).join('');
+                    document.body.appendChild(bar);
+                    bar.addEventListener('mouseenter', () => clearTimeout(hideT));
+                    bar.addEventListener('mouseleave', hide);
+                    bar.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b || !cur) return; reactionTargetId = Number(cur.dataset.msgId); window._emojiForInput = false; addReactionToMessage(b.dataset.e); hide(true); });
+                }
+                function hide(now) { clearTimeout(hideT); hideT = setTimeout(() => { if (bar) bar.classList.remove('on'); cur = null; }, now === true ? 0 : 220); }
+                document.addEventListener('mouseover', e => {
+                    const bub = e.target.closest && e.target.closest('#global-comments-container .msg-bubble[data-msg-id]');
+                    if (!bub) { if (e.target.closest && !e.target.closest('#hv-rx')) hide(); return; }
+                    if (bub.closest('.is-deleted') || /Message supprimé/.test(bub.textContent)) return;
+                    if (!bar) build();
+                    clearTimeout(hideT); if (cur === bub) return; cur = bub;
+                    const r = bub.getBoundingClientRect(), mine = bub.classList.contains('is-me');
+                    const bw = 236, bh = 42;
+                    bar.style.top = Math.max(8, r.top + r.height / 2 - bh / 2) + 'px';
+                    let lx = mine ? r.left - bw - 44 : r.right + 44;
+                    if (lx + bw > innerWidth - 8) lx = innerWidth - bw - 8; if (lx < 8) lx = 8;
+                    bar.style.left = lx + 'px'; bar.style.transformOrigin = mine ? 'right center' : 'left center';
+                    bar.classList.remove('on'); void bar.offsetWidth; bar.classList.add('on');
+                });
+                document.addEventListener('scroll', () => hide(true), true);
+            })();
             function _cascade(cont) {
                 try {
                     if (!cont.animate) return;
@@ -4093,6 +4132,7 @@
                 if (isBottom) cont.scrollTop = cont.scrollHeight;
                 if (isFirst) {
                     const sep = document.getElementById('unread-separator');
+                    if (sep) setTimeout(() => { const s2 = document.getElementById('unread-separator'); if (!s2 || !s2.animate) return; const h = s2.offsetHeight; s2.animate([{ opacity: 1, height: h + 'px', marginTop: '16px', marginBottom: '8px' }, { opacity: 0, height: '0px', marginTop: '0px', marginBottom: '0px' }], { duration: 900, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).onfinish = () => s2.remove(); }, 4500);
                     if (sep) {
                         requestAnimationFrame(() => {
                             cont.scrollTop = Math.max(0, sep.offsetTop - 12);
