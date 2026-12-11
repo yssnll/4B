@@ -898,12 +898,13 @@
             .pl-av .face img{width:100%;height:100%;object-fit:cover}
             .pl-av .presence-dot{position:absolute;right:0;bottom:0;border:2px solid rgba(255,255,255,.9);margin:0}
             .pl-mid{flex:1;min-width:0}
-            .st-row{display:flex;gap:12px;overflow-x:auto;padding:4px 4px 12px;margin:0 -2px 6px;scrollbar-width:none}
+            .st-row{display:flex;flex:none;gap:12px;overflow-x:auto;overflow-y:visible;padding:6px 6px 10px;margin:0 -2px 6px;min-height:98px;scrollbar-width:none}
             .st-row::-webkit-scrollbar{display:none}.st-row:empty{display:none}
             .st-it{position:relative;flex:none;width:64px;text-align:center}
             .st-ring{width:62px;height:62px;border-radius:50%;padding:2.5px;background:conic-gradient(from 200deg,#f59e0b,#ef4444,#ec4899,#8b5cf6,#f59e0b);display:block;transition:transform .35s cubic-bezier(.25,1.3,.5,1)}
             .st-ring:active{transform:scale(.9)}
             .st-ring.seen{background:rgba(100,116,139,.35)}.st-ring.add{background:none}
+            .st-paste i{border:2px dashed rgba(39,56,90,.3)!important;background:rgba(255,255,255,.55)!important}.st-paste i span{color:#27385a}
             .st-ring i{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;border:2.5px solid rgba(255,255,255,.95);background:#fff}
             .st-ring i img,.st-ring i span{width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
             .st-plus{position:absolute;right:0;top:44px;width:22px;height:22px;border-radius:50%;background:var(--primary-color,#0a84ff);border:2.5px solid #fff;display:flex;align-items:center;justify-content:center}
@@ -1403,7 +1404,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 03h20</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 03h25</div></div>
                 </div>
             </div>
         </div>
@@ -3494,7 +3495,7 @@
                     .sort((a, b) => (b.unseen - a.unseen) || (new Date(b.items[b.items.length - 1].at) - new Date(a.items[a.items.length - 1].at)));
                 ST.groups = (me.length ? [{ uid: String(currentUserId), au: currentUser, items: me, unseen: false, mine: true }] : []).concat(others);
                 const face = (uid, ps) => { const uc = userColor(ps), ini = (Array.from((ps || '?').trim())[0] || '?').toUpperCase(); return avatarMap[uid] ? `<img src="${escapeHTML(avatarMap[uid])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML(ini)}</span>`; };
-                let h = `<div class="st-it"><button class="st-ring ${me.length ? 'mine' : 'add'}" onclick="${me.length ? `stOpen('${currentUserId}',this)` : 'stPick()'}"><i>${face(currentUserId, currentUser)}</i></button><button class="st-plus" onclick="stPick()" aria-label="Ajouter une story"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="st-nm">Ta story</div></div>`;
+                let h = `<div class="st-it"><button class="st-ring ${me.length ? 'mine' : 'add'}" onclick="${me.length ? `stOpen('${currentUserId}',this)` : 'stPick()'}"><i>${face(currentUserId, currentUser)}</i></button><button class="st-plus" onclick="stPick()" aria-label="Ajouter une story"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="st-nm">Ta story</div></div><div class="st-it"><button class="st-ring add st-paste" onclick="stPaste()" aria-label="Coller une image"><i><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h2"/></svg></span></i></button><div class="st-nm">Coller</div></div>`;
                 h += others.map(g => `<div class="st-it"><button class="st-ring ${g.unseen ? '' : 'seen'}" onclick="stOpen('${g.uid}',this)"><i>${face(g.uid, g.au)}</i></button><div class="st-nm">${escapeHTML(dn(g.uid, g.au))}</div></div>`).join('');
                 row.innerHTML = h;
                 row.querySelectorAll('.st-it').forEach((e, i) => e.animate && e.animate([{ opacity: 0, transform: 'translateX(14px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: i * 45, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
@@ -3603,6 +3604,17 @@
                         close(); showToast('Story publiée'); loadStories();
                     } catch (e) { showToast('Échec de l\'envoi'); go.disabled = false; upd(); }
                 };
+            }
+            document.addEventListener('paste', e => {
+                const lm = document.getElementById('chat-list-modal'), pub = document.getElementById('st-pub');
+                const listOpen = lm && !lm.classList.contains('hidden'), pubOpen = pub && pub.classList.contains('on');
+                if (!listOpen && !pubOpen) return;
+                const f = [...(e.clipboardData?.files || [])].find(x => /^(image|video)\//.test(x.type)); if (!f) return;
+                e.preventDefault(); if (pubOpen) pub.classList.remove('on'); stCompose(f);
+            });
+            async function stPaste() {
+                try { const items = await navigator.clipboard.read(); for (const it of items) { const t = it.types.find(x => x.startsWith('image/')); if (t) { const b = await it.getType(t); stCompose(new File([b], 'coller.' + t.split('/')[1], { type: t })); return; } } showToast('Pas d\'image copiée'); }
+                catch (e) { showToast('Fais Ctrl+V ou appui long > Coller'); }
             }
             (function () {
                 const init = () => {
