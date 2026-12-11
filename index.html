@@ -898,6 +898,11 @@
             .pl-av .face img{width:100%;height:100%;object-fit:cover}
             .pl-av .presence-dot{position:absolute;right:0;bottom:0;border:2px solid rgba(255,255,255,.9);margin:0}
             .pl-mid{flex:1;min-width:0}
+            html.chat-open body::before,html.chat-open body::after,html.chat-open #orbs *{animation-play-state:paused!important}
+            #orbs > *, body::before, body::after{will-change:transform}
+            #global-comments-container .msg-bubble,#global-comments-container .date-sep span,#global-comments-container .reaction-item,#global-comments-container .reactions-wrap{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+            #global-comments-container{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;will-change:scroll-position}
+            #global-comments-container > [id^="msg-"]{contain:layout style}
             .ui-i{width:1.05em;height:1.05em;display:inline-block;vertical-align:-.16em}
             .del-tag{color:#64748b;font-size:.92em}.del-tag .ui-i{margin-right:4px}
             #mute-screen{background:rgba(15,23,42,.35)!important;backdrop-filter:blur(10px);color:#0f172a!important;align-items:center;justify-content:center}
@@ -1208,7 +1213,7 @@
     <body class="p-4 md:p-8">
 
         <!-- Orbes de fond animés -->
-        <div aria-hidden="true" style="
+        <div aria-hidden="true" id="orbs" style="
             position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
         ">
             <div style="
@@ -1352,7 +1357,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 02h40</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 02h50</div></div>
                 </div>
             </div>
         </div>
@@ -1859,7 +1864,7 @@
                 btn.id = 'scroll-down-btn'; btn.title = 'Aller en bas'; btn.innerHTML = '↓<b></b>';
                 btn.onclick = () => { _newUp = 0; cont.scrollTo({ top: cont.scrollHeight, behavior: 'smooth' }); };
                 modal.appendChild(btn);
-                cont.addEventListener('scroll', () => { cont._stick = cont.scrollHeight - cont.clientHeight - cont.scrollTop < 80; refreshScrollBtn(); }, { passive: true });
+                cont.addEventListener('scroll', _rafT(() => { cont._stick = cont.scrollHeight - cont.clientHeight - cont.scrollTop < 80; refreshScrollBtn(); }), { passive: true });
                 // une image/GIF qui finit de charger ne doit pas décaler le bas du chat
                 cont.addEventListener('load', e => { if (e.target.tagName !== 'IMG') return; if (cont._stick) cont.scrollTop = cont.scrollHeight; else if (cont._hold && Date.now() < cont._hold.until) cont.scrollTop = cont._hold.top; }, true);
                 ['wheel','touchstart','keydown'].forEach(ev => cont.addEventListener(ev, () => { cont._hold = null; }, { passive: true }));
@@ -2579,8 +2584,13 @@
                 }, 15000);
             }
 
+            let _tyLast = 0, _tyT = null;
             function handleTyping() {
                 if (!typingChannel) return;
+                const now = Date.now(), v = document.getElementById('global-comment-text').value;
+                clearTimeout(_tyT);
+                if (v !== '' && now - _tyLast < 300) { _tyT = setTimeout(handleTyping, 300 - (now - _tyLast)); return; }
+                _tyLast = now;
                 const text = document.getElementById('global-comment-text').value;
                 typingChannel.send({
                     type: 'broadcast',
@@ -3135,7 +3145,7 @@
                     pill.classList.add('on');
                     clearTimeout(t); t = setTimeout(() => pill.classList.remove('on'), 1200);
                 }
-                document.addEventListener('scroll', e => { if (e.target && e.target.id === 'global-comments-container') onScroll(); }, true);
+                { const f = _rafT(onScroll); document.addEventListener('scroll', e => { if (e.target && e.target.id === 'global-comments-container') f(); }, { capture: true, passive: true }); }
             })();
             (function () {
                 let bar = null, hideT = null;
@@ -3283,6 +3293,8 @@
                 bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
                 [...bg.querySelectorAll('.sb-row')].forEach((r, k) => r.animate && r.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 60 + k * 40, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
             }
+            function _rafT(fn) { let p = false, a; return function (...x) { a = x; if (p) return; p = true; requestAnimationFrame(() => { p = false; fn.apply(this, a); }); }; }
+            window.addEventListener('DOMContentLoaded', () => { const m = document.getElementById('chat-modal'); if (!m) return; const u = () => document.documentElement.classList.toggle('chat-open', !m.classList.contains('hidden')); new MutationObserver(u).observe(m, { attributes: true, attributeFilter: ['class'] }); u(); });
             function _clipR(el) { try { if (!el) return; const r = getComputedStyle(el).borderRadius; if (r && r !== '0px') el.style.clipPath = 'inset(0 round ' + r + ')'; } catch (e) {} }
             function _hide(id) {
                 const m = typeof id === 'string' ? document.getElementById(id) : id; if (!m || m.classList.contains('hidden')) return;
@@ -3319,7 +3331,7 @@
                     const m = document.getElementById('chat-modal'); if (!m || rail) return;
                     rail = document.createElement('div'); rail.id = 'cs-rail'; th = document.createElement('div'); th.id = 'cs-th'; rail.appendChild(th); m.appendChild(rail);
                     const cont = document.getElementById('global-comments-container');
-                    cont.addEventListener('scroll', upd, { passive: true });
+                    cont.addEventListener('scroll', _rafT(upd), { passive: true });
                     rail.addEventListener('click', e => { if (e.target !== rail) return; const R = rail.getBoundingClientRect(); cont.scrollTo({ top: (e.clientY - R.top) / R.height * (cont.scrollHeight - cont.clientHeight), behavior: 'smooth' }); });
                     let y0 = null, s0 = 0;
                     th.addEventListener('pointerdown', e => { y0 = e.clientY; s0 = cont.scrollTop; th.setPointerCapture(e.pointerId); th.classList.add('drag'); e.preventDefault(); });
@@ -3353,10 +3365,10 @@
                 function show() { if (!tel() || !h) return; const c = cont(); if (c.scrollHeight <= c.clientHeight + 40) return; place(); h.classList.add('on'); clearTimeout(hideT); hideT = setTimeout(() => { if (!drag) h.classList.remove('on'); }, 1200); }
                 window.addEventListener('DOMContentLoaded', () => {
                     const m = document.getElementById('chat-modal');
-                    h = document.createElement('div'); h.id = 'fs-h'; h.textContent = '⇅';
+                    h = document.createElement('div'); h.id = 'fs-h'; h.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>';
                     tip = document.createElement('div'); tip.id = 'fs-tip';
                     m.appendChild(h); m.appendChild(tip);
-                    cont().addEventListener('scroll', show, { passive: true });
+                    cont().addEventListener('scroll', _rafT(show), { passive: true });
                     h.addEventListener('pointerdown', e => { drag = true; y0 = e.clientY; s0 = cont().scrollTop; h.setPointerCapture(e.pointerId); h.classList.add('drag', 'on'); tip.textContent = label() || '…'; tip.classList.add('on'); try { navigator.vibrate && navigator.vibrate(8); } catch (er) {} e.preventDefault(); });
                     h.addEventListener('pointermove', e => { if (!drag) return; const c = cont(), a = area(); c.scrollTop = s0 + (e.clientY - y0) / (a.h || 1) * (c.scrollHeight - c.clientHeight); place(); });
                     const up = () => { if (!drag) return; drag = false; h.classList.remove('drag'); setTimeout(() => tip.classList.remove('on'), 350); show(); };
