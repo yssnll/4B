@@ -898,13 +898,25 @@
             .pl-av .face img{width:100%;height:100%;object-fit:cover}
             .pl-av .presence-dot{position:absolute;right:0;bottom:0;border:2px solid rgba(255,255,255,.9);margin:0}
             .pl-mid{flex:1;min-width:0}
+            .st-write{display:block;width:100%;padding:13px;border-radius:16px;margin:0 0 12px;font-weight:800;font-size:14.5px;color:#fff;background:linear-gradient(135deg,#f472b6,#8b5cf6)}
+            .stw-box{width:min(420px,100%);display:flex;flex-direction:column;gap:12px;animation:mtIn .38s cubic-bezier(.32,.72,0,1)}
+            .stw-card{aspect-ratio:9/16;max-height:62dvh;margin:0 auto;width:auto;height:62dvh;border-radius:22px;display:flex;align-items:center;justify-content:center;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3);transition:background .35s}
+            .stw-t{width:100%;background:none;border:0;outline:none;resize:none;overflow:hidden;line-height:1.28;text-shadow:0 2px 8px rgba(0,0,0,.12)}
+            .stw-t::placeholder{color:inherit;opacity:.6}
+            .stw-tools{background:#fff;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px}
+            .stw-bgs{display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:none}
+            .stw-bgs button{width:32px;height:32px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);transition:transform .25s cubic-bezier(.25,1.3,.5,1)}
+            .stw-bgs button.on{transform:scale(1.15);box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px var(--primary-color,#0a84ff)}
+            .stw-row{display:flex;gap:8px;align-items:center}.stw-fonts{display:flex;gap:6px;flex:1;overflow-x:auto}
+            .stw-fonts button{padding:7px 12px;border-radius:99px;background:#f1f5f9;color:#334155;white-space:nowrap}.stw-fonts button.on{background:var(--primary-color,#0a84ff);color:#fff}
+            .stw-al{width:38px;height:38px;border-radius:50%;background:#f1f5f9;color:#334155;display:flex;align-items:center;justify-content:center;flex:none}
             .st-row{display:flex;flex:none;gap:12px;overflow-x:auto;overflow-y:visible;padding:6px 6px 10px;margin:0 -2px 6px;min-height:98px;scrollbar-width:none}
             .st-row::-webkit-scrollbar{display:none}.st-row:empty{display:none}
             .st-it{position:relative;flex:none;width:64px;text-align:center}
             .st-ring{width:62px;height:62px;border-radius:50%;padding:2.5px;background:conic-gradient(from 200deg,#f59e0b,#ef4444,#ec4899,#8b5cf6,#f59e0b);display:block;transition:transform .35s cubic-bezier(.25,1.3,.5,1)}
             .st-ring:active{transform:scale(.9)}
             .st-ring.seen{background:rgba(100,116,139,.35)}.st-ring.add{background:none}
-            .st-paste i{border:2px dashed rgba(39,56,90,.3)!important;background:rgba(255,255,255,.55)!important}.st-paste i span{color:#27385a}
+            .st-drop{border:2px dashed #94a3b8;border-radius:18px;padding:28px 12px;margin-bottom:12px;color:#64748b;font-weight:800;font-size:14px;cursor:pointer;text-align:center}
             .st-ring i{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;border:2.5px solid rgba(255,255,255,.95);background:#fff}
             .st-ring i img,.st-ring i span{width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
             .st-plus{position:absolute;right:0;top:44px;width:22px;height:22px;border-radius:50%;background:var(--primary-color,#0a84ff);border:2.5px solid #fff;display:flex;align-items:center;justify-content:center}
@@ -1404,7 +1416,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 03h25</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 03h40</div></div>
                 </div>
             </div>
         </div>
@@ -3495,7 +3507,7 @@
                     .sort((a, b) => (b.unseen - a.unseen) || (new Date(b.items[b.items.length - 1].at) - new Date(a.items[a.items.length - 1].at)));
                 ST.groups = (me.length ? [{ uid: String(currentUserId), au: currentUser, items: me, unseen: false, mine: true }] : []).concat(others);
                 const face = (uid, ps) => { const uc = userColor(ps), ini = (Array.from((ps || '?').trim())[0] || '?').toUpperCase(); return avatarMap[uid] ? `<img src="${escapeHTML(avatarMap[uid])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML(ini)}</span>`; };
-                let h = `<div class="st-it"><button class="st-ring ${me.length ? 'mine' : 'add'}" onclick="${me.length ? `stOpen('${currentUserId}',this)` : 'stPick()'}"><i>${face(currentUserId, currentUser)}</i></button><button class="st-plus" onclick="stPick()" aria-label="Ajouter une story"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="st-nm">Ta story</div></div><div class="st-it"><button class="st-ring add st-paste" onclick="stPaste()" aria-label="Coller une image"><i><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h2"/></svg></span></i></button><div class="st-nm">Coller</div></div>`;
+                let h = `<div class="st-it"><button class="st-ring ${me.length ? 'mine' : 'add'}" onclick="${me.length ? `stOpen('${currentUserId}',this)` : 'stCreate()'}"><i>${face(currentUserId, currentUser)}</i></button><button class="st-plus" onclick="stCreate()" aria-label="Ajouter une story"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="st-nm">Ta story</div></div>`;
                 h += others.map(g => `<div class="st-it"><button class="st-ring ${g.unseen ? '' : 'seen'}" onclick="stOpen('${g.uid}',this)"><i>${face(g.uid, g.au)}</i></button><div class="st-nm">${escapeHTML(dn(g.uid, g.au))}</div></div>`).join('');
                 row.innerHTML = h;
                 row.querySelectorAll('.st-it').forEach((e, i) => e.animate && e.animate([{ opacity: 0, transform: 'translateX(14px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: i * 45, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
@@ -3566,7 +3578,7 @@
                 const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: getPrivateTag(currentUserId, g.uid) + 'Réponse à ta story : ' + t }]);
                 inp.value = ''; inp.blur(); showToast(error ? 'Envoi impossible' : 'Réponse envoyée');
             }
-            function stPick() { let f = document.getElementById('st-file'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'st-file'; f.accept = 'image/*,video/*'; f.style.display = 'none'; f.onchange = () => { if (f.files[0]) stCompose(f.files[0]); f.value = ''; }; document.body.appendChild(f); } f.click(); }
+            function stCreate() { let f = document.getElementById('st-file'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'st-file'; f.accept = 'image/*,video/*'; f.style.display = 'none'; f.onchange = () => { if (f.files[0]) stCompose(f.files[0]); f.value = ''; }; document.body.appendChild(f); } f.click(); }
             async function stCompose(file) {
                 const isV = file.type.startsWith('video/');
                 if (isV && file.size > 50 * 1024 * 1024) { showToast('Vidéo trop lourde (50 Mo max)'); return; }
@@ -3605,16 +3617,79 @@
                     } catch (e) { showToast('Échec de l\'envoi'); go.disabled = false; upd(); }
                 };
             }
-            document.addEventListener('paste', e => {
-                const lm = document.getElementById('chat-list-modal'), pub = document.getElementById('st-pub');
-                const listOpen = lm && !lm.classList.contains('hidden'), pubOpen = pub && pub.classList.contains('on');
-                if (!listOpen && !pubOpen) return;
-                const f = [...(e.clipboardData?.files || [])].find(x => /^(image|video)\//.test(x.type)); if (!f) return;
-                e.preventDefault(); if (pubOpen) pub.classList.remove('on'); stCompose(f);
-            });
+                        function stCreate() {
+                const IC = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-4px;margin-right:6px">${d}</svg>`;
+                const bg = document.createElement('div'); bg.className = 'av-bg';
+                bg.innerHTML = `<div class="av-box"><h3>Nouvelle story</h3><div class="sub">Colle une photo ou une vidéo (Ctrl+V), glisse-la ici, ou choisis un fichier.</div>
+                    <div class="av-drop st-drop">${IC('<rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h2"/>')}Colle ou glisse ici</div>
+                    <button class="st-write">${IC('<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>')}Écrire une story (texte + fond)</button>
+                    <div class="av-row"><button class="cancel">Annuler</button>${navigator.clipboard && navigator.clipboard.read ? `<button class="paste">${IC('<rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h2"/>')}Coller</button>` : ''}<button class="ok pick">${IC('<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>')}Choisir un fichier</button></div></div>`;
+                document.body.appendChild(bg);
+                const ok = f => f && /^(image|video)\//.test(f.type);
+                const done = f => { if (ok(f)) { cleanup(); stCompose(f); } else if (f) showToast('Photo ou vidéo seulement'); };
+                const onPaste = e => { const f = [...(e.clipboardData?.files || [])].find(ok); if (f) { e.preventDefault(); done(f); } };
+                const onKey = e => { if (e.key === 'Escape') cleanup(); };
+                const cleanup = () => { document.removeEventListener('paste', onPaste); document.removeEventListener('keydown', onKey); _fadeRemove(bg); };
+                document.addEventListener('paste', onPaste); document.addEventListener('keydown', onKey);
+                const choose = () => { const p = document.createElement('input'); p.type = 'file'; p.accept = 'image/*,video/*'; p.onchange = () => done(p.files[0]); p.click(); };
+                bg.querySelector('.pick').onclick = choose;
+                const pb = bg.querySelector('.paste'); if (pb) pb.onclick = async () => { const f = await stPaste(); if (f) done(f); };
+                const drop = bg.querySelector('.av-drop'); drop.onclick = choose;
+                ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.background = 'rgba(37,99,235,.08)'; }));
+                drop.addEventListener('dragleave', () => drop.style.background = '');
+                drop.addEventListener('drop', e => { e.preventDefault(); done(e.dataTransfer.files[0]); });
+                bg.querySelector('.cancel').onclick = cleanup;
+                bg.querySelector('.st-write').onclick = () => { cleanup(); stWrite(); };
+                bg.addEventListener('mousedown', e => { if (e.target === bg) cleanup(); });
+            }
+            const ST_BG = [['#ff9a8b','#ff6a88','#ff99ac'],['#a18cd1','#fbc2eb'],['#f6d365','#fda085'],['#84fab0','#8fd3f4'],['#4facfe','#00f2fe'],['#43e97b','#38f9d7'],['#fa709a','#fee140'],['#30cfd0','#330867'],['#0f2027','#203a43','#2c5364'],['#ee0979','#ff6a00'],['#7f00ff','#e100ff'],['#111111','#111111'],['#fdfbfb','#ebedee']];
+            const ST_FONT = [['Moderne', '800 {s}px "Plus Jakarta Sans",system-ui,sans-serif'], ['Élégant', 'italic 600 {s}px Georgia,"Times New Roman",serif'], ['Machine', '700 {s}px "Courier New",monospace'], ['Fin', '300 {s}px system-ui,sans-serif']];
+            function stWrite() {
+                let bgI = 0, fI = 0, al = 'center';
+                const bg = document.createElement('div'); bg.className = 'av-bg';
+                bg.innerHTML = `<div class="stw-box"><div class="stw-card"><textarea class="stw-t" placeholder="Écris quelque chose…" maxlength="280"></textarea></div>
+                    <div class="stw-tools"><div class="stw-bgs">${ST_BG.map((g, i) => `<button data-i="${i}" style="background:linear-gradient(135deg,${g.join(',')})"></button>`).join('')}</div>
+                    <div class="stw-row"><div class="stw-fonts">${ST_FONT.map((f, i) => `<button data-i="${i}" style="font:${f[1].replace('{s}', 14)}">${f[0]}</button>`).join('')}</div>
+                    <button class="stw-al" aria-label="Alignement"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 6h14M8 12h8M5 18h14"/></svg></button></div>
+                    <div class="av-row"><button class="cancel">Annuler</button><button class="ok next">Suivant</button></div></div></div>`;
+                document.body.appendChild(bg);
+                const card = bg.querySelector('.stw-card'), ta = bg.querySelector('.stw-t');
+                const light = () => ST_BG[bgI][0] === '#fdfbfb';
+                const apply = () => {
+                    card.style.background = `linear-gradient(135deg,${ST_BG[bgI].join(',')})`;
+                    const n = ta.value.length, sz = n < 40 ? 30 : n < 100 ? 24 : n < 180 ? 19 : 16;
+                    ta.style.font = ST_FONT[fI][1].replace('{s}', sz); ta.style.textAlign = al; ta.style.color = light() ? '#111' : '#fff';
+                    bg.querySelectorAll('.stw-bgs button').forEach((b, i) => b.classList.toggle('on', i === bgI));
+                    bg.querySelectorAll('.stw-fonts button').forEach((b, i) => b.classList.toggle('on', i === fI));
+                    ta.style.height = 'auto'; ta.style.height = Math.min(card.clientHeight - 40, ta.scrollHeight) + 'px';
+                };
+                bg.querySelector('.stw-bgs').onclick = e => { const b = e.target.closest('button'); if (b) { bgI = +b.dataset.i; apply(); } };
+                bg.querySelector('.stw-fonts').onclick = e => { const b = e.target.closest('button'); if (b) { fI = +b.dataset.i; apply(); } };
+                bg.querySelector('.stw-al').onclick = () => { al = al === 'center' ? 'left' : al === 'left' ? 'right' : 'center'; apply(); };
+                ta.oninput = apply; apply(); setTimeout(() => ta.focus(), 250);
+                const close = () => _fadeRemove(bg);
+                bg.querySelector('.cancel').onclick = close;
+                bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
+                bg.querySelector('.next').onclick = async () => {
+                    const txt = ta.value.trim(); if (!txt) { ta.focus(); showToast('Écris quelque chose'); return; }
+                    const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+                    const g = x.createLinearGradient(0, 0, W, H); ST_BG[bgI].forEach((col, i, a) => g.addColorStop(a.length > 1 ? i / (a.length - 1) : 0, col)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+                    const n = txt.length, sz = n < 40 ? 110 : n < 100 ? 86 : n < 180 ? 68 : 56;
+                    try { await document.fonts.ready; } catch (e) {}
+                    x.font = ST_FONT[fI][1].replace('{s}', sz); x.fillStyle = light() ? '#111' : '#fff'; x.textAlign = al; x.textBaseline = 'middle';
+                    if (!light()) { x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 18; x.shadowOffsetY = 4; }
+                    const maxW = W - 160, lines = [];
+                    txt.split('\n').forEach(par => { let l = ''; par.split(' ').forEach(w => { const t = l ? l + ' ' + w : w; if (x.measureText(t).width > maxW && l) { lines.push(l); l = w; } else l = t; }); lines.push(l); });
+                    const lh = sz * 1.28, y0 = H / 2 - (lines.length - 1) * lh / 2, xx = al === 'center' ? W / 2 : al === 'left' ? 80 : W - 80;
+                    lines.forEach((l, i) => x.fillText(l, xx, y0 + i * lh));
+                    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+                    close(); stCompose(new File([blob], 'story.png', { type: 'image/png' }));
+                };
+            }
             async function stPaste() {
-                try { const items = await navigator.clipboard.read(); for (const it of items) { const t = it.types.find(x => x.startsWith('image/')); if (t) { const b = await it.getType(t); stCompose(new File([b], 'coller.' + t.split('/')[1], { type: t })); return; } } showToast('Pas d\'image copiée'); }
-                catch (e) { showToast('Fais Ctrl+V ou appui long > Coller'); }
+                try { const items = await navigator.clipboard.read(); for (const it of items) { const t = it.types.find(x => x.startsWith('image/')); if (t) { const b = await it.getType(t); return new File([b], 'coller.' + t.split('/')[1], { type: t }); } } showToast('Rien à coller'); }
+                catch (e) { showToast('Fais Ctrl+V ou appui long dans la zone'); }
+                return null;
             }
             (function () {
                 const init = () => {
