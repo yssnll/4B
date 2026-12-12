@@ -1066,8 +1066,14 @@
             .typ-multi .typ-name{order:3;margin-left:6px}
             #global-comment-text{transition:height .22s cubic-bezier(.32,.72,0,1),border-color .25s,box-shadow .25s!important;resize:none;overflow-y:hidden;line-height:1.35;max-height:140px;display:block}
             #global-comment-text.grown{border-radius:22px!important}
-            .ls-sub{display:block;width:100%;font-size:12px;font-weight:600;color:#64748b;margin-top:-2px;letter-spacing:0}.ls-sub.on{color:#16a34a}.ls-sub:empty{display:none}
-            #chat-title:has(.ls-sub:not(:empty)){flex-wrap:wrap;row-gap:0}
+            .ct-col{display:inline-flex;flex-direction:column;line-height:1.1;min-width:0}.ct-row{display:inline-flex;align-items:center;gap:8px}
+            .ls-sub{display:block;font-size:12.5px;font-weight:600;color:#64748b;margin-top:3px;letter-spacing:0}.ls-sub.on{color:#16a34a}.ls-sub:empty{display:none}
+            .pl-ls{display:none}.pl-ls.t{display:block;position:absolute;right:-8px;bottom:-3px;background:#e2e8f0;color:#475569;font-size:10px;font-weight:800;line-height:1;padding:3px 5px;border-radius:99px;border:2px solid #fff;font-style:normal}
+            .ct-av{position:relative;width:40px;height:40px;border-radius:50%;flex:none;display:inline-block;margin-right:2px}.ct-av > img,.ct-av > span{width:100%;height:100%;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+            .ct-av.has-st{cursor:pointer;padding:2px;background:conic-gradient(from 200deg,#f59e0b,#ef4444,#ec4899,#8b5cf6,#f59e0b)}.ct-av.has-st.seen{background:rgba(100,116,139,.35)}.ct-av.has-st > img,.ct-av.has-st > span{border:2px solid #fff}
+            .pr-b{display:none;position:absolute;right:-3px;bottom:-2px;font-style:normal}
+            .pr-b.on{display:block;width:13px;height:13px;border-radius:50%;background:#22c55e;border:2.5px solid #fff;right:-1px;bottom:-1px}
+            .pr-b.t{display:block;background:#e2e8f0;color:#475569;font-size:10px;font-weight:800;line-height:1;padding:3px 5px;border-radius:99px;border:2px solid #fff;right:-10px}
             .toast-item{transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s;touch-action:none;cursor:grab;pointer-events:auto}
             .st-row{display:flex;flex:none;gap:12px;overflow-x:auto;overflow-y:visible;padding:6px 6px 10px;margin:0 -2px 6px;min-height:98px;scrollbar-width:none}
             .st-row::-webkit-scrollbar{display:none}.st-row:empty{display:none}
@@ -1577,7 +1583,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 06h20</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 06h30</div></div>
                 </div>
             </div>
         </div>
@@ -2621,7 +2627,7 @@
                 try{ localStorage.setItem('agenda_nicks',JSON.stringify(m)); }catch(e){} savePrefs();
                 try{ loadGlobalComments(); }catch(e){}
                 const lm=document.getElementById('chat-list-modal'); if(lm && !lm.classList.contains('hidden')) openChatList();
-                if(currentChatType==='private' && String(assistanceTargetId)===String(id)){ const t=document.getElementById('chat-title'); if(t){ const dot=t.querySelector('.presence-dot'); const ls=t.querySelector('.ls-sub'); t.innerHTML=`<span style="color:${ncol(id,'')}">${escapeHTML(dn(id,pseudo))}</span>`+' '+(dot?dot.outerHTML:'')+(ls?ls.outerHTML:''); } }
+                if(currentChatType==='private' && String(assistanceTargetId)===String(id)){ const t=document.getElementById('chat-title'); if(t){ const dot=t.querySelector('.presence-dot'); const nmEl=t.querySelector('.ct-nm'); if(nmEl){ nmEl.textContent=dn(id,pseudo); nmEl.style.color=ncol(id,''); } else { t.innerHTML=`<span style="color:${ncol(id,'')}">${escapeHTML(dn(id,pseudo))}</span>`+' '+(dot?dot.outerHTML:''); } } }
             }
             function openSettings() { fillSettingsHeader(); document.getElementById('settings-modal').classList.remove('hidden'); }
 
@@ -2835,7 +2841,8 @@
                 });
                 // Bulle dans le titre du chat privé ouvert
                 const dot = document.getElementById('presence-dot-title');
-                if (dot && assistanceTargetUser && document.getElementById('ls-sub')) _lsRefresh(assistanceTargetId, assistanceTargetUser);
+                if (assistanceTargetUser && currentChatType === 'private' && document.getElementById('ls-sub')) _lsRefresh(assistanceTargetId, assistanceTargetUser);
+                if (document.querySelector('.pl-ls')) _plLs();
                 if (dot && assistanceTargetUser) {
                     dot.className = onlineUsers.has(assistanceTargetUser) ? 'presence-dot online' : 'presence-dot offline';
                     dot.title = onlineUsers.has(assistanceTargetUser) ? 'En ligne' : 'Hors ligne';
@@ -3303,14 +3310,14 @@
                         const face = avatarMap[u.id] ? `<img src="${escapeHTML(avatarMap[u.id])}">` : escapeHTML(ini);
                         const dot = userCanSeePresence ? `<span class="presence-dot ${onlineUsers.has(u.pseudo) ? 'online' : 'offline'}" data-presence-pseudo="${escapeHTML(u.pseudo)}"></span>` : '';
                         return `<button class="pl-row" data-ps="${escapeHTML(u.pseudo)}" data-uid="${u.id}" onclick="if(this._lp){this._lp=0;return}this.classList.add('pl-pick');openPrivateChat('${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}', '${u.id}')">
-                            <div class="pl-av"><div class="face" style="background:${uc.bg};color:${uc.fg}">${face}</div>${dot}</div>
+                            <div class="pl-av"><div class="face" style="background:${uc.bg};color:${uc.fg}">${face}</div>${dot}${userCanSeePresence ? `<b class="pl-ls" data-lsps="${escapeHTML(u.pseudo)}" data-lsid="${u.id}"></b>` : ''}</div>
                             <div class="pl-mid"><div style="min-width:0;flex:1"><div class="pl-name" style="color:${ncol(u.id,'')}">${escapeHTML(dn(u.id,u.pseudo))}</div>${(() => { const d = _drafts()['p:' + u.id]; return d ? `<div class="pl-draft"><b>Brouillon :</b> ${escapeHTML(d.replace(/\s+/g, ' ').slice(0, 40))}${d.length > 40 ? '…' : ''}</div>` : ''; })()}</div></div>
                         </button>`;
                     }).join('') : '<p style="text-align:center;color:#64748b;font-size:13px;padding:30px">Personne trouvé.</p>';
                     _updateOnlineCountBadge();
                 };
                 search.value = ''; search.oninput = render;
-                render(); loadStories();
+                render(); loadStories(); _plLs();
                 try {
                     const E = 'cubic-bezier(.2,.85,.25,1)', mc = document.getElementById('main-content');
                     
@@ -3681,17 +3688,23 @@
             }
             document.addEventListener('input', e => { if (e.target && e.target.id === 'global-comment-text' && !e.isTrusted) _grow(e.target); });
             const _lsFmt = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); if (m < 1) return "à l'instant"; if (m < 60) return `il y a ${m} min`; const h = Math.round(m / 60); if (h < 24) return `il y a ${h} h`; const j = Math.round(h / 24); return j === 1 ? 'hier' : `il y a ${j} j`; };
+            const _lsShort = t => { const m = Math.round((Date.now() - t) / 60000); if (m < 60) return Math.max(1, m) + 'm'; const h = Math.round(m / 60); if (h < 24) return h + 'h'; const d = Math.round(h / 24); return d < 7 ? d + 'j' : Math.round(d / 7) + 'sem'; };
+            async function _lsTime(id, ps) { let t = +(localStorage.getItem('ls_' + ps) || 0); try { const { data, error } = await _supabase.from('utilisateurs').select('last_seen').eq('id', id).single(); if (!error && data && data.last_seen) t = Math.max(t, new Date(data.last_seen).getTime()); } catch (e) {} return t; }
             async function _lsRefresh(id, ps) {
                 const el = document.getElementById('ls-sub'); if (!el) return;
-                if (onlineUsers.has(ps)) { el.textContent = 'en ligne'; el.className = 'ls-sub on'; return; }
-                let t = +(localStorage.getItem('ls_' + ps) || 0);
-                try { const { data, error } = await _supabase.from('utilisateurs').select('last_seen').eq('id', id).single(); if (!error && data && data.last_seen) t = Math.max(t, new Date(data.last_seen).getTime()); } catch (e) {}
-                const e2 = document.getElementById('ls-sub'); if (!e2 || String(assistanceTargetId) !== String(id)) return;
-                if (onlineUsers.has(ps)) { e2.textContent = 'en ligne'; e2.className = 'ls-sub on'; return; }
-                e2.className = 'ls-sub'; e2.textContent = t ? 'en ligne ' + _lsFmt(t) : 'hors ligne';
+                if (onlineUsers.has(ps)) { el.className = 'pr-b on'; el.textContent = ''; el.title = 'En ligne'; return; }
+                const t = await _lsTime(id, ps); const e2 = document.getElementById('ls-sub'); if (!e2 || String(assistanceTargetId) !== String(id)) return;
+                if (onlineUsers.has(ps)) { e2.className = 'pr-b on'; e2.textContent = ''; return; }
+                e2.className = t ? 'pr-b t' : 'pr-b'; e2.textContent = t ? _lsShort(t) : ''; e2.title = t ? 'En ligne ' + _lsFmt(t) : '';
             }
             (function () { const beat = () => { if (currentUserId && !document.hidden) _supabase.from('utilisateurs').update({ last_seen: new Date().toISOString() }).eq('id', currentUserId).then(() => {}, () => {}); }; setInterval(beat, 60000); document.addEventListener('visibilitychange', beat); window.addEventListener('pagehide', () => { if (currentUserId) _supabase.from('utilisateurs').update({ last_seen: new Date().toISOString() }).eq('id', currentUserId).then(() => {}); }); setTimeout(beat, 4000); })();
             setInterval(() => { if (currentChatType === 'private' && document.getElementById('ls-sub')) _lsRefresh(assistanceTargetId, assistanceTargetUser); }, 60000);
+            let _lsAll = null;
+            async function _plLs() {
+                if (!userCanSeePresence) return;
+                if (!_lsAll || Date.now() - _lsAll.t > 60000) { try { const { data } = await _supabase.from('utilisateurs').select('id,last_seen'); _lsAll = { t: Date.now(), m: Object.fromEntries((data || []).map(u => [String(u.id), u.last_seen])) }; } catch (e) { _lsAll = { t: Date.now(), m: {} }; } }
+                document.querySelectorAll('.pl-ls').forEach(el => { const ps = el.dataset.lsps; if (onlineUsers.has(ps)) { el.textContent = ''; el.className = 'pl-ls'; return; } let t = +(localStorage.getItem('ls_' + ps) || 0); const d = _lsAll.m[el.dataset.lsid]; if (d) t = Math.max(t, new Date(d).getTime()); el.className = t ? 'pl-ls t' : 'pl-ls'; el.textContent = t ? _lsShort(t) : ''; el.title = t ? 'En ligne ' + _lsFmt(t) : ''; });
+            }
             function _rafT(fn) { let p = false, a; return function (...x) { a = x; if (p) return; p = true; requestAnimationFrame(() => { p = false; fn.apply(this, a); }); }; }
             window.addEventListener('DOMContentLoaded', () => { const m = document.getElementById('chat-modal'); if (!m) return; const u = () => document.documentElement.classList.toggle('chat-open', !m.classList.contains('hidden')); new MutationObserver(u).observe(m, { attributes: true, attributeFilter: ['class'] }); u(); });
             function _clipR(el) { try { if (!el) return; const r = getComputedStyle(el).borderRadius; if (r && r !== '0px') el.style.clipPath = 'inset(0 round ' + r + ')'; } catch (e) {} }
@@ -4246,11 +4259,12 @@
                 const dotHtml = isYassineEl
                     ? `<span id="presence-dot-title" class="presence-dot ${onlineUsers.has(targetPseudo) ? 'online' : 'offline'}" title="${onlineUsers.has(targetPseudo) ? 'En ligne' : 'Hors ligne'}"></span>`
                     : '';
-                document.getElementById('chat-title').innerHTML = `<span style="color:${ncol(targetId,'')}">${escapeHTML(dn(targetId,targetPseudo))}</span> ${dotHtml}${isYassineEl ? '<span id="ls-sub" class="ls-sub"></span>' : ''}`;
+                const _uc = userColor(targetPseudo);
+                document.getElementById('chat-title').innerHTML = `<span class="ct-av" id="ct-av">${avatarMap[targetId] ? `<img src="${escapeHTML(avatarMap[targetId])}">` : `<span style="background:${_uc.bg};color:${_uc.fg}">${escapeHTML((targetPseudo || '?')[0].toUpperCase())}</span>`}${isYassineEl ? '<b id="ls-sub" class="pr-b"></b>' : ''}</span><span class="ct-nm" style="color:${ncol(targetId,'')}">${escapeHTML(dn(targetId,targetPseudo))}</span>`;
                 if (isYassineEl) _lsRefresh(targetId, targetPseudo);
                 document.getElementById('btn-delete-convo').classList.remove('hidden');
                 _prepChat(); loadGlobalComments(); _restoreDraft();
-                loadStories().then(() => { const g = ST.groups.find(x => x.uid === String(targetId)); const t = document.getElementById('chat-title'); if (!g || !t || currentChatType !== 'private' || String(assistanceTargetId) !== String(targetId)) return; const uc = userColor(targetPseudo); const b = document.createElement('button'); b.className = 'st-ring st-mini' + (g.unseen ? '' : ' seen'); b.title = 'Voir la story'; b.innerHTML = `<i>${avatarMap[targetId] ? `<img src="${escapeHTML(avatarMap[targetId])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML((targetPseudo || '?')[0].toUpperCase())}</span>`}</i>`; b.onclick = () => stOpen(String(targetId), b); t.prepend(b); b.animate && b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.1)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); });
+                loadStories().then(() => { const g = ST.groups.find(x => x.uid === String(targetId)); const a = document.getElementById('ct-av'); if (!g || !a || currentChatType !== 'private' || String(assistanceTargetId) !== String(targetId)) return; a.classList.add('has-st'); a.classList.toggle('seen', !g.unseen); a.title = 'Voir la story'; a.onclick = e => { e.stopPropagation(); stOpen(String(targetId), a); }; a.animate && a.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.08)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); });
             }
 
             function handleBellClick() {
