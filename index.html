@@ -910,6 +910,29 @@
             .stw-row{display:flex;gap:8px;align-items:center}.stw-fonts{display:flex;gap:6px;flex:1;overflow-x:auto}
             .stw-fonts button{padding:7px 12px;border-radius:99px;background:#f1f5f9;color:#334155;white-space:nowrap}.stw-fonts button.on{background:var(--primary-color,#0a84ff);color:#fff}
             .stw-al{width:38px;height:38px;border-radius:50%;background:#f1f5f9;color:#334155;display:flex;align-items:center;justify-content:center;flex:none}
+            .st-dur{display:flex;gap:6px;flex-wrap:wrap}.st-dur input{display:none}.st-dur span{display:block;padding:8px 13px;border-radius:99px;background:#f1f5f9;font-weight:700;font-size:13.5px;cursor:pointer;transition:background .2s,color .2s}
+            .st-dur input:checked+span{background:var(--primary-color,#0a84ff);color:#fff}
+            .sref{display:flex;align-items:center;gap:8px;margin:-2px 0 6px;font-size:11.5px;font-weight:700;opacity:.85}
+            .sref img,.sref video{width:38px;height:62px;object-fit:cover;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.18);flex:none}
+            .st-rx{position:absolute;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px}
+            .st-rx button{font-size:28px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;transition:transform .25s cubic-bezier(.25,1.3,.5,1)}
+            .st-rx button:active{transform:scale(.85)}
+            .st-fly{position:fixed;pointer-events:none;z-index:5;animation:stFly 1.4s cubic-bezier(.2,.7,.3,1) forwards;opacity:0}
+            @keyframes stFly{0%{transform:translate(-50%,0) scale(.5);opacity:0}20%{opacity:1;transform:translate(-50%,-60px) scale(1.25)}100%{transform:translate(-50%,-360px) scale(1);opacity:0}}
+            .st-mini{width:38px;height:38px;padding:2px;flex:none}.st-mini i{border-width:2px}.st-mini i span{font-size:15px}
+            .st-pub-prev{position:relative}
+            .st-ed{position:relative;display:flex;align-items:center;justify-content:center;max-width:100%;max-height:100%}
+            .st-ed img{max-width:100%;max-height:46dvh;object-fit:contain;display:block}@media (min-width:700px){.st-ed img{max-height:80dvh}}
+            .st-ov{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+            .st-tx{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.94);color:#111;font-weight:800;padding:.25em .55em;border-radius:99px;white-space:nowrap;cursor:grab;outline:none;touch-action:none;user-select:text}
+            .st-tx.h{background:rgba(0,0,0,.55);color:#fff;user-select:none}
+            .st-edt{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:8px}
+            .st-edt button{width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+            .st-multi{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:13px;padding:5px 12px;border-radius:99px}
+            .st-ring.nfm{background:repeating-conic-gradient(rgba(100,116,139,.55) 0 10deg,transparent 10deg 20deg)}
+            .st-lock{position:absolute;right:2px;top:44px;width:22px;height:22px;border-radius:50%;background:#64748b;border:2.5px solid #fff;display:flex;align-items:center;justify-content:center}
+            .st-nfm{display:flex;align-items:center;gap:8px;margin:10px auto 0;width:fit-content;max-width:100%;background:rgba(15,23,42,.72);color:#fff;font-size:13px;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.25)}
+            .st-nfm b{font-weight:800}
             .st-row{display:flex;flex:none;gap:12px;overflow-x:auto;overflow-y:visible;padding:6px 6px 10px;margin:0 -2px 6px;min-height:98px;scrollbar-width:none}
             .st-row::-webkit-scrollbar{display:none}.st-row:empty{display:none}
             .st-it{position:relative;flex:none;width:64px;text-align:center}
@@ -1416,7 +1439,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 03h40</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 04h10</div></div>
                 </div>
             </div>
         </div>
@@ -1781,7 +1804,7 @@
                 if ((m.message || '').includes('[ONCE]')) return '🔒 Message à vue unique';
                 if ((m.message || '').includes('[ONCE_OPEN]')) return '👁 Message ouvert';
                 if ((m.message || '').includes('[ONCE_READ]')) return '✓ Message lu';
-                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '').replace(/\[FNOTE:[^\]]*\]/, '').replace(/\[POLL:[^\]]*\]/, 'Sondage');
+                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/\[STORYREF:[^\]]*\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '').replace(/\[FNOTE:[^\]]*\]/, '').replace(/\[POLL:[^\]]*\]/, 'Sondage');
             }
             function closeMsgMenus() { document.querySelectorAll('.msg-menu:not(.hidden)').forEach(m => { if (m.animate && !document.documentElement.classList.contains('rm')) { const a = m.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.92)' }], { duration: 160, easing: 'ease-out' }); a.onfinish = () => m.classList.add('hidden'); } else m.classList.add('hidden'); }); const c = document.getElementById('global-comments-container'); if (c) c.classList.remove('menu-dim'); document.querySelectorAll('.menu-focus').forEach(b => b.classList.remove('menu-focus')); }
             let _menuAt = 0;
@@ -3495,20 +3518,20 @@
             function _stShared(s) { return s.a === 'all' || (Array.isArray(s.a) && s.a.map(String).includes(String(currentUserId))); }
             async function loadStories() {
                 const row = document.getElementById('st-row'); if (!row || !currentUserId) return;
-                const since = new Date(Date.now() - 864e5).toISOString();
+                const since = new Date(Date.now() - 7 * 864e5).toISOString();
                 const { data } = await _supabase.from('commentaires').select('id,auteur,auteur_id,message,created_at').like('message', '[PRIV_ID:STORY]%').gt('created_at', since).order('id', { ascending: true });
-                ST.list = (data || []).map(_stParse).filter(s => s && (s.uid === String(currentUserId) || _stShared(s) || _isAdm()));
+                ST.list = (data || []).map(_stParse).filter(s => s && (new Date(s.at).getTime() + (s.d || 24) * 36e5 > Date.now()) && (s.uid === String(currentUserId) || _stShared(s) || _isAdm()));
                 const ids = ST.list.map(s => s.id);
                 ST.seen = new Set();
                 if (ids.length) { const { data: v } = await _supabase.from('vues_messages').select('message_id').eq('user_pseudo', currentUser).in('message_id', ids); (v || []).forEach(x => ST.seen.add(x.message_id)); }
                 const by = {}; ST.list.forEach(s => (by[s.uid] = by[s.uid] || []).push(s));
                 const me = by[String(currentUserId)] || [];
-                const others = Object.keys(by).filter(k => k !== String(currentUserId)).map(k => ({ uid: k, au: by[k][0].au, items: by[k], unseen: by[k].some(s => !ST.seen.has(s.id)) }))
+                const others = Object.keys(by).filter(k => k !== String(currentUserId)).map(k => ({ uid: k, au: by[k][0].au, items: by[k], unseen: by[k].some(s => !ST.seen.has(s.id)), nfm: _isAdm() && by[k].every(s => !_stShared(s)) }))
                     .sort((a, b) => (b.unseen - a.unseen) || (new Date(b.items[b.items.length - 1].at) - new Date(a.items[a.items.length - 1].at)));
                 ST.groups = (me.length ? [{ uid: String(currentUserId), au: currentUser, items: me, unseen: false, mine: true }] : []).concat(others);
                 const face = (uid, ps) => { const uc = userColor(ps), ini = (Array.from((ps || '?').trim())[0] || '?').toUpperCase(); return avatarMap[uid] ? `<img src="${escapeHTML(avatarMap[uid])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML(ini)}</span>`; };
                 let h = `<div class="st-it"><button class="st-ring ${me.length ? 'mine' : 'add'}" onclick="${me.length ? `stOpen('${currentUserId}',this)` : 'stCreate()'}"><i>${face(currentUserId, currentUser)}</i></button><button class="st-plus" onclick="stCreate()" aria-label="Ajouter une story"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="st-nm">Ta story</div></div>`;
-                h += others.map(g => `<div class="st-it"><button class="st-ring ${g.unseen ? '' : 'seen'}" onclick="stOpen('${g.uid}',this)"><i>${face(g.uid, g.au)}</i></button><div class="st-nm">${escapeHTML(dn(g.uid, g.au))}</div></div>`).join('');
+                h += others.map(g => `<div class="st-it"><button class="st-ring ${g.nfm ? 'nfm' : g.unseen ? '' : 'seen'}" onclick="stOpen('${g.uid}',this)"><i>${face(g.uid, g.au)}</i></button>${g.nfm ? `<span class="st-lock" title="Pas partagée avec toi"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>` : ''}<div class="st-nm">${escapeHTML(dn(g.uid, g.au))}</div></div>`).join('');
                 row.innerHTML = h;
                 row.querySelectorAll('.st-it').forEach((e, i) => e.animate && e.animate([{ opacity: 0, transform: 'translateX(14px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: i * 45, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
             }
@@ -3525,13 +3548,15 @@
                 cancelAnimationFrame(ST.raf);
                 v.querySelector('.st-bars').innerHTML = g.items.map((x, j) => `<b><i style="width:${j < ST.i ? 100 : 0}%"></i></b>`).join('');
                 const uc = userColor(g.au);
-                v.querySelector('.sv-who').innerHTML = `<span class="st-av">${avatarMap[g.uid] ? `<img src="${escapeHTML(avatarMap[g.uid])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML((g.au || '?')[0].toUpperCase())}</span>`}</span><b>${escapeHTML(g.mine ? 'Ta story' : dn(g.uid, g.au))}</b><em>${_ago(s.at)}</em>${(_isAdm() && !g.mine && !_stShared(s)) ? '<em class="st-adm">non partagée avec toi</em>' : ''}`;
+                v.querySelector('.sv-who').innerHTML = `<span class="st-av">${avatarMap[g.uid] ? `<img src="${escapeHTML(avatarMap[g.uid])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML((g.au || '?')[0].toUpperCase())}</span>`}</span><b>${escapeHTML(g.mine ? 'Ta story' : dn(g.uid, g.au))}</b><em>${_ago(s.at)}</em>${g.mine ? `<em>· reste ${(() => { const h = Math.max(0, Math.round((new Date(s.at).getTime() + (s.d || 24) * 36e5 - Date.now()) / 36e5)); return h >= 24 ? Math.round(h / 24) + ' j' : h + ' h'; })()}</em>` : ''}`;
+                let nb = v.querySelector('.st-nfm'); if (nb) nb.remove();
+                if (_isAdm() && !g.mine && !_stShared(s)) { nb = document.createElement('div'); nb.className = 'st-nfm'; nb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span><b>Pas pour toi</b> · cette story ne t'a pas été partagée</span>'; v.querySelector('.st-top').appendChild(nb); }
                 const md = v.querySelector('.st-media'), bg = v.querySelector('.st-bg');
                 bg.style.backgroundImage = s.t === 'img' ? `url("${s.u}")` : 'none';
                 md.innerHTML = s.t === 'vid' ? `<video src="${escapeHTML(s.u)}" playsinline autoplay preload="auto"></video>` : `<img src="${escapeHTML(s.u)}" alt="">`;
                 const foot = v.querySelector('.st-foot');
                 foot.innerHTML = g.mine ? `<button class="st-seen" onclick="event.stopPropagation();stSeenBy()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="st-seen-n">Vu par…</span></button><button class="st-del" onclick="event.stopPropagation();stDelete()" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`
-                    : `<input class="st-rep" placeholder="Répondre à ${escapeHTML(dn(g.uid, g.au))}…" onfocus="ST.paused=true" onblur="ST.paused=false" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter')stReply(this)">`;
+                    : `<div class="st-rx">${['❤️', '😂', '🔥', '😮', '😢', '👏'].map(e => `<button onclick="event.stopPropagation();stReact('${e}',this)">${e}</button>`).join('')}</div><input class="st-rep" placeholder="Répondre à ${escapeHTML(dn(g.uid, g.au))}…" onfocus="ST.paused=true" onblur="ST.paused=false" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter')stReply(this)">`;
                 if (g.mine) _stSeenCount(s.id);
                 md.firstChild.animate && md.firstChild.animate([{ opacity: 0, transform: 'scale(1.03)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' });
                 if (!g.mine && (_stShared(s)) && !ST.seen.has(s.id)) { ST.seen.add(s.id); _supabase.from('vues_messages').upsert([{ message_id: s.id, user_pseudo: currentUser }], { onConflict: 'message_id,user_pseudo', ignoreDuplicates: true }).then(() => {}); }
@@ -3573,27 +3598,53 @@
                 ST.cur.items.splice(ST.i, 1); showToast('Story supprimée');
                 if (!ST.cur.items.length) { stClose(); return; } ST.i = Math.min(ST.i, ST.cur.items.length - 1); ST.paused = false; _stShow();
             }
+            function _stRef() { const s = ST.cur.items[ST.i]; return '[STORYREF:' + encodeURIComponent(JSON.stringify({ u: s.u, t: s.t })) + ']'; }
+            async function stReact(e, btn) {
+                const g = ST.cur; ST.el = Math.max(0, ST.el - 800);
+                const v = document.getElementById('st-view'), r = btn.getBoundingClientRect();
+                for (let i = 0; i < 6; i++) { const f = document.createElement('span'); f.className = 'st-fly'; f.textContent = e; f.style.left = (r.left + r.width / 2 + (Math.random() * 80 - 40)) + 'px'; f.style.top = r.top + 'px'; f.style.fontSize = (26 + Math.random() * 16) + 'px'; f.style.animationDelay = (i * 60) + 'ms'; v.appendChild(f); setTimeout(() => f.remove(), 1600); }
+                btn.animate && btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+                const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: getPrivateTag(currentUserId, g.uid) + _stRef() + e }]);
+                if (error) showToast('Envoi impossible');
+            }
             async function stReply(inp) {
                 const t = inp.value.trim(); if (!t) return; const g = ST.cur;
-                const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: getPrivateTag(currentUserId, g.uid) + 'Réponse à ta story : ' + t }]);
+                const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: getPrivateTag(currentUserId, g.uid) + _stRef() + t }]);
                 inp.value = ''; inp.blur(); showToast(error ? 'Envoi impossible' : 'Réponse envoyée');
             }
             function stCreate() { let f = document.getElementById('st-file'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'st-file'; f.accept = 'image/*,video/*'; f.style.display = 'none'; f.onchange = () => { if (f.files[0]) stCompose(f.files[0]); f.value = ''; }; document.body.appendChild(f); } f.click(); }
-            async function stCompose(file) {
+            async function stCompose(file, multi) {
+                const files = multi && multi.length > 1 ? multi : [file];
                 const isV = file.type.startsWith('video/');
                 if (isV && file.size > 50 * 1024 * 1024) { showToast('Vidéo trop lourde (50 Mo max)'); return; }
                 const url = URL.createObjectURL(file);
                 const { data: users } = await _supabase.from('utilisateurs').select('id,pseudo,has_private_access').neq('id', currentUserId).eq('has_private_access', true).order('pseudo');
                 let last = []; try { last = JSON.parse(localStorage.getItem('st_last') || '[]'); } catch (e) {}
                 const sh = document.getElementById('st-pub');
-                sh.innerHTML = `<div class="st-pub-box"><div class="st-pub-prev">${isV ? `<video src="${url}" autoplay muted loop playsinline></video>` : `<img src="${url}">`}</div>
+                sh.innerHTML = `<div class="st-pub-box"><div class="st-pub-prev">${isV ? `<video src="${url}" autoplay muted loop playsinline></video>` : `<div class="st-ed"><img src="${url}"><div class="st-ov"></div></div>`}${files.length > 1 ? `<span class="st-multi">${files.length} stories</span>` : ''}${!isV && files.length === 1 ? `<div class="st-edt"><button class="st-addt" title="Texte">Aa</button><button class="st-addh" title="Heure"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>` : ''}</div>
                     <div class="st-pub-side"><h3>Partager avec</h3>
                     <label class="st-opt"><input type="radio" name="st-a" value="all" checked><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.4 3.4 0 010 6.5M18 14.8c1.9.6 3.2 2.4 3.5 5.2"/></svg>Toute la classe</span></label>
                     <label class="st-opt"><input type="radio" name="st-a" value="pick"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>Choisir les personnes</span></label>
                     <div class="st-ppl">${(users || []).map(u => `<label class="st-p"><input type="checkbox" value="${u.id}" ${last.includes(String(u.id)) ? 'checked' : ''}><span>${escapeHTML(dn(u.id, u.pseudo))}</span></label>`).join('')}</div>
-                    <p class="st-note">L'admin peut voir toutes les stories.</p>
+                    <h3 style="margin-top:6px">Durée</h3><div class="st-dur">${[[24, '1 jour'], [48, '2 jours'], [72, '3 jours'], [168, '7 jours']].map((d, i) => `<label><input type="radio" name="st-d" value="${d[0]}" ${i === 0 ? 'checked' : ''}><span>${d[1]}</span></label>`).join('')}</div>
                     <div class="st-pub-act"><button class="st-cancel">Annuler</button><button class="st-go">Publier</button></div></div></div>`;
                 sh.classList.add('on');
+                const ov = sh.querySelector('.st-ov');
+                const addOv = (txt, cls) => {
+                    const e = document.createElement('div'); e.className = 'st-tx ' + (cls || ''); e.textContent = txt; e.contentEditable = cls === 'h' ? 'false' : 'true'; e.spellcheck = false;
+                    e.dataset.x = .5; e.dataset.y = .35 + ov.children.length * .1; ov.appendChild(e); place(e);
+                    let sx, sy, ox, oy, mv = false;
+                    e.addEventListener('pointerdown', ev => { sx = ev.clientX; sy = ev.clientY; ox = +e.dataset.x; oy = +e.dataset.y; mv = false; e.setPointerCapture(ev.pointerId); });
+                    e.addEventListener('pointermove', ev => { if (sx === undefined) return; const R = ov.getBoundingClientRect(), dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 4) mv = true; if (!mv) return; e.dataset.x = Math.min(.95, Math.max(.05, ox + dx / R.width)); e.dataset.y = Math.min(.97, Math.max(.03, oy + dy / R.height)); place(e); });
+                    e.addEventListener('pointerup', () => { sx = undefined; if (!mv && cls !== 'h') e.focus(); });
+                    e.addEventListener('blur', () => { if (!e.textContent.trim()) e.remove(); });
+                    if (cls !== 'h') setTimeout(() => { e.focus(); document.execCommand && document.execCommand('selectAll'); }, 50);
+                };
+                const place = e => { e.style.left = (e.dataset.x * 100) + '%'; e.style.top = (e.dataset.y * 100) + '%'; };
+                const fit = () => { const im = sh.querySelector('.st-ed img'); if (!im || !ov) return; ov.style.width = im.clientWidth + 'px'; ov.style.height = im.clientHeight + 'px'; ov.style.fontSize = (im.clientWidth * .055) + 'px'; };
+                const im0 = sh.querySelector('.st-ed img'); if (im0) { im0.onload = fit; window.addEventListener('resize', fit); }
+                const at = sh.querySelector('.st-addt'); if (at) at.onclick = () => addOv('Ton texte');
+                const ah = sh.querySelector('.st-addh'); if (ah) ah.onclick = () => addOv(new Date().toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' }), 'h');
                 const ppl = sh.querySelector('.st-ppl'), go = sh.querySelector('.st-go');
                 const upd = () => { const pick = sh.querySelector('input[name=st-a]:checked').value === 'pick'; ppl.classList.toggle('on', pick); const n = sh.querySelectorAll('.st-p input:checked').length; go.textContent = pick ? `Publier · ${n} personne${n > 1 ? 's' : ''}` : 'Publier'; go.disabled = pick && !n; };
                 sh.querySelectorAll('input').forEach(i => i.onchange = upd); upd();
@@ -3605,14 +3656,24 @@
                     if (pick) try { localStorage.setItem('st_last', JSON.stringify(a)); } catch (e) {}
                     go.disabled = true; go.textContent = 'Envoi…';
                     try {
+                      const dur = +(sh.querySelector('input[name=st-d]:checked') || {}).value || 24;
+                      const ovs = ov ? [...ov.children].filter(e => e.textContent.trim()) : [];
+                      for (const file of files) {
+                        const isV = file.type.startsWith('video/');
+                        if (isV && file.size > 50 * 1024 * 1024) continue;
                         let blob = file, ext = (file.name.split('.').pop() || (isV ? 'mp4' : 'jpg')).toLowerCase(), type = file.type;
-                        if (!isV && (file.size > 6e6 || /heic|heif/i.test(type))) { const im = await createImageBitmap(file); const k = Math.min(1, 2560 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); ext = 'jpg'; type = 'image/jpeg'; }
-                        const name = `stories/${currentUserId}/${Date.now()}.${ext}`;
+                        if (!isV && ovs.length) {
+                            const im = await createImageBitmap(file); const k = Math.min(1, 2560 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
+                            ovs.forEach(e => { const fs = Math.round(c.width * .055), h = e.classList.contains('h'); x.font = `800 ${fs}px "Plus Jakarta Sans",system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; const t = e.textContent.trim(), w = x.measureText(t).width, px = e.dataset.x * c.width, py = e.dataset.y * c.height, pw = w + fs * 1.1, ph = fs * 1.6; x.fillStyle = h ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.94)'; x.beginPath(); x.roundRect ? x.roundRect(px - pw / 2, py - ph / 2, pw, ph, ph / 2) : x.rect(px - pw / 2, py - ph / 2, pw, ph); x.fill(); x.fillStyle = h ? '#fff' : '#111'; x.fillText(t, px, py + fs * .04); });
+                            blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .93)); ext = 'jpg'; type = 'image/jpeg';
+                        } else if (!isV && (file.size > 6e6 || /heic|heif/i.test(type))) { const im = await createImageBitmap(file); const k = Math.min(1, 2560 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); ext = 'jpg'; type = 'image/jpeg'; }
+                        const name = `stories/${currentUserId}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${ext}`;
                         const up = await _supabase.storage.from('chat-attachments').upload(name, blob, { contentType: type, upsert: false });
                         if (up.error) throw up.error;
                         const u = _supabase.storage.from('chat-attachments').getPublicUrl(name).data.publicUrl;
-                        const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: '[PRIV_ID:STORY]' + encodeURIComponent(JSON.stringify({ u, t: isV ? 'vid' : 'img', a })) }]);
+                        const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: '[PRIV_ID:STORY]' + encodeURIComponent(JSON.stringify({ u, t: isV ? 'vid' : 'img', a, d: dur })) }]);
                         if (error) throw error;
+                      }
                         close(); showToast('Story publiée'); loadStories();
                     } catch (e) { showToast('Échec de l\'envoi'); go.disabled = false; upd(); }
                 };
@@ -3631,13 +3692,13 @@
                 const onKey = e => { if (e.key === 'Escape') cleanup(); };
                 const cleanup = () => { document.removeEventListener('paste', onPaste); document.removeEventListener('keydown', onKey); _fadeRemove(bg); };
                 document.addEventListener('paste', onPaste); document.addEventListener('keydown', onKey);
-                const choose = () => { const p = document.createElement('input'); p.type = 'file'; p.accept = 'image/*,video/*'; p.onchange = () => done(p.files[0]); p.click(); };
+                const choose = () => { const p = document.createElement('input'); p.type = 'file'; p.multiple = true; p.accept = 'image/*,video/*'; p.onchange = () => { const fs = [...p.files].filter(ok).slice(0, 10); if (fs.length > 1) { cleanup(); stCompose(fs[0], fs); } else done(fs[0]); }; p.click(); };
                 bg.querySelector('.pick').onclick = choose;
                 const pb = bg.querySelector('.paste'); if (pb) pb.onclick = async () => { const f = await stPaste(); if (f) done(f); };
                 const drop = bg.querySelector('.av-drop'); drop.onclick = choose;
                 ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.background = 'rgba(37,99,235,.08)'; }));
                 drop.addEventListener('dragleave', () => drop.style.background = '');
-                drop.addEventListener('drop', e => { e.preventDefault(); done(e.dataTransfer.files[0]); });
+                drop.addEventListener('drop', e => { e.preventDefault(); const fs = [...e.dataTransfer.files].filter(ok).slice(0, 10); if (fs.length > 1) { cleanup(); stCompose(fs[0], fs); } else done(fs[0]); });
                 bg.querySelector('.cancel').onclick = cleanup;
                 bg.querySelector('.st-write').onclick = () => { cleanup(); stWrite(); };
                 bg.addEventListener('mousedown', e => { if (e.target === bg) cleanup(); });
@@ -3768,6 +3829,7 @@
                 document.getElementById('chat-title').innerHTML = `<span style="color:${ncol(targetId,'')}">${escapeHTML(dn(targetId,targetPseudo))}</span> ${dotHtml}`;
                 document.getElementById('btn-delete-convo').classList.remove('hidden');
                 _prepChat(); loadGlobalComments(); _restoreDraft();
+                loadStories().then(() => { const g = ST.groups.find(x => x.uid === String(targetId)); const t = document.getElementById('chat-title'); if (!g || !t || currentChatType !== 'private' || String(assistanceTargetId) !== String(targetId)) return; const uc = userColor(targetPseudo); const b = document.createElement('button'); b.className = 'st-ring st-mini' + (g.unseen ? '' : ' seen'); b.title = 'Voir la story'; b.innerHTML = `<i>${avatarMap[targetId] ? `<img src="${escapeHTML(avatarMap[targetId])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML((targetPseudo || '?')[0].toUpperCase())}</span>`}</i>`; b.onclick = () => stOpen(String(targetId), b); t.prepend(b); b.animate && b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.1)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); });
             }
 
             function handleBellClick() {
@@ -3841,7 +3903,7 @@
                 const foot = document.getElementById('bl-foot'); if (foot) foot.style.display = n0 ? '' : 'none';
                 if (!n0) { list.innerHTML = `<div class="bl-empty"><span class="bl-eb"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><b>Tu es à jour</b><span>Aucune nouvelle notification</span></div>`; return; }
                 list.innerHTML = privateUnreadList.map(n => {
-                    const cleanMsg = (n.message.includes('[ONCE]') ? 'Message à vue unique' : n.message).replace(/\[PRIV_ID:.*?\]/, "").replace(/\[FNOTE:[^\]]*\]/, "").replace(/\[POLL:[^\]]*\]/, "Sondage").replace(/\[FWD:[^\]]*\]/, "Transféré · ").replace(/\[REPLY:\d+\]/, '').replace(/\[REACTIONS:.*?\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[SYSTEM_TAG\]/, '').trim() || 'Fichier';
+                    const cleanMsg = (n.message.includes('[ONCE]') ? 'Message à vue unique' : n.message).replace(/\[PRIV_ID:.*?\]/, "").replace(/\[STORYREF:[^\]]*\]/, "").replace(/\[FNOTE:[^\]]*\]/, "").replace(/\[POLL:[^\]]*\]/, "Sondage").replace(/\[FWD:[^\]]*\]/, "Transféré · ").replace(/\[REPLY:\d+\]/, '').replace(/\[REACTIONS:.*?\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[SYSTEM_TAG\]/, '').trim() || 'Fichier';
                     const p = canon(n.auteur), uc = userColor(p), a = avatarMap[n.auteur_id];
                     return `<div class="bl-row" onclick="_hide('bell-modal'); openPrivateChat('${escapeHTML(n.auteur).replace(/'/g, '&#39;')}', '${n.auteur_id}')"><span class="bl-av" style="background:${uc.bg};color:${uc.fg}">${a ? `<img src="${escapeHTML(a)}">` : escapeHTML((Array.from(p.trim())[0] || '?').toUpperCase())}</span><div class="bl-t"><div><b>${escapeHTML(dn(n.auteur_id, p))}</b>${_ago(n.created_at) ? `<small> · ${_ago(n.created_at)}</small>` : ''}</div><p>${escapeHTML(cleanMsg)}</p></div><span class="bl-dot"></span></div>`;
                 }).join('');
@@ -4330,6 +4392,9 @@
                     let fwdNote = '';
                     const fnm = rawMsg.match(/\[FNOTE:([^\]]*)\]/);
                     if (fnm) { try { fwdNote = decodeURIComponent(fnm[1]); } catch(e) { fwdNote = fnm[1]; } rawMsg = rawMsg.replace(fnm[0], ''); }
+                    let storyRef = null;
+                    const srm = rawMsg.match(/\[STORYREF:([^\]]*)\]/);
+                    if (srm) { try { storyRef = JSON.parse(decodeURIComponent(srm[1])); } catch (e) {} rawMsg = rawMsg.replace(srm[0], ''); }
                     let isEph = false, ephExp = null;
                     const em = rawMsg.match(/\[EPH(?::(\d+))?\]/);
                     if (em) { isEph = true; rawMsg = rawMsg.replace(em[0], ''); if (em[1]) ephExp = +em[1]; }
@@ -4438,7 +4503,7 @@
                                     <div data-msg-id="${c.id}" style="${deletedStyle}${tail}" onclick="toggleViews(${c.id}, event)" class="msg-bubble relative shadow-sm cursor-pointer min-w-0 ${same ? 'gs-p' : ''} ${nextSame ? 'gs-n' : ''} ${nextSame && (new Date(nxt.created_at) - new Date(c.created_at)) < 120000 ? 'no-time' : ''} ${isMe ? 'is-me' : 'is-other'} ${(!displayText && !onceKind && (imgUrl || c.file_url)) ? 'media-only' : ''} ${reactionsHtml ? 'has-react' : ''} ${isMe ? 'liquid-bubble-me text-white' : 'liquid-bubble text-gray-800'} ${c.is_pinned ? 'border-2 border-amber-400' : ''}">
                                         ${deletedTag}
                                         ${replyHtml}
-                                        ${fwdName !== null ? `<div class="fwd-box"><div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪ Transféré · ${escapeHTML(nm(fwdName))}</div>${fileHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}</div>${fwdNote ? `<div class="break-words" style="margin-top:7px">${escapeHTML(fwdNote)}</div>` : ''}` : (onceKind ? onceHtml : `${fileHtml}${pollHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}`)}${detectedUrl && !imgUrl && !onceKind ? linkCardHtml(detectedUrl) : ''}
+                                        ${storyRef ? `<div class="sref">${storyRef.t === 'vid' ? `<video src="${escapeHTML(storyRef.u)}" muted preload="metadata"></video>` : `<img src="${escapeHTML(storyRef.u)}" loading="lazy">`}<span>${isMe ? 'Réponse à sa story' : 'a répondu à ta story'}</span></div>` : ''}${fwdName !== null ? `<div class="fwd-box"><div class="fwd-tag" ${fwdOid ? `data-o="1" onclick="event.stopPropagation();openForwardOrigin('${escapeHTML(fwdOid)}')" title="Ouvrir le message d'origine"` : ''}>↪ Transféré · ${escapeHTML(nm(fwdName))}</div>${fileHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}</div>${fwdNote ? `<div class="break-words" style="margin-top:7px">${escapeHTML(fwdNote)}</div>` : ''}` : (onceKind ? onceHtml : `${fileHtml}${pollHtml}${displayText ? `<span class="break-words">${fmtMsg(displayText)}</span>` : ''}`)}${detectedUrl && !imgUrl && !onceKind ? linkCardHtml(detectedUrl) : ''}
                                         <span class="msg-time ${isMe ? 'text-blue-100' : 'text-gray-500'}">${isEph ? '<svg class="ui-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg> ' : ''}${time}</span>
                                     </div>
                                     <div class="msg-menu-wrap">
