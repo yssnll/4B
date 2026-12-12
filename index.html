@@ -956,7 +956,9 @@
             .st-ring i img,.st-ring i span{width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
             .st-plus{position:absolute;right:0;top:44px;width:22px;height:22px;border-radius:50%;background:var(--primary-color,#0a84ff);border:2.5px solid #fff;display:flex;align-items:center;justify-content:center}
             .st-nm{font-size:11.5px;font-weight:600;color:#27385a;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-            #st-view{position:fixed;inset:0;z-index:900;background:#000;display:none;touch-action:none;user-select:none;overflow:hidden}
+            #st-view{position:fixed;inset:0;z-index:900;background:#000;display:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+            #st-view .st-media img,#st-view .st-media video{pointer-events:none;-webkit-user-drag:none}
+            .st-aud{pointer-events:auto}
             #st-view.on{display:block}
             .st-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(40px) brightness(.55);transform:scale(1.1)}
             .st-media{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -1451,7 +1453,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 04h20</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 04h25</div></div>
                 </div>
             </div>
         </div>
@@ -3569,14 +3571,16 @@
                     if (s.a === 'all') ab.innerHTML = ico + '<span>Envoyée à <b>toute la classe</b></span>';
                     else {
                         const ids = (s.a || []).map(String); ab.innerHTML = ico + `<span>Envoyée à <b>${ids.length} personne${ids.length > 1 ? 's' : ''}</b>…</span>`;
-                        _supabase.from('utilisateurs').select('id,pseudo').in('id', ids).then(({ data }) => { if (!ab.isConnected) return; const n = (data || []).map(u => dn(u.id, u.pseudo)); ab.innerHTML = ico + `<span>Envoyée à <b>${escapeHTML(n.join(', ') || '—')}</b></span>`; });
+                        _supabase.from('utilisateurs').select('id,pseudo').in('id', ids).then(({ data }) => { if (!ab.isConnected) return; ab._users = data || []; const n = ab._users.map(u => dn(u.id, u.pseudo)); ab.innerHTML = ico + `<span>Envoyée à <b>${escapeHTML(n.join(', ') || '—')}</b></span>` + (n.length > 1 ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="flex:none"><path d="M9 6l6 6-6 6"/></svg>' : ''); });
+                        ab.onclick = ev => { ev.stopPropagation(); const us = ab._users || []; if (!us.length) return; ST.paused = true; const sh = document.getElementById('st-sheet'); sh.innerHTML = `<div class="st-sh-box" onclick="event.stopPropagation()"><div class="fw-handle"></div><h3>${ico.replace('15', '20').replace('15', '20')}Envoyée à ${us.length}</h3><div class="st-sh-list">${us.map(u => { const uc = userColor(u.pseudo); return `<div class="st-sh-row"><span class="st-av">${avatarMap[u.id] ? `<img src="${escapeHTML(avatarMap[u.id])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML((u.pseudo || '?')[0].toUpperCase())}</span>`}</span><b>${escapeHTML(dn(u.id, u.pseudo))}</b>${ST.seenAll && ST.seenAll.has(u.pseudo) ? '<em>a vu</em>' : ''}</div>`; }).join('')}</div></div>`; sh.classList.add('on'); sh.onclick = () => { sh.classList.remove('on'); ST.paused = false; }; };
+                        ab.style.cursor = 'pointer';
                     }
                     v.querySelector('.st-top').appendChild(ab);
                 }
                 if (_isAdm() && !g.mine && !_stShared(s)) { nb = document.createElement('div'); nb.className = 'st-nfm'; nb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span><b>Pas pour toi</b> · cette story ne t\'a pas été partagée</span>'; v.querySelector('.st-top').appendChild(nb); }
                 const md = v.querySelector('.st-media'), bg = v.querySelector('.st-bg');
                 bg.style.backgroundImage = s.t === 'img' ? `url("${s.u}")` : 'none';
-                md.innerHTML = s.t === 'vid' ? `<video src="${escapeHTML(s.u)}" playsinline autoplay preload="auto"></video>` : `<img src="${escapeHTML(s.u)}" alt="">`;
+                md.innerHTML = s.t === 'vid' ? `<video src="${escapeHTML(s.u)}" playsinline autoplay preload="auto" disablepictureinpicture controlslist="nodownload"></video>` : `<img src="${escapeHTML(s.u)}" alt="" draggable="false">`;
                 const foot = v.querySelector('.st-foot');
                 foot.innerHTML = g.mine ? `<button class="st-seen" onclick="event.stopPropagation();stSeenBy()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="st-seen-n">Vu par…</span></button><button class="st-del" onclick="event.stopPropagation();stDelete()" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`
                     : `<div class="st-rx">${['❤️', '😂', '🔥', '😮', '😢', '👏'].map(e => `<button onclick="event.stopPropagation();stReact('${e}',this)">${e}</button>`).join('')}</div><input class="st-rep" placeholder="Répondre à ${escapeHTML(dn(g.uid, g.au))}…" onfocus="ST.paused=true" onblur="ST.paused=false" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter')stReply(this)">`;
@@ -3779,7 +3783,9 @@
                 const init = () => {
                     const v = document.getElementById('st-view'); if (!v) return;
                     let y0 = null, t0 = 0;
-                    v.addEventListener('pointerdown', e => { if (e.target.closest('.st-foot,.st-x')) return; y0 = e.clientY; t0 = Date.now(); ST.paused = true; });
+                    v.addEventListener('contextmenu', e => e.preventDefault());
+                    v.addEventListener('dragstart', e => e.preventDefault());
+                    v.addEventListener('pointerdown', e => { if (e.target.closest('.st-foot,.st-x,.st-aud,#st-sheet')) return; y0 = e.clientY; t0 = Date.now(); ST.paused = true; });
                     v.addEventListener('pointerup', e => {
                         if (y0 === null) return; const dy = e.clientY - y0, long = Date.now() - t0 > 260; y0 = null; ST.paused = false;
                         if (dy > 90) { stClose(); return; } if (long) return;
