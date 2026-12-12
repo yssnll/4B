@@ -945,6 +945,44 @@
             .st-nfm b{font-weight:800}
             .st-aud{display:flex;align-items:center;gap:7px;margin:8px auto 0;width:fit-content;max-width:calc(100% - 20px);background:rgba(255,255,255,.16);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:99px}
             .st-aud span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-aud b{font-weight:800}
+            .st-vb{position:absolute;top:-2px;right:-6px;background:#0a84ff;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;border:2px solid #fff;pointer-events:none}
+            .st-stk{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);width:min(320px,82vw);z-index:3}
+            .st-poll{background:rgba(255,255,255,.96);border-radius:20px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);color:#0f172a}
+            .st-pq{font-weight:800;font-size:16px;text-align:center;margin-bottom:10px}
+            .st-po{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 14px;border-radius:14px;background:#f1f5f9;margin-top:7px;overflow:hidden;font-weight:700;font-size:15px;color:#0f172a;transition:transform .2s}
+            .st-po:not([disabled]):active{transform:scale(.96)}
+            .st-po i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c7d2fe,#e9d5ff);transition:width .7s cubic-bezier(.32,.72,0,1)}
+            .st-po.me i{background:linear-gradient(90deg,#93c5fd,#c4b5fd)}
+            .st-po span,.st-po b{position:relative}
+            .st-pn{text-align:center;font-size:12.5px;color:#64748b;margin-top:9px;font-weight:700;cursor:pointer}
+            .st-ask{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+            .st-aq{background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-weight:800;font-size:15px;text-align:center;padding:12px}
+            .st-aw{display:flex;gap:6px;padding:10px}.st-aw input{flex:1;border:0;outline:none;background:#f1f5f9;border-radius:12px;padding:10px 12px;font-size:14px;color:#0f172a}
+            .st-aw button{width:40px;border-radius:12px;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center}
+            .st-ah{color:#94a3b8;font-size:13.5px;padding:14px;justify-content:center}
+            #st-toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translate(-50%,0);z-index:950;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.97);border-radius:18px;padding:8px 16px 8px 8px;box-shadow:0 12px 34px rgba(15,23,42,.22);font-size:14px;color:#0f172a;animation:stTo .5s cubic-bezier(.32,.72,0,1);max-width:calc(100vw - 24px)}
+            @keyframes stTo{from{transform:translate(-50%,-140%)}to{transform:translate(-50%,0)}}
+            .st-adds{display:flex;gap:6px}.st-adds button{padding:8px 14px;border-radius:99px;background:#f1f5f9;font-weight:700;font-size:13.5px;transition:background .2s,color .2s}.st-adds button.on{background:var(--primary-color,#0a84ff);color:#fff}
+            .st-addp,.st-addk{display:none;flex-direction:column;gap:6px}.st-addp.on,.st-addk.on{display:flex}
+            .st-in{width:100%;background:#f1f5f9;border-radius:12px;padding:10px 12px;font-size:14px;outline:none;border:0}
+            .st-flycard{position:absolute;inset:0;z-index:4;overflow:hidden;background:#000;transform-origin:30% 80%;will-change:transform;pointer-events:none}
+            .st-txbar{position:absolute;left:8px;right:56px;bottom:8px;display:none;align-items:center;gap:6px;background:rgba(0,0,0,.55);border-radius:99px;padding:6px 8px;flex-wrap:wrap;z-index:3}
+            .st-txbar.on{display:flex}
+            .st-txbar .sw{width:24px;height:24px;border-radius:50%;border:2px solid #fff;flex:none}
+            .st-txmode,.st-txdel{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;margin-left:auto}.st-txdel{margin-left:0}
+            .st-tx.sel{outline:2px dashed rgba(255,255,255,.9);outline-offset:4px}
+            .st-men{display:none;max-height:160px;overflow-y:auto}.st-men.on{display:block}
+            .st-menb.on{background:var(--primary-color,#0a84ff)!important;color:#fff}
+            .st-mens{position:absolute;left:50%;top:26%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;z-index:3;pointer-events:none;max-width:86vw}
+            .st-mens span{background:rgba(255,255,255,.94);color:#2563eb;font-weight:800;font-size:15px;padding:6px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+            .av-zoom{position:fixed;inset:0;z-index:960;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:zoom-out}
+            .av-zoom img{width:min(78vw,400px);height:min(78vw,400px);object-fit:cover;border-radius:50%;box-shadow:0 24px 70px rgba(0,0,0,.5);border:4px solid #fff;will-change:transform}
+            .avz-n{color:#fff;font-weight:900;font-size:22px;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+            .part-rep{position:fixed;z-index:700;transform:translate(-50%,0);display:flex;align-items:center;gap:7px;background:#0f172a;color:#fff;font-weight:800;font-size:13px;padding:9px 14px;border-radius:99px;box-shadow:0 10px 30px rgba(15,23,42,.35);white-space:nowrap}
+            .pr-txt{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;background:#f1f5f9;border-radius:14px;padding:12px 14px;margin:6px 0 12px;font-size:15px;line-height:1.5;max-height:40vh;overflow-y:auto;text-align:left;color:#0f172a}
+            @media (hover:hover) and (pointer:fine){.mi-part{display:none!important}}
+            .pl-scroll{flex:1;min-height:160px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;margin:0 -4px;padding:0 4px;scrollbar-width:thin}
+            #chat-list-modal #private-users-list{overflow:visible;overflow-x:hidden;flex:none;min-height:0}
             .st-row{display:flex;flex:none;gap:12px;overflow-x:auto;overflow-y:visible;padding:6px 6px 10px;margin:0 -2px 6px;min-height:98px;scrollbar-width:none}
             .st-row::-webkit-scrollbar{display:none}.st-row:empty{display:none}
             .st-it{position:relative;flex:none;width:64px;text-align:center}
@@ -1453,7 +1491,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 04h25</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 05h05</div></div>
                 </div>
             </div>
         </div>
@@ -1462,9 +1500,11 @@
             <div class="fw-box">
                 <div class="fw-handle"></div>
                 <div class="fw-top"><h3 class="ic-h"><svg class="ic" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1.1-4.6A8 8 0 1121 12z"/></svg>Conversations<span id="online-count-badge"></span></h3><button class="x" onclick="_hide('chat-list-modal')">✕</button></div>
+                <div id="pl-scroll" class="pl-scroll">
                 <div id="st-row" class="st-row"></div>
                 <input id="pl-search" class="fw-search" placeholder="Rechercher une personne…" autocomplete="off">
                 <div id="private-users-list"></div>
+                </div>
             </div>
         </div>
 
@@ -1705,7 +1745,7 @@
             async function openOnce(id){
                 const msg=allMessagesCache.find(m=>m.id===id); if(!msg||String(msg.auteur_id)===String(currentUserId)||onceCache[id]) return;
                 const raw=msg.message||''; if(!raw.includes('[ONCE]')) return;
-                const txt=raw.replace(/\[PRIV_ID:.*?\]/,'').replace('[ONCE]','').replace(/^\[REPLY:\d+\]/,'').replace(/\[REACTIONS:({.*?})\]/,'').replace(/\[EPH(:\d+)?\]/,'').trim();
+                const txt=raw.replace(/\[PRIV_ID:.*?\]/,'').replace('[ONCE]','').replace(/^\[REPLY:\d+\]/,'').replace(/\[RQ:[^\]]*\]/,'').replace(/\[REACTIONS:({.*?})\]/,'').replace(/\[EPH(:\d+)?\]/,'').trim();
                 const file=msg.file_url, pv=raw.match(/\[PRIV_ID:.*?\]/);
                 const newMsg=(pv?pv[0]:'')+'[ONCE_OPEN]';
                 const {error}=await _supabase.from('commentaires').update({message:newMsg,file_url:null}).eq('id',id);
@@ -1818,7 +1858,7 @@
                 if ((m.message || '').includes('[ONCE]')) return '🔒 Message à vue unique';
                 if ((m.message || '').includes('[ONCE_OPEN]')) return '👁 Message ouvert';
                 if ((m.message || '').includes('[ONCE_READ]')) return '✓ Message lu';
-                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/\[STORYREF:[^\]]*\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '').replace(/\[FNOTE:[^\]]*\]/, '').replace(/\[POLL:[^\]]*\]/, 'Sondage');
+                return (m.message || '').replace(/\[PRIV_ID:.*?\]/, '').replace(/\[STORYREF:[^\]]*\]/, '').replace(/^\[REPLY:\d+\]/, '').replace(/\[RQ:[^\]]*\]/, '').replace(/\[REACTIONS:({.*?})\]/, '').replace(/\[EPH(:\d+)?\]/, '').replace(/\[FWD:[^\]]*\]/, '').replace(/\[FNOTE:[^\]]*\]/, '').replace(/\[POLL:[^\]]*\]/, 'Sondage');
             }
             function closeMsgMenus() { document.querySelectorAll('.msg-menu:not(.hidden)').forEach(m => { if (m.animate && !document.documentElement.classList.contains('rm')) { const a = m.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.92)' }], { duration: 160, easing: 'ease-out' }); a.onfinish = () => m.classList.add('hidden'); } else m.classList.add('hidden'); }); const c = document.getElementById('global-comments-container'); if (c) c.classList.remove('menu-dim'); document.querySelectorAll('.menu-focus').forEach(b => b.classList.remove('menu-focus')); }
             let _menuAt = 0;
@@ -1860,6 +1900,34 @@
                 if (rm) { try { r = JSON.parse(rm[1]); } catch(e) {} }
                 if (Array.isArray(r[emoji]) && r[emoji].includes(currentUserId)) removeReaction(id, emoji);
                 else { reactionTargetId = id; addReactionToMessage(emoji); }
+            }
+            (function () {
+                let pill = null, cur = null;
+                const hide = () => { if (pill) { pill.remove(); pill = null; } };
+                const check = () => {
+                    const sel = getSelection(); const t = sel && sel.toString().trim();
+                    if (!t || sel.rangeCount === 0) { hide(); return; }
+                    const r = sel.getRangeAt(0), node = r.commonAncestorContainer, el = node.nodeType === 1 ? node : node.parentElement;
+                    const b = el && el.closest && el.closest('#global-comments-container .msg-bubble[data-msg-id]');
+                    if (!b) { hide(); return; }
+                    cur = { id: Number(b.dataset.msgId), t: t.slice(0, 200) };
+                    const rc = r.getBoundingClientRect();
+                    if (!pill) { pill = document.createElement('button'); pill.className = 'part-rep'; pill.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 016 6v5"/></svg>Répondre à ce passage'; pill.addEventListener('pointerdown', e => e.preventDefault()); pill.onclick = () => { const m = allMessagesCache.find(x => x.id === cur.id); if (m) { initiateReply(m.id, m.auteur, cur.t); replyToMsg.part = cur.t; } getSelection().removeAllRanges(); hide(); const i = document.getElementById('global-comment-text'); if (i) i.focus(); }; document.body.appendChild(pill); pill.animate && pill.animate([{ opacity: 0, transform: 'translate(-50%,6px) scale(.9)' }, { opacity: 1, transform: 'translate(-50%,0)' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' }); }
+                    const top = rc.top - 46 < 70 ? rc.bottom + 10 : rc.top - 46;
+                    pill.style.left = Math.min(innerWidth - 110, Math.max(110, rc.left + rc.width / 2)) + 'px'; pill.style.top = top + 'px';
+                };
+                document.addEventListener('selectionchange', () => { clearTimeout(window._prT); window._prT = setTimeout(check, 180); });
+                document.addEventListener('scroll', hide, true);
+            })();
+            function partReplyPick(id) {
+                closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (!m) return;
+                const txt = _cleanMsgText(m);
+                const bg = document.createElement('div'); bg.className = 'av-bg';
+                bg.innerHTML = `<div class="av-box"><h3>Citer un passage</h3><div class="sub">Sélectionne les mots à citer.</div><div class="pr-txt">${escapeHTML(txt)}</div><div class="av-row"><button class="cancel">Annuler</button><button class="ok">Citer</button></div></div>`;
+                document.body.appendChild(bg);
+                const close = () => _fadeRemove(bg);
+                bg.querySelector('.cancel').onclick = close; bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
+                bg.querySelector('.ok').onclick = () => { const t = (getSelection().toString() || '').trim() || txt; initiateReply(m.id, m.auteur, t.slice(0, 200)); replyToMsg.part = t.slice(0, 200); close(); const i = document.getElementById('global-comment-text'); if (i) i.focus(); };
             }
             function replyById(id) { closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (m) initiateReply(m.id, m.auteur, _cleanMsgText(m)); }
             function editById(id) { closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (m) editComment(m.id, _cleanMsgText(m)); }
@@ -2628,7 +2696,7 @@
                     if(!m || !currentUserId) return;
                     const chat=document.getElementById('chat-modal'); if(!chat || chat.classList.contains('hidden')) return;
                     if(String(m.auteur_id)===String(currentUserId) || m.is_deleted || m.devoir_id) return;
-                    const raw=m.message||''; if(raw.includes('[SYSTEM_TAG]') || raw.startsWith('[PRIV_ID:STORY]')) return;
+                    const raw=m.message||''; if(raw.includes('[SYSTEM_TAG]') || raw.startsWith('[PRIV_ID:ST')) return;
                     const tag=raw.match(/\[PRIV_ID:([^:\]]+):([^\]]+)\]/);
                     let target=null;
                     if(tag){
@@ -2659,6 +2727,7 @@
                 _supabase.channel('notif-realtime')
                     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'commentaires' }, async (payload) => {
                         if (!currentUser || document.getElementById('mute-screen').style.display === 'flex') return;
+                        try { _stLive(payload && payload.new); } catch (e) {}
                         maybeNotifBanner(payload && payload.new);
                         // Rafraîchir l'affichage sans marquer comme vu (markSeen=false)
                         // Chat ouvert et page visible : les messages affichés sont lus → ils quittent la cloche
@@ -2860,17 +2929,34 @@
                 const u = avatarMap[id];
                 return u ? `<img src="${escapeHTML(u)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none">` : fallback;
             }
-            function showAvatar(id, name) {
+            function showAvatar(id, name, src) {
                 const u = avatarMap[id]; if (!u) return;
-                const bg = document.createElement('div'); bg.className = 'av-bg'; bg.style.flexDirection = 'column'; bg.style.gap = '14px'; bg.style.cursor = 'zoom-out';
-                bg.innerHTML = `<img src="${escapeHTML(u)}" style="width:min(80vw,420px);height:min(80vw,420px);object-fit:cover;border-radius:50%;box-shadow:0 20px 60px rgba(0,0,0,.5);border:4px solid #fff"><div style="color:#fff;font-weight:900;font-size:18px">${escapeHTML(name || '')}</div>`;
-                bg.onclick = () => _fadeRemove(bg);
-                document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { _fadeRemove(bg); document.removeEventListener('keydown', esc); } });
+                const bg = document.createElement('div'); bg.className = 'av-zoom';
+                bg.innerHTML = `<img src="${escapeHTML(u)}" alt=""><div class="avz-n">${escapeHTML(name || '')}</div>`;
                 document.body.appendChild(bg);
+                const im = bg.querySelector('img'), nmEl = bg.querySelector('.avz-n');
+                const from = src && src.getBoundingClientRect();
+                const flip = () => { const to = im.getBoundingClientRect(); if (!from || !to.width) return null; return `translate(${from.left + from.width / 2 - (to.left + to.width / 2)}px,${from.top + from.height / 2 - (to.top + to.height / 2)}px) scale(${from.width / to.width})`; };
+                const t0 = flip();
+                if (src) src.style.visibility = 'hidden';
+                bg.animate([{ backgroundColor: 'rgba(8,12,24,0)', backdropFilter: 'blur(0px)' }, { backgroundColor: 'rgba(8,12,24,.72)', backdropFilter: 'blur(14px)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
+                if (t0) im.animate([{ transform: t0 }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.32,.72,0,1)' });
+                nmEl.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 180, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
+                let closing = false;
+                const close = () => {
+                    if (closing) return; closing = true; document.removeEventListener('keydown', esc);
+                    const t1 = flip();
+                    nmEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+                    bg.animate([{ backgroundColor: 'rgba(8,12,24,.72)', backdropFilter: 'blur(14px)' }, { backgroundColor: 'rgba(8,12,24,0)', backdropFilter: 'blur(0px)' }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
+                    const a = t1 ? im.animate([{ transform: 'none' }, { transform: t1 }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }) : im.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
+                    a.onfinish = () => { if (src) src.style.visibility = ''; bg.remove(); };
+                };
+                const esc = e => { if (e.key === 'Escape') close(); };
+                bg.onclick = close; document.addEventListener('keydown', esc);
             }
             function avatarHtml(id, uc, initial, name) {
                 const u = avatarMap[id];
-                return u ? `<div class="avatar" style="padding:0;overflow:hidden;cursor:zoom-in" onclick="event.stopPropagation();showAvatar('${escapeHTML(String(id))}', '${escapeHTML(String(name || '')).replace(/'/g, '&#39;')}')"><img src="${escapeHTML(u)}" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>`
+                return u ? `<div class="avatar" style="padding:0;overflow:hidden;cursor:zoom-in" onclick="event.stopPropagation();showAvatar('${escapeHTML(String(id))}', '${escapeHTML(String(name || '')).replace(/'/g, '&#39;')}', this)"><img src="${escapeHTML(u)}" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>`
                          : `<div class="avatar" style="background:${uc.bg};color:${uc.fg}">${escapeHTML(initial)}</div>`;
             }
             function openAvatarEditor() {
@@ -3538,6 +3624,9 @@
                 const ids = ST.list.map(s => s.id);
                 ST.seen = new Set();
                 if (ids.length) { const { data: v } = await _supabase.from('vues_messages').select('message_id').eq('user_pseudo', currentUser).in('message_id', ids); (v || []).forEach(x => ST.seen.add(x.message_id)); }
+                ST.votes = {};
+                if (ST.list.some(s => s.p)) { const { data: vt } = await _supabase.from('commentaires').select('auteur,auteur_id,message').like('message', '[PRIV_ID:STVOTE]%').gt('created_at', since); (vt || []).forEach(r => { try { const d = JSON.parse(decodeURIComponent(r.message.slice(16))); const a = ST.votes[d.s] = ST.votes[d.s] || {}; a[String(r.auteur_id)] = { c: d.c, au: r.auteur }; } catch (e) {} }); }
+                ST.list.forEach(s => { if (s.t === 'img') { const im = new Image(); im.decoding = 'async'; im.src = s.u; } });
                 const by = {}; ST.list.forEach(s => (by[s.uid] = by[s.uid] || []).push(s));
                 const me = by[String(currentUserId)] || [];
                 const others = Object.keys(by).filter(k => k !== String(currentUserId)).map(k => ({ uid: k, au: by[k][0].au, items: by[k], unseen: by[k].some(s => !ST.seen.has(s.id)), nfm: _isAdm() && by[k].every(s => !_stShared(s)) }))
@@ -3547,10 +3636,12 @@
                 let h = `<div class="st-it"><button class="st-ring ${me.length ? 'mine' : 'add'}" onclick="${me.length ? `stOpen('${currentUserId}',this)` : 'stCreate()'}"><i>${face(currentUserId, currentUser)}</i></button><button class="st-plus" onclick="stCreate()" aria-label="Ajouter une story"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="st-nm">Ta story</div></div>`;
                 h += others.map(g => `<div class="st-it"><button class="st-ring ${g.nfm ? 'nfm' : g.unseen ? '' : 'seen'}" onclick="stOpen('${g.uid}',this)"><i>${face(g.uid, g.au)}</i></button>${g.nfm ? `<span class="st-lock" title="Pas partagée avec toi"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>` : ''}<div class="st-nm">${escapeHTML(dn(g.uid, g.au))}</div></div>`).join('');
                 row.innerHTML = h;
+                if (me.length) { const { data: mv } = await _supabase.from('vues_messages').select('message_id,user_pseudo').in('message_id', me.map(s => s.id)); ST.myViews = (mv || []).filter(x => x.user_pseudo !== currentUser).length; const last = +(localStorage.getItem('st_views_' + currentUserId) || 0); const d = ST.myViews - last; const it = row.querySelector('.st-it'); if (d > 0 && it) { const b = document.createElement('span'); b.className = 'st-vb'; b.textContent = '+' + d; it.appendChild(b); b.animate && b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.2)' }, { transform: 'none' }], { duration: 450, delay: 300, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' }); } }
                 row.querySelectorAll('.st-it').forEach((e, i) => e.animate && e.animate([{ opacity: 0, transform: 'translateX(14px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: i * 45, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
             }
             function stOpen(uid, el) {
                 const g = ST.groups.find(x => x.uid === String(uid)); if (!g) return;
+                if (g.mine) try { localStorage.setItem('st_views_' + currentUserId, ST.myViews || 0); } catch (e) {}
                 ST.cur = g; ST.i = g.mine ? 0 : Math.max(0, g.items.findIndex(s => !ST.seen.has(s.id)));
                 const v = document.getElementById('st-view'); v.classList.add('on');
                 const r = el && el.getBoundingClientRect();
@@ -3578,6 +3669,10 @@
                     v.querySelector('.st-top').appendChild(ab);
                 }
                 if (_isAdm() && !g.mine && !_stShared(s)) { nb = document.createElement('div'); nb.className = 'st-nfm'; nb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span><b>Pas pour toi</b> · cette story ne t\'a pas été partagée</span>'; v.querySelector('.st-top').appendChild(nb); }
+                let mn = v.querySelector('.st-mens'); if (mn) mn.remove();
+                if (s.m && s.m.length) { mn = document.createElement('div'); mn.className = 'st-mens'; mn.innerHTML = s.m.map(id => `<span>@${escapeHTML(dn(id, (Object.entries(_idByPseudo || {}).find(([p, i]) => String(i) === String(id)) || [''])[0] || 'quelqu\'un'))}</span>`).join(''); v.appendChild(mn); }
+                let sk = v.querySelector('.st-stk'); if (sk) sk.remove();
+                if (s.p || s.k) { sk = document.createElement('div'); sk.className = 'st-stk'; v.appendChild(sk); _stSticker(sk, s, g); }
                 const md = v.querySelector('.st-media'), bg = v.querySelector('.st-bg');
                 bg.style.backgroundImage = s.t === 'img' ? `url("${s.u}")` : 'none';
                 md.innerHTML = s.t === 'vid' ? `<video src="${escapeHTML(s.u)}" playsinline autoplay preload="auto" disablepictureinpicture controlslist="nodownload"></video>` : `<img src="${escapeHTML(s.u)}" alt="" draggable="false">`;
@@ -3599,7 +3694,55 @@
                 };
                 ST.raf = requestAnimationFrame(tick);
             }
-            function stNext() { const g = ST.cur; if (ST.i < g.items.length - 1) { ST.i++; _stShow(); return; } const k = ST.groups.indexOf(g); if (k > -1 && k < ST.groups.length - 1 && !g.mine) { ST.cur = ST.groups[k + 1]; ST.i = 0; _stShow(); return; } stClose(); }
+            function _stSticker(sk, s, g) {
+                const canAct = !g.mine && _stShared(s);
+                if (s.p) {
+                    const vs = ST.votes[s.id] || {}, mine = vs[String(currentUserId)], all = Object.values(vs), n = all.length, cnt = [0, 1].map(i => all.filter(x => x.c === i).length);
+                    const showRes = g.mine || !!mine || !canAct;
+                    sk.innerHTML = `<div class="st-poll"><div class="st-pq">${escapeHTML(s.p.q)}</div>${s.p.o.map((o, i) => { const pc = n ? Math.round(cnt[i] / n * 100) : 0; return `<button class="st-po ${mine && mine.c === i ? 'me' : ''}" data-i="${i}" ${showRes ? 'disabled' : ''}><i style="width:${showRes ? pc : 0}%"></i><span>${escapeHTML(o)}</span>${showRes ? `<b>${pc} %</b>` : ''}</button>`; }).join('')}${g.mine ? `<div class="st-pn">${n} vote${n > 1 ? 's' : ''} · voir qui</div>` : ''}</div>`;
+                    sk.querySelectorAll('.st-po').forEach(b => b.onclick = async ev => {
+                        ev.stopPropagation(); if (!canAct || mine) return; const c = +b.dataset.i;
+                        (ST.votes[s.id] = ST.votes[s.id] || {})[String(currentUserId)] = { c, au: currentUser };
+                        _stSticker(sk, s, g); sk.querySelectorAll('.st-po i').forEach(i => { const w = i.style.width; i.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => i.style.width = w)); });
+                        await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: '[PRIV_ID:STVOTE]' + encodeURIComponent(JSON.stringify({ s: s.id, c })) }]);
+                    });
+                    const pn = sk.querySelector('.st-pn'); if (pn) pn.onclick = ev => { ev.stopPropagation(); ST.paused = true; const sh = document.getElementById('st-sheet'); sh.innerHTML = `<div class="st-sh-box" onclick="event.stopPropagation()"><div class="fw-handle"></div><h3>${escapeHTML(s.p.q)}</h3><div class="st-sh-list">${n ? Object.entries(vs).map(([id, x]) => `<div class="st-sh-row"><b>${escapeHTML(dn(id, x.au))}</b><em>${escapeHTML(s.p.o[x.c] || '')}</em></div>`).join('') : '<p class="st-empty">Pas encore de vote.</p>'}</div></div>`; sh.classList.add('on'); sh.onclick = () => { sh.classList.remove('on'); ST.paused = false; }; };
+                } else if (s.k) {
+                    sk.innerHTML = `<div class="st-ask"><div class="st-aq">${escapeHTML(s.k)}</div>${canAct ? `<div class="st-aw"><input placeholder="Écris ta réponse…" maxlength="300"><button aria-label="Envoyer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-7z"/></svg></button></div>` : `<div class="st-aw st-ah">${g.mine ? 'Les réponses arrivent en privé' : 'Écris ta réponse…'}</div>`}</div>`;
+                    const inp = sk.querySelector('input'), bt = sk.querySelector('.st-aw button');
+                    if (inp) { inp.onfocus = () => ST.paused = true; inp.onblur = () => ST.paused = false; inp.onclick = e => e.stopPropagation(); const send = async () => { const t = inp.value.trim(); if (!t) return; inp.value = ''; inp.blur(); const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: getPrivateTag(currentUserId, g.uid) + _stRef() + 'Question : « ' + s.k + ' »\n' + t }]); showToast(error ? 'Envoi impossible' : 'Réponse envoyée'); }; inp.onkeydown = e => { if (e.key === 'Enter') send(); }; bt.onclick = e => { e.stopPropagation(); send(); }; }
+                }
+                sk.addEventListener('pointerdown', e => e.stopPropagation()); sk.addEventListener('pointerup', e => e.stopPropagation());
+                sk.animate && sk.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.85)' }, { opacity: 1, transform: 'translate(-50%,-50%)' }], { duration: 420, delay: 120, easing: 'cubic-bezier(.34,1.4,.64,1)', fill: 'backwards' });
+            }
+            function _stLive(m) {
+                if (!m || !(m.message || '').startsWith('[PRIV_ID:STORY]') || String(m.auteur_id) === String(currentUserId)) return;
+                const s = _stParse(m); if (!s || !_stShared(s)) return;
+                const old = document.getElementById('st-toast'); if (old) old.remove();
+                const t = document.createElement('button'); t.id = 'st-toast';
+                const uc = userColor(m.auteur);
+                t.innerHTML = `<span class="st-ring" style="width:38px;height:38px;padding:2px"><i style="border-width:2px">${avatarMap[m.auteur_id] ? `<img src="${escapeHTML(avatarMap[m.auteur_id])}">` : `<span style="background:${uc.bg};color:${uc.fg};font-size:15px">${escapeHTML((m.auteur || '?')[0].toUpperCase())}</span>`}</i></span><span><b>${escapeHTML(dn(m.auteur_id, m.auteur))}</b> a publié une story</span>`;
+                document.body.appendChild(t);
+                const out = () => { if (!t.isConnected) return; t.animate([{ transform: 'translate(-50%,0)' }, { transform: 'translate(-50%,-140%)' }], { duration: 300, easing: 'cubic-bezier(.32,.72,0,1)' }).onfinish = () => t.remove(); };
+                t.onclick = async () => { out(); await loadStories(); stOpen(String(m.auteur_id), null); };
+                setTimeout(out, 5000);
+                const im = new Image(); im.src = s.u;
+                loadStories();
+            }
+            function _stFly() {
+                const v = document.getElementById('st-view'); if (!v || !v.animate) return;
+                const card = document.createElement('div'); card.className = 'st-flycard';
+                const bg = v.querySelector('.st-bg'), md = v.querySelector('.st-media');
+                const b2 = bg.cloneNode(true), m2 = md.cloneNode(true); const vd = m2.querySelector('video'); if (vd) { vd.removeAttribute('autoplay'); vd.muted = true; }
+                card.appendChild(b2); card.appendChild(m2); v.appendChild(card);
+                const r = (Math.random() * 6 - 3);
+                card.animate([{ transform: 'none', borderRadius: '0px', boxShadow: '0 0 0 rgba(0,0,0,0)' }, { transform: `translate(-8%,-4%) rotate(${-4 + r * .3}deg) scale(.94)`, borderRadius: '28px', boxShadow: '0 30px 80px rgba(0,0,0,.55)', offset: .3 }, { transform: `translate(-140%,-30%) rotate(${-18 + r}deg) scale(.88)`, borderRadius: '28px', boxShadow: '0 30px 80px rgba(0,0,0,.4)' }], { duration: 640, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).onfinish = () => card.remove();
+            }
+            function _stFlyIn() {
+                const v = document.getElementById('st-view'); if (!v || !v.animate) return;
+                const m = v.querySelector('.st-media'); m && m.animate([{ transform: 'scale(.9)', filter: 'brightness(.5)' }, { transform: 'none', filter: 'brightness(1)' }], { duration: 640, easing: 'cubic-bezier(.32,.72,0,1)' });
+            }
+            function stNext() { const g = ST.cur; if (ST.i < g.items.length - 1) { ST.i++; _stShow(); return; } const k = ST.groups.indexOf(g); if (k > -1 && k < ST.groups.length - 1 && !g.mine) { _stFly(); ST.cur = ST.groups[k + 1]; ST.i = 0; _stShow(); _stFlyIn(); return; } stClose(); }
             function stPrev() { if (ST.i > 0) { ST.i--; _stShow(); } else { ST.el = 0; } }
             function stClose() {
                 cancelAnimationFrame(ST.raf); const v = document.getElementById('st-view'); if (!v.classList.contains('on')) return;
@@ -3653,25 +3796,47 @@
                     <label class="st-opt"><input type="radio" name="st-a" value="all" checked><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.4 3.4 0 010 6.5M18 14.8c1.9.6 3.2 2.4 3.5 5.2"/></svg>Toute la classe</span></label>
                     <label class="st-opt"><input type="radio" name="st-a" value="pick"><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>Choisir les personnes</span></label>
                     <div class="st-ppl">${(users || []).map(u => `<label class="st-p"><input type="checkbox" value="${u.id}" ${last.includes(String(u.id)) ? 'checked' : ''}><span>${escapeHTML(dn(u.id, u.pseudo))}</span></label>`).join('')}</div>
+                    ${files.length === 1 ? `<h3 style="margin-top:6px">Ajouter</h3><div class="st-adds"><button type="button" data-k="p">Sondage</button><button type="button" data-k="k">Question</button><button type="button" class="st-menb">@ Mentionner</button></div>
+                    <div class="st-men">${(users || []).map(u => `<label class="st-p"><input type="checkbox" value="${u.id}"><span>${escapeHTML(dn(u.id, u.pseudo))}</span></label>`).join('')}</div>
+                    <div class="st-addp"><input class="st-in" id="stp-q" placeholder="Ta question (ex : pizza ou burger ?)" maxlength="80"><div style="display:flex;gap:6px"><input class="st-in" id="stp-a" placeholder="Choix 1" maxlength="24"><input class="st-in" id="stp-b" placeholder="Choix 2" maxlength="24"></div></div>
+                    <div class="st-addk"><input class="st-in" id="stk-q" placeholder="Pose-moi une question…" maxlength="80"></div>` : ''}
                     <h3 style="margin-top:6px">Durée</h3><div class="st-dur">${[[24, '1 jour'], [48, '2 jours'], [72, '3 jours'], [168, '7 jours']].map((d, i) => `<label><input type="radio" name="st-d" value="${d[0]}" ${i === 0 ? 'checked' : ''}><span>${d[1]}</span></label>`).join('')}</div>
                     <div class="st-pub-act"><button class="st-cancel">Annuler</button><button class="st-go">Publier</button></div></div></div>`;
                 sh.classList.add('on');
                 const ov = sh.querySelector('.st-ov');
+                const TXC = [['#ffffff', '#111111'], ['#111111', '#ffffff'], ['#ec4899', '#ffffff'], ['#facc15', '#111111'], ['#22c55e', '#ffffff'], ['#3b82f6', '#ffffff'], ['#a855f7', '#ffffff']];
+                let selOv = null;
+                const tb = document.createElement('div'); tb.className = 'st-txbar';
+                tb.innerHTML = TXC.map((c, i) => `<button class="sw" data-i="${i}" style="background:${c[0]}"></button>`).join('') + `<button class="st-txmode" title="Fond"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="6" width="16" height="12" rx="6"/></svg></button><button class="st-txdel" title="Supprimer"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`;
+                const styleOv = e => { const c = TXC[+e.dataset.c || 0], m = e.dataset.m || 'f'; e.style.background = m === 'f' ? c[0] : 'transparent'; e.style.color = m === 'f' ? c[1] : c[0]; e.style.textShadow = m === 'f' ? 'none' : (c[0] === '#111111' ? '0 1px 6px rgba(255,255,255,.6)' : '0 2px 8px rgba(0,0,0,.45)'); e.style.transform = `translate(-50%,-50%) rotate(${+e.dataset.r || 0}deg) scale(${+e.dataset.s || 1})`; };
+                const select = e => { selOv = e; ov.querySelectorAll('.st-tx').forEach(x => x.classList.toggle('sel', x === e)); tb.classList.toggle('on', !!e && !e.classList.contains('h')); };
+                tb.addEventListener('pointerdown', ev => ev.preventDefault());
+                tb.onclick = ev => { const b = ev.target.closest('button'); if (!b || !selOv) return; if (b.classList.contains('sw')) selOv.dataset.c = b.dataset.i; else if (b.classList.contains('st-txmode')) selOv.dataset.m = (selOv.dataset.m || 'f') === 'f' ? 'n' : 'f'; else if (b.classList.contains('st-txdel')) { selOv.remove(); select(null); return; } styleOv(selOv); };
                 const addOv = (txt, cls) => {
                     const e = document.createElement('div'); e.className = 'st-tx ' + (cls || ''); e.textContent = txt; e.contentEditable = cls === 'h' ? 'false' : 'true'; e.spellcheck = false;
-                    e.dataset.x = .5; e.dataset.y = .35 + ov.children.length * .1; ov.appendChild(e); place(e);
-                    let sx, sy, ox, oy, mv = false;
-                    e.addEventListener('pointerdown', ev => { sx = ev.clientX; sy = ev.clientY; ox = +e.dataset.x; oy = +e.dataset.y; mv = false; e.setPointerCapture(ev.pointerId); });
-                    e.addEventListener('pointermove', ev => { if (sx === undefined) return; const R = ov.getBoundingClientRect(), dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 4) mv = true; if (!mv) return; e.dataset.x = Math.min(.95, Math.max(.05, ox + dx / R.width)); e.dataset.y = Math.min(.97, Math.max(.03, oy + dy / R.height)); place(e); });
-                    e.addEventListener('pointerup', () => { sx = undefined; if (!mv && cls !== 'h') e.focus(); });
-                    e.addEventListener('blur', () => { if (!e.textContent.trim()) e.remove(); });
+                    e.dataset.x = .5; e.dataset.y = .35 + ov.children.length * .1; e.dataset.s = 1; e.dataset.r = 0; e.dataset.c = 0; e.dataset.m = 'f'; ov.appendChild(e); place(e); if (cls !== 'h') styleOv(e); else e.style.transform = 'translate(-50%,-50%)';
+                    const P = new Map(); let g0 = null, sx, sy, ox, oy, mv = false;
+                    const two = () => { const [a, b] = [...P.values()]; return { d: Math.hypot(b.x - a.x, b.y - a.y), a: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI }; };
+                    e.addEventListener('pointerdown', ev => { P.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); e.setPointerCapture(ev.pointerId); select(e); if (P.size === 2) { const t = two(); g0 = { d: t.d, a: t.a, s: +e.dataset.s, r: +e.dataset.r }; mv = true; } else { sx = ev.clientX; sy = ev.clientY; ox = +e.dataset.x; oy = +e.dataset.y; mv = false; } });
+                    e.addEventListener('pointermove', ev => { if (!P.has(ev.pointerId)) return; P.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+                        if (P.size === 2 && g0) { const t = two(); e.dataset.s = Math.min(4, Math.max(.4, g0.s * t.d / g0.d)); e.dataset.r = g0.r + (t.a - g0.a); cls === 'h' ? e.style.transform = `translate(-50%,-50%) rotate(${e.dataset.r}deg) scale(${e.dataset.s})` : styleOv(e); return; }
+                        if (sx === undefined) return; const R = ov.getBoundingClientRect(), dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 4) mv = true; if (!mv) return; e.dataset.x = Math.min(.95, Math.max(.05, ox + dx / R.width)); e.dataset.y = Math.min(.97, Math.max(.03, oy + dy / R.height)); place(e); });
+                    const up = ev => { P.delete(ev.pointerId); if (P.size < 2) g0 = null; if (!P.size) { if (!mv && cls !== 'h') e.focus(); sx = undefined; } };
+                    e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
+                    e.addEventListener('wheel', ev => { ev.preventDefault(); if (ev.shiftKey) e.dataset.r = +e.dataset.r + (ev.deltaY > 0 ? 4 : -4); else e.dataset.s = Math.min(4, Math.max(.4, +e.dataset.s * (ev.deltaY > 0 ? .93 : 1.07))); cls === 'h' ? e.style.transform = `translate(-50%,-50%) rotate(${e.dataset.r}deg) scale(${e.dataset.s})` : styleOv(e); }, { passive: false });
+                    e.addEventListener('blur', () => { if (!e.textContent.trim()) { e.remove(); select(null); } });
                     if (cls !== 'h') setTimeout(() => { e.focus(); document.execCommand && document.execCommand('selectAll'); }, 50);
+                    select(e);
                 };
                 const place = e => { e.style.left = (e.dataset.x * 100) + '%'; e.style.top = (e.dataset.y * 100) + '%'; };
                 const fit = () => { const im = sh.querySelector('.st-ed img'); if (!im || !ov) return; ov.style.width = im.clientWidth + 'px'; ov.style.height = im.clientHeight + 'px'; ov.style.fontSize = (im.clientWidth * .055) + 'px'; };
                 const im0 = sh.querySelector('.st-ed img'); if (im0) { im0.onload = fit; window.addEventListener('resize', fit); }
+                if (ov) sh.querySelector('.st-pub-prev').appendChild(tb);
                 const at = sh.querySelector('.st-addt'); if (at) at.onclick = () => addOv('Ton texte');
                 const ah = sh.querySelector('.st-addh'); if (ah) ah.onclick = () => addOv(new Date().toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' }), 'h');
+                let stk = null;
+                sh.querySelectorAll('.st-adds button').forEach(b => b.onclick = () => { stk = stk === b.dataset.k ? null : b.dataset.k; sh.querySelectorAll('.st-adds button').forEach(x => x.classList.toggle('on', x.dataset.k === stk)); sh.querySelector('.st-addp').classList.toggle('on', stk === 'p'); sh.querySelector('.st-addk').classList.toggle('on', stk === 'k'); const f = sh.querySelector(stk === 'p' ? '#stp-q' : '#stk-q'); if (stk && f) f.focus(); });
+                const mb = sh.querySelector('.st-menb'); if (mb) mb.onclick = () => { const on = !mb.classList.contains('on'); mb.classList.toggle('on', on); sh.querySelector('.st-men').classList.toggle('on', on); };
                 const ppl = sh.querySelector('.st-ppl'), go = sh.querySelector('.st-go');
                 const upd = () => { const pick = sh.querySelector('input[name=st-a]:checked').value === 'pick'; ppl.classList.toggle('on', pick); const n = sh.querySelectorAll('.st-p input:checked').length; go.textContent = pick ? `Publier · ${n} personne${n > 1 ? 's' : ''}` : 'Publier'; go.disabled = pick && !n; };
                 sh.querySelectorAll('input').forEach(i => i.onchange = upd); upd();
@@ -3685,21 +3850,31 @@
                     try {
                       const dur = +(sh.querySelector('input[name=st-d]:checked') || {}).value || 24;
                       const ovs = ov ? [...ov.children].filter(e => e.textContent.trim()) : [];
+                      let extra = {};
+                      if (stk === 'p') { const q = sh.querySelector('#stp-q').value.trim(), a1 = sh.querySelector('#stp-a').value.trim() || 'Oui', a2 = sh.querySelector('#stp-b').value.trim() || 'Non'; if (q) extra.p = { q, o: [a1, a2] }; }
+                      if (stk === 'k') { const q = sh.querySelector('#stk-q').value.trim(); if (q) extra.k = q; }
+                      const men = [...sh.querySelectorAll('.st-men input:checked')].map(i => String(i.value)); if (men.length) { extra.m = men; if (Array.isArray(a)) men.forEach(id => { if (!a.includes(id)) a.push(id); }); }
+                      let first = true;
                       for (const file of files) {
                         const isV = file.type.startsWith('video/');
                         if (isV && file.size > 50 * 1024 * 1024) continue;
                         let blob = file, ext = (file.name.split('.').pop() || (isV ? 'mp4' : 'jpg')).toLowerCase(), type = file.type;
                         if (!isV && ovs.length) {
                             const im = await createImageBitmap(file); const k = Math.min(1, 2560 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
-                            ovs.forEach(e => { const fs = Math.round(c.width * .055), h = e.classList.contains('h'); x.font = `800 ${fs}px "Plus Jakarta Sans",system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; const t = e.textContent.trim(), w = x.measureText(t).width, px = e.dataset.x * c.width, py = e.dataset.y * c.height, pw = w + fs * 1.1, ph = fs * 1.6; x.fillStyle = h ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.94)'; x.beginPath(); x.roundRect ? x.roundRect(px - pw / 2, py - ph / 2, pw, ph, ph / 2) : x.rect(px - pw / 2, py - ph / 2, pw, ph); x.fill(); x.fillStyle = h ? '#fff' : '#111'; x.fillText(t, px, py + fs * .04); });
+                            ovs.forEach(e => { const sc = +e.dataset.s || 1, rot = (+e.dataset.r || 0) * Math.PI / 180, fs = Math.round(c.width * .055 * sc), h = e.classList.contains('h'), col = TXC[+e.dataset.c || 0], mode = e.dataset.m || 'f'; x.save(); x.translate(e.dataset.x * c.width, e.dataset.y * c.height); x.rotate(rot); x.font = `800 ${fs}px "Plus Jakarta Sans",system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; const t = e.textContent.trim(), w = x.measureText(t).width, pw = w + fs * 1.1, ph = fs * 1.6;
+                                if (h || mode === 'f') { x.fillStyle = h ? 'rgba(0,0,0,.55)' : col[0]; x.beginPath(); x.roundRect ? x.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2) : x.rect(-pw / 2, -ph / 2, pw, ph); x.fill(); x.fillStyle = h ? '#fff' : col[1]; }
+                                else { x.fillStyle = col[0]; x.shadowColor = col[0] === '#111111' ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.45)'; x.shadowBlur = fs * .3; x.shadowOffsetY = fs * .06; }
+                                x.fillText(t, 0, fs * .04); x.restore(); });
                             blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .93)); ext = 'jpg'; type = 'image/jpeg';
                         } else if (!isV && (file.size > 6e6 || /heic|heif/i.test(type))) { const im = await createImageBitmap(file); const k = Math.min(1, 2560 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); ext = 'jpg'; type = 'image/jpeg'; }
                         const name = `stories/${currentUserId}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${ext}`;
                         const up = await _supabase.storage.from('chat-attachments').upload(name, blob, { contentType: type, upsert: false });
                         if (up.error) throw up.error;
                         const u = _supabase.storage.from('chat-attachments').getPublicUrl(name).data.publicUrl;
-                        const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: '[PRIV_ID:STORY]' + encodeURIComponent(JSON.stringify({ u, t: isV ? 'vid' : 'img', a, d: dur })) }]);
+                        const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: '[PRIV_ID:STORY]' + encodeURIComponent(JSON.stringify({ u, t: isV ? 'vid' : 'img', a, d: dur, ...(first ? extra : {}) })) }]);
                         if (error) throw error;
+                        if (first && extra.m) { const sr = '[STORYREF:' + encodeURIComponent(JSON.stringify({ u, t: isV ? 'vid' : 'img' })) + ']'; await _supabase.from('commentaires').insert(extra.m.map(id => ({ auteur: currentUser, auteur_id: currentUserId, message: getPrivateTag(currentUserId, id) + sr + 'Je t\'ai mentionné dans ma story' }))); }
+                        first = false;
                       }
                         close(); showToast('Story publiée'); loadStories();
                     } catch (e) { showToast('Échec de l\'envoi'); go.disabled = false; upd(); }
@@ -4436,9 +4611,10 @@
                     if (replyMatch) {
                         const replyId = replyMatch[1];
                         rawMsg = rawMsg.replace(`[REPLY:${replyId}]`, "");
+                        let partQ = null; const rqm = rawMsg.match(/^\[RQ:([^\]]*)\]/); if (rqm) { try { partQ = decodeURIComponent(rqm[1]); } catch (e) {} rawMsg = rawMsg.replace(rqm[0], ''); }
                         const original = allMessagesCache.find(m => String(m.id) === String(replyId));
                         if (original) {
-                            let cleanOrig = original.message.replace(/\[PRIV_ID:.*?\]/, "").replace(/^\[REPLY:\d+\]/, "").replace(/\[REACTIONS:({.*?})\]/, "").trim();
+                            let cleanOrig = partQ ? '« ' + partQ + ' »' : original.message.replace(/\[PRIV_ID:.*?\]/, "").replace(/^\[REPLY:\d+\]/, "").replace(/\[REACTIONS:({.*?})\]/, "").trim();
                             if (!cleanOrig && original.file_url) cleanOrig = "Fichier";
                             { const ou = extractUrl(cleanOrig); if (ou && resolveImageUrl(ou) && cleanOrig.replace(ou, "").trim() === "") cleanOrig = "🖼️ GIF / image"; }
                             const oc = userColor(original.auteur);
@@ -4517,7 +4693,7 @@
                     const tail = nextSame ? '' : (isMe ? 'border-bottom-right-radius:6px;' : 'border-bottom-left-radius:6px;');
 
                     const menuItems = `
-                        <button onclick="event.stopPropagation();replyById(${c.id})"><span class="mi-ic" style="color:#0a84ff"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></span>Répondre</button>
+                        <button onclick="event.stopPropagation();replyById(${c.id})"><span class="mi-ic" style="color:#0a84ff"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></span>Répondre</button><button class="mi-part" onclick="event.stopPropagation();partReplyPick(${c.id})"><span class="mi-ic" style="color:#0ea5e9"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h9M4 17h12"/></svg></span>Citer un passage</button>
                         <button onclick="event.stopPropagation();forwardById(${c.id})"><span class="mi-ic" style="color:#22c55e"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>Envoyer à…</button>
                         <div class="quick-react">${['❤️','👍','😂','😮','😢','🙏'].map(e => `<button onclick="event.stopPropagation();quickReact(${c.id},'${e}',true)">${e}</button>`).join('')}<button onclick="reactById(${c.id}, event)" title="Plus">＋</button></div>
                         ${canPin ? `<button onclick="event.stopPropagation();pinById(${c.id})"><span class="mi-ic" style="color:#f59e0b"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6zM12 15v6"/></svg></span>${c.is_pinned ? 'Désépingler' : 'Épingler'}</button>` : ''}
@@ -4821,7 +4997,7 @@ async function markAsSeen(id) {
                     if (file && file.size > MAX_FILE_MB * 1024 * 1024) { showToast(`❌ Fichier trop lourd (max ${MAX_FILE_MB} Mo).`); return false; }
 
                     let finalMsg = chatType === "private" ? getPrivateTag(currentUserId, targetId) : "";
-                    if (reply) finalMsg += `[REPLY:${reply.id}]`;
+                    if (reply) finalMsg += `[REPLY:${reply.id}]` + (reply.part ? `[RQ:${encodeURIComponent(reply.part)}]` : '');
                     finalMsg += m + (eph ? '[EPH]' : '');
 
                     // Ban + mute + upload EN PARALLÈLE (au lieu de l'un après l'autre)
