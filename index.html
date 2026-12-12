@@ -995,6 +995,20 @@
             .pl-ctx{position:fixed;z-index:990;background:rgba(255,255,255,.97);border-radius:14px;padding:5px;box-shadow:0 14px 40px rgba(15,23,42,.22);transform-origin:top center}
             .pl-ctx button{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:10px;font-weight:700;font-size:14.5px;color:#0f172a}
             .pl-ctx button:hover{background:#f1f5f9}
+            #global-comments-container .msg-bubble.media-only{background:transparent!important;box-shadow:none!important;border:none!important;padding:0!important;overflow:visible!important}
+            .msg-bubble.media-only .chat-img{border-radius:18px!important;display:block;margin:0!important;box-shadow:0 6px 18px rgba(15,23,42,.14)}
+            .msg-bubble.media-only .msg-time{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.45);color:#fff!important;padding:1px 7px;border-radius:99px;float:none;margin:0}
+            .msg-bubble.media-only > .reactions-container.rx-in{left:10px!important;right:auto!important;bottom:-12px!important}
+            .msg-bubble.emoji-only > .reactions-container{right:-14px!important;left:auto!important;bottom:18px!important;padding:2px 6px!important}
+            .msg-bubble.sref-only > .reactions-container{top:-8px!important;bottom:auto!important;right:-14px!important;left:auto!important;padding:2px 6px!important}
+            .msg-bubble.poll-b{width:fit-content;max-width:min(320px,85%)}
+            .msg-bubble.poll-b > .reactions-container,.msg-bubble.file-b > .reactions-container{left:12px!important;right:auto!important}
+            .ffile{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;background:rgba(255,255,255,.92);border-radius:14px;margin-bottom:6px;max-width:270px;color:#0f172a;text-decoration:none;box-shadow:0 1px 4px rgba(15,23,42,.08);transition:transform .2s}
+            .ffile:active{transform:scale(.97)}
+            .ffile-ic{width:38px;height:44px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none}.ffile-ic b{font-size:9px;font-weight:900;letter-spacing:.3px}
+            .ffile-t{min-width:0;flex:1;display:flex;flex-direction:column}.ffile-t b{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ffile-t em{font-style:normal;font-size:11px;color:#64748b}
+            .ffile-dl{color:#64748b;flex:none}
+            .msg-bubble > .reactions-container.rx-in{position:absolute!important;margin:0!important;z-index:4;width:max-content;background:#fff!important;border-radius:999px!important;padding:3px 8px!important;display:flex!important;gap:3px!important;box-shadow:0 4px 12px rgba(15,23,42,.14)!important;bottom:-12px;left:10px}
             .st-row{display:flex;flex:none;gap:12px;overflow-x:auto;overflow-y:visible;padding:6px 6px 10px;margin:0 -2px 6px;min-height:98px;scrollbar-width:none}
             .st-row::-webkit-scrollbar{display:none}.st-row:empty{display:none}
             .st-it{position:relative;flex:none;width:64px;text-align:center}
@@ -1503,7 +1517,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 05h10</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 05h25</div></div>
                 </div>
             </div>
         </div>
@@ -1996,8 +2010,8 @@
                 if (['jpg','jpeg','png','gif','webp','bmp','svg','avif'].includes(ext)) return `<img src="${u}" class="chat-img" onclick="event.stopPropagation();window.open(this.src)">`;
                 if (['mp4','webm','mov','m4v'].includes(ext)) return `<video src="${u}" controls preload="metadata" class="chat-img" onclick="event.stopPropagation()"></video>`;
                 if (['mp3','wav','ogg','m4a','aac','opus'].includes(ext)) return `<audio src="${u}" controls preload="none" style="max-width:240px;margin-bottom:6px" onclick="event.stopPropagation()"></audio>`;
-                const icons = { pdf:'📕', doc:'📝', docx:'📝', txt:'📝', xls:'📊', xlsx:'📊', csv:'📊', ppt:'📙', pptx:'📙', zip:'🗜️', rar:'🗜️', '7z':'🗜️', apk:'📱', js:'💻', py:'💻', html:'💻', json:'💻' };
-                return `<a href="${u}" target="_blank" download onclick="event.stopPropagation()" class="flex items-center gap-2 p-2 bg-black/10 rounded-xl mb-2 text-xs font-bold" style="max-width:260px"><span class="text-xl">${icons[ext] || '📄'}</span><span class="truncate" style="min-width:0">${escapeHTML(name)}</span></a>`;
+                const T = { pdf: ['PDF', '#fee2e2', '#dc2626'], doc: ['DOC', '#dbeafe', '#2563eb'], docx: ['DOC', '#dbeafe', '#2563eb'], txt: ['TXT', '#f1f5f9', '#475569'], xls: ['XLS', '#dcfce7', '#16a34a'], xlsx: ['XLS', '#dcfce7', '#16a34a'], csv: ['CSV', '#dcfce7', '#16a34a'], ppt: ['PPT', '#ffedd5', '#ea580c'], pptx: ['PPT', '#ffedd5', '#ea580c'], zip: ['ZIP', '#fef9c3', '#a16207'], rar: ['RAR', '#fef9c3', '#a16207'], '7z': ['7Z', '#fef9c3', '#a16207'], apk: ['APK', '#dcfce7', '#15803d'], js: ['JS', '#ede9fe', '#7c3aed'], py: ['PY', '#ede9fe', '#7c3aed'], html: ['HTML', '#ede9fe', '#7c3aed'], json: ['JSON', '#ede9fe', '#7c3aed'] }[ext] || [(ext || 'FICH').toUpperCase().slice(0, 4), '#f1f5f9', '#475569'];
+                return `<a href="${u}" target="_blank" download onclick="event.stopPropagation()" class="ffile"><span class="ffile-ic" style="background:${T[1]};color:${T[2]}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg><b>${T[0]}</b></span><span class="ffile-t"><b>${escapeHTML(name)}</b><em>Toucher pour ouvrir</em></span><svg class="ffile-dl" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>`;
             }
             // ── Aperçu des liens ──
             const _lpCache = {};
@@ -3247,6 +3261,11 @@
                         });
                     });
                     cont.querySelectorAll('.msg-bubble').forEach(b => {
+                        if (b.querySelector('.chat-img') && !b.querySelector('.ffile,.reply-quote,.fwd-box,.sref,.poll,.once,.once-blur,.once-rev') && !((b.querySelector(':scope > .break-words') || {}).textContent || '').trim()) b.classList.add('media-only');
+                        if (b.querySelector('.poll')) b.classList.add('poll-b');
+                        if (b.querySelector('.ffile')) b.classList.add('file-b');
+                        b._rxMove = () => { if (!/media-only|emoji-only|sref-only|poll-b|file-b/.test(b.className)) return; const w = b.closest('.bubble-wrap'), rx = w && w.querySelector(':scope > .reactions-container.rx-out'); if (rx) { rx.classList.remove('rx-out'); rx.classList.add('rx-in'); b.appendChild(rx); } };
+                        setTimeout(b._rxMove, 0);
                         if (b.querySelector('.reply-quote,.fwd-box,.poll,.once,.once-blur,.once-rev,img,.link-card,a.file-card,video,audio')) return;
                         const t = b.querySelector(':scope > .break-words'); if (!t) return;
                         const n = t.textContent.trim().length, lines = Math.round(t.getBoundingClientRect().height / (parseFloat(getComputedStyle(t).lineHeight) || 22));
