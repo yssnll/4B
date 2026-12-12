@@ -945,7 +945,7 @@
             .st-nfm b{font-weight:800}
             .st-aud{display:flex;align-items:center;gap:7px;margin:8px auto 0;width:fit-content;max-width:calc(100% - 20px);background:rgba(255,255,255,.16);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:99px}
             .st-aud span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-aud b{font-weight:800}
-            .st-vb{position:absolute;top:-2px;right:-6px;background:#0a84ff;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;border:2px solid #fff;pointer-events:none}
+            .st-vb{position:absolute;top:-2px;right:-6px;background:#0a84ff;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;border:2px solid #fff;cursor:pointer;z-index:2}
             .st-stk{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);width:min(320px,82vw);z-index:3}
             .st-poll{background:rgba(255,255,255,.96);border-radius:20px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);color:#0f172a}
             .st-pq{font-weight:800;font-size:16px;text-align:center;margin-bottom:10px}
@@ -1075,6 +1075,17 @@
             .pr-b.on{display:block;width:13px;height:13px;border-radius:50%;background:#22c55e;border:2.5px solid #fff;right:-1px;bottom:-1px}
             .pr-b.t{display:block;background:#e2e8f0;color:#475569;font-size:10px;font-weight:800;line-height:1;padding:3px 5px;border-radius:99px;border:2px solid #fff;right:-10px}
             .toast-item{transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .3s;touch-action:none;cursor:grab;pointer-events:auto}
+            #chat-notif.gen-count{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(239,68,68,.4);line-height:1;width:auto}
+            .srf{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+            .srf button{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.75);font-size:12.5px;font-weight:700;color:#334155;white-space:nowrap;transition:background .2s,color .2s,transform .2s}
+            .srf button:active{transform:scale(.94)}.srf button.on{background:#0f172a;color:#fff}
+            .srf svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+            .srm{margin-top:8px;max-height:46vh;overflow-y:auto;background:rgba(255,255,255,.9);border-radius:16px;padding:8px;box-shadow:0 10px 30px rgba(15,23,42,.12)}
+            .srm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:4px}.srm-g img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer}
+            .srm-r{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px;border-radius:12px}.srm-r:hover{background:#f1f5f9}
+            .srm-r span:last-child{display:flex;flex-direction:column;min-width:0}.srm-r b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srm-r em{font-style:normal;font-size:11.5px;color:#64748b}
+            .srm-ic{width:36px;height:36px;border-radius:9px;flex:none;background:#f1f5f9 center/20px no-repeat}.srm-x{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#475569}
+            .srm-e{text-align:center;color:#94a3b8;padding:18px;font-size:13px}
             .st-row{display:flex;flex:none;gap:12px;overflow-x:auto;overflow-y:visible;padding:6px 6px 10px;margin:0 -2px 6px;min-height:98px;scrollbar-width:none}
             .st-row::-webkit-scrollbar{display:none}.st-row:empty{display:none}
             .st-it{position:relative;flex:none;width:64px;text-align:center}
@@ -1583,7 +1594,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 06h30</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 06h45</div></div>
                 </div>
             </div>
         </div>
@@ -1678,6 +1689,8 @@
                     <button onclick="chatSearchStep(1)" class="px-2 font-black" title="Plus récent">▼</button>
                     <button onclick="toggleChatSearch()" class="px-2 text-red-500 font-black">✕</button>
                 </div>
+                <div class="srf" id="srf"><button class="on" data-f="all">Tout</button><button data-f="img"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Photos</button><button data-f="link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>Liens</button><button data-f="file"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>Fichiers</button></div>
+                <div class="srm hidden" id="srm"></div>
             </div>
             <div id="global-comments-container" class="flex-1 overflow-y-auto p-6 space-y-1 max-w-none mx-auto w-full"></div>
             <div id="typing-indicator" class="max-w-none mx-auto w-full"></div>
@@ -2192,8 +2205,26 @@
             // ── Recherche dans le chat ──
             let _srchHits = [], _srchIdx = -1;
             function _norm(t) { return String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+            function _srFilter(f) {
+                document.querySelectorAll('#srf button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+                const p = document.getElementById('srm'); if (f === 'all') { p.classList.add('hidden'); return; }
+                const items = [];
+                [...(allMessagesCache || [])].reverse().forEach(m => {
+                    if (m.is_deleted || (m.message || '').includes('[ONCE')) return;
+                    const t = _cleanMsgText(m), u = extractUrl(t), iu = u && resolveImageUrl(u), fu = m.file_url, fImg = fu && /\.(jpe?g|png|gif|webp|avif|bmp)(\?|$)/i.test(fu);
+                    if (f === 'img') { if (fImg) items.push({ id: m.id, src: fu }); else if (iu) items.push({ id: m.id, src: iu }); }
+                    if (f === 'link' && u && !iu) { let host = ''; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch (e) {} items.push({ id: m.id, u, host, who: m.auteur }); }
+                    if (f === 'file' && fu && !fImg) { let n = fu.split('?')[0].split('/').pop(); try { n = decodeURIComponent(n); } catch (e) {} items.push({ id: m.id, n: n.replace(/^\d+_[a-z0-9]{4}_/, ''), ext: (n.split('.').pop() || '').toUpperCase().slice(0, 4), who: m.auteur }); }
+                });
+                const go = id => `onclick="_srFilter('all');scrollToMessage('${id}')"`;
+                p.innerHTML = !items.length ? '<p class="srm-e">Rien pour l\'instant</p>' : f === 'img' ? `<div class="srm-g">${items.map(i => `<img src="${escapeHTML(i.src)}" loading="lazy" ${go(i.id)}>`).join('')}</div>`
+                    : items.map(i => f === 'link' ? `<button class="srm-r" ${go(i.id)}><span class="srm-ic" style="background-image:url('https://www.google.com/s2/favicons?domain=${encodeURIComponent(i.host)}&sz=64')"></span><span><b>${escapeHTML(i.host)}</b><em>${escapeHTML(nm(i.who))}</em></span></button>` : `<button class="srm-r" ${go(i.id)}><span class="srm-ic srm-x">${escapeHTML(i.ext)}</span><span><b>${escapeHTML(i.n)}</b><em>${escapeHTML(nm(i.who))}</em></span></button>`).join('');
+                p.classList.remove('hidden'); p.animate && p.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
+            }
+            document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#srf button'); if (b) { e.stopPropagation(); _srFilter(b.dataset.f); } });
             function toggleChatSearch() {
                 const bar = document.getElementById('chat-search-bar'), inp = document.getElementById('chat-search-input');
+                _srFilter('all');
                 bar.classList.toggle('hidden');
                 if (bar.classList.contains('hidden')) { inp.value = ''; applyChatSearch(); } else inp.focus();
             }
@@ -3865,12 +3896,12 @@
                 let h = `<div class="st-it"><button class="st-ring ${me.length ? 'mine' : 'add'}" onclick="${me.length ? `stOpen('${currentUserId}',this)` : 'stCreate()'}"><i>${face(currentUserId, currentUser)}</i></button><button class="st-plus" onclick="stCreate()" aria-label="Ajouter une story"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="st-nm">Ta story</div></div>`;
                 h += others.map(g => `<div class="st-it"><button class="st-ring ${g.nfm ? 'nfm' : g.unseen ? '' : 'seen'}" onclick="stOpen('${g.uid}',this)"><i>${face(g.uid, g.au)}</i></button>${g.nfm ? `<span class="st-lock" title="Pas partagée avec toi"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>` : ''}<div class="st-nm">${escapeHTML(dn(g.uid, g.au))}</div></div>`).join('');
                 row.innerHTML = h;
-                if (me.length) { const { data: mv } = await _supabase.from('vues_messages').select('message_id,user_pseudo').in('message_id', me.map(s => s.id)); ST.myViews = (mv || []).filter(x => x.user_pseudo !== currentUser).length; const last = +(localStorage.getItem('st_views_' + currentUserId) || 0); const d = ST.myViews - last; const it = row.querySelector('.st-it'); if (d > 0 && it) { const b = document.createElement('span'); b.className = 'st-vb'; b.textContent = '+' + d; it.appendChild(b); b.animate && b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.2)' }, { transform: 'none' }], { duration: 450, delay: 300, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' }); } }
+                if (me.length) { const { data: mv } = await _supabase.from('vues_messages').select('message_id,user_pseudo').in('message_id', me.map(s => s.id)); const viewers = [...new Set((mv || []).map(x => x.user_pseudo).filter(p => p && p !== currentUser))]; ST.myViews = viewers.length; ST.viewers = viewers; let known = []; try { known = JSON.parse(localStorage.getItem('st_vw_' + currentUserId) || '[]'); } catch (e) {} ST.newViewers = viewers.filter(p => !known.includes(p)); const d = ST.newViewers.length; const it = row.querySelector('.st-it'); if (d > 0 && it) { const b = document.createElement('button'); b.className = 'st-vb'; b.textContent = '+' + d; b.title = 'Voir les nouvelles vues'; b.onclick = ev => { ev.stopPropagation(); _stNewViews(); }; it.appendChild(b); b.animate && b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.2)' }, { transform: 'none' }], { duration: 450, delay: 300, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' }); } }
                 row.querySelectorAll('.st-it').forEach((e, i) => e.animate && e.animate([{ opacity: 0, transform: 'translateX(14px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: i * 45, easing: 'cubic-bezier(.05,.7,.1,1)', fill: 'backwards' }));
             }
             function stOpen(uid, el) {
                 const g = ST.groups.find(x => x.uid === String(uid)); if (!g) return;
-                if (g.mine) try { localStorage.setItem('st_views_' + currentUserId, ST.myViews || 0); } catch (e) {}
+                if (g.mine) try { localStorage.setItem('st_vw_' + currentUserId, JSON.stringify(ST.viewers || [])); } catch (e) {}
                 ST.cur = g; ST.i = g.mine ? 0 : Math.max(0, g.items.findIndex(s => !ST.seen.has(s.id)));
                 const v = document.getElementById('st-view'); v.classList.add('on');
                 const r = el && el.getBoundingClientRect();
@@ -3922,6 +3953,15 @@
                     ST.raf = requestAnimationFrame(tick);
                 };
                 ST.raf = requestAnimationFrame(tick);
+            }
+            function _stNewViews() {
+                const list = ST.newViewers || []; if (!list.length) return;
+                const bg = document.createElement('div'); bg.className = 'av-bg';
+                bg.innerHTML = `<div class="av-box" style="text-align:left"><h3 style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>${list.length} nouvelle${list.length > 1 ? 's' : ''} vue${list.length > 1 ? 's' : ''}</h3><div class="sub">Depuis la dernière fois que tu as regardé ta story</div><div style="max-height:46vh;overflow-y:auto;margin:8px 0">${list.map(p => { const id = (_idByPseudo || {})[p], uc = userColor(p); return `<div class="st-sh-row"><span class="st-av">${id && avatarMap[id] ? `<img src="${escapeHTML(avatarMap[id])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML(p[0].toUpperCase())}</span>`}</span><b>${escapeHTML(id ? dn(id, p) : p)}</b></div>`; }).join('')}</div><div class="av-row"><button class="cancel">Fermer</button><button class="ok">Voir ma story</button></div></div>`;
+                document.body.appendChild(bg);
+                const close = () => { _fadeRemove(bg); try { localStorage.setItem('st_vw_' + currentUserId, JSON.stringify(ST.viewers || [])); } catch (e) {} const b = document.querySelector('.st-vb'); if (b) b.remove(); };
+                bg.querySelector('.cancel').onclick = close; bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
+                bg.querySelector('.ok').onclick = () => { close(); stOpen(String(currentUserId), document.querySelector('.st-it .st-ring')); };
             }
             function _stSticker(sk, s, g) {
                 const canAct = !g.mine && _stShared(s);
@@ -4405,8 +4445,10 @@
                     .order('id', { ascending: false }).limit(60);
                 if (genMsgs && genMsgs.length > 0) {
                     const genSeen = await seenSetForIds(genMsgs.map(m => m.id));
-                    const hasUnreadGen = genMsgs.some(m => !genSeen.has(String(m.id)));
-                    document.getElementById('chat-notif').style.display = hasUnreadGen ? 'block' : 'none';
+                    const nUnread = genMsgs.filter(m => !genSeen.has(String(m.id))).length, hasUnreadGen = nUnread > 0;
+                    const cn = document.getElementById('chat-notif'); const prevN = +(cn.dataset.n || 0);
+                    cn.style.display = hasUnreadGen ? 'flex' : 'none'; cn.classList.add('gen-count'); cn.textContent = nUnread >= 60 ? '60+' : String(nUnread); cn.dataset.n = nUnread;
+                    if (nUnread > prevN && cn.animate) cn.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' });
                     // Notification locale chat général si l'app est en arrière-plan
                     if (hasUnreadGen && document.hidden) {
                         const newGenMsgs = genMsgs.filter(m => !genSeen.has(String(m.id)) && !lastNotifiedMsgIds.has('gen-' + m.id));
@@ -4851,8 +4893,9 @@
                         let partQ = null; const rqm = rawMsg.match(/^\[RQ:([^\]]*)\]/); if (rqm) { try { partQ = decodeURIComponent(rqm[1]); } catch (e) {} rawMsg = rawMsg.replace(rqm[0], ''); }
                         const original = allMessagesCache.find(m => String(m.id) === String(replyId));
                         if (original) {
-                            let cleanOrig = partQ ? '« ' + partQ + ' »' : original.message.replace(/\[PRIV_ID:.*?\]/, "").replace(/^\[REPLY:\d+\]/, "").replace(/\[REACTIONS:({.*?})\]/, "").trim();
+                            let cleanOrig = partQ ? '« ' + partQ + ' »' : _cleanMsgText(original).trim();
                             let rqImg = '';
+                            { const sm = (original.message || '').match(/\[STORYREF:([^\]]*)\]/); if (sm) { try { const d = JSON.parse(decodeURIComponent(sm[1])); if (d.t !== 'vid') rqImg = d.u; } catch (e) {} if (!partQ) cleanOrig = (cleanOrig ? cleanOrig + ' · ' : '') + 'story'; } }
                             if (original.file_url && /\.(jpe?g|png|gif|webp|avif|bmp)(\?|$)/i.test(original.file_url)) { rqImg = original.file_url; if (!cleanOrig) cleanOrig = 'Photo'; }
                             if (!cleanOrig && original.file_url) cleanOrig = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(original.file_url) ? 'Vidéo' : 'Fichier';
                             { const ou = extractUrl(cleanOrig); const iu = ou && resolveImageUrl(ou); if (iu) { rqImg = rqImg || iu; if (cleanOrig.replace(ou, "").trim() === "") cleanOrig = "GIF"; } }
