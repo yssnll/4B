@@ -561,7 +561,7 @@
                 #global-comment-text{padding:11px 12px!important;font-size:16px!important;min-width:0}
                 #send-btn{padding:0 14px!important;font-size:18px!important}
                 #gif-panel{bottom:66px;width:96vw;height:min(55dvh,440px)}
-                #gif-grid{grid-auto-rows:100px}
+                
                 .msg-bubble{font-size:15px}
             }
             .swipe-ind{position:absolute;left:-30px;top:50%;font-size:20px;opacity:0;pointer-events:none;transition:transform .15s cubic-bezier(.32,.72,0,1)}
@@ -1208,7 +1208,8 @@
             #gif-panel .gp-tabs{display:flex;gap:6px;padding:0 12px 6px}
             #gif-panel .gp-tabs button{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(0,0,0,.05);color:#475569}
             #gif-panel .gp-tabs button.on{background:var(--primary-color);color:#fff}
-            #gif-grid{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:block;column-count:3;column-gap:6px;padding:8px 12px 12px}
+            #gif-grid{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:block;padding:8px 12px 12px}
+            #gif-grid .gg{column-count:3;column-gap:6px}
             #gif-grid img{width:100%;height:auto;min-height:60px;object-fit:cover;display:block;border-radius:10px;cursor:pointer;background:rgba(0,0,0,.05);margin-bottom:6px;break-inside:avoid}
             #gif-grid img:hover{outline:3px solid var(--primary-color)}
             #gif-grid .gp-msg{column-span:all;text-align:center;color:#64748b;font-size:13px;padding:30px 10px}
@@ -1608,7 +1609,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 09h05</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 16h10</div></div>
                 </div>
             </div>
         </div>
@@ -2332,7 +2333,7 @@
                     if (_gifTab === 'trend' && document.getElementById('gif-search').value.trim() === q) {
                         const grid = document.getElementById('gif-grid'), st = grid.scrollTop;
                         _gifList = l;
-                        grid.innerHTML = l.map((g, i) => `<img src="${escapeHTML(g.preview)}" loading="lazy" onclick="sendGif(${i})">`).join('');
+                        grid.innerHTML = '<div class="gg">' + l.map((g, i) => `<img src="${escapeHTML(g.preview)}" loading="lazy" onclick="sendGif(${i})">`).join('') + '</div>';
                         grid.scrollTop = st;
                     }
                 } catch(e) {}
@@ -2451,7 +2452,7 @@
                 const grid = document.getElementById('gif-grid');
                 grid.scrollTop = 0;
                 grid.innerHTML = list.length
-                    ? list.map((g, i) => `<img src="${escapeHTML(g.preview)}" loading="lazy" onclick="sendGif(${i})">`).join('')
+                    ? '<div class="gg">' + list.map((g, i) => `<img src="${escapeHTML(g.preview)}" loading="lazy" onclick="sendGif(${i})">`).join('') + '</div>'
                     : `<p class="gp-msg">${emptyMsg || 'Aucun GIF trouvé.'}</p>`;
             }
             // Tous les GIF déjà envoyés dans le chat général (par n'importe qui), les plus utilisés d'abord
