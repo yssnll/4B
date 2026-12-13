@@ -1609,7 +1609,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 16h10</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h25</div></div>
                 </div>
             </div>
         </div>
@@ -4476,11 +4476,13 @@
                 if (!currentUser) return;
 
                 // Point rouge chat général : fetch messages puis vues ciblées
-                const { data: genMsgs } = await _supabase.from('commentaires')
-                    .select('id').is('devoir_id', null).or('is_deleted.is.null,is_deleted.eq.false')
-                    .not('message', 'like', '[PRIV_ID:%')
-                    .neq('auteur_id', currentUserId)
-                    .order('id', { ascending: false }).limit(60);
+                // Filtrage côté appli (évite les pièges NULL du SQL : message vide, auteur_id absent…)
+                const { data: genRaw, error: genErr } = await _supabase.from('commentaires')
+                    .select('id, message, auteur, auteur_id, devoir_id, is_deleted')
+                    .order('id', { ascending: false }).limit(120);
+                if (genErr) console.warn('[notif général]', genErr.message);
+                const genMsgs = genErr ? null : (genRaw || []).filter(m => !m.devoir_id && !m.is_deleted && !String(m.message || '').startsWith('[PRIV_ID')
+                    && String(m.auteur_id || '') !== String(currentUserId) && String(m.auteur || '').trim().toLowerCase() !== String(currentUser || '').trim().toLowerCase()).slice(0, 60);
                 if (genMsgs && genMsgs.length > 0) {
                     const genSeen = await seenSetForIds(genMsgs.map(m => m.id));
                     const nUnread = genMsgs.filter(m => !genSeen.has(String(m.id))).length, hasUnreadGen = nUnread > 0;
@@ -4495,7 +4497,7 @@
                             showLocalNotification('Chat général', 'Nouveau message reçu', 'general');
                         }
                     }
-                } else {
+                } else if (!genErr) {
                     document.getElementById('chat-notif').style.display = 'none';
                 }
 
