@@ -4798,7 +4798,10 @@
                 (async () => { if (privateUnreadList.length) await markMessagesSeenInDB(privateUnreadList.map(m => m.id)); await checkNewMessages(); renderBellNotifs(); })();
             }
 
+            function _dism() { try { return new Set(JSON.parse(localStorage.getItem('bell_dism') || '[]')); } catch (e) { return new Set(); } }
+            function _dismAdd(ids) { try { const s0 = _dism(); ids.forEach(i => s0.add(String(i))); localStorage.setItem('bell_dism', JSON.stringify([...s0].slice(-500))); } catch (e) {} }
             function dismissBellNotif(id) {
+                _dismAdd([id]); privateUnreadList = privateUnreadList.filter(x => String(x.id) !== String(id)); renderBellNotifs(); updateBellUI(privateUnreadList.length);
                 (async () => {
                     await markMessagesSeenInDB([id]);
                     if (!privateUnreadList.find(x => String(x.id) === String(id) && x.st)) await _supabase.from('commentaires').delete().eq('id', id);
@@ -4808,6 +4811,7 @@
             }
 
             function dismissAllBellNotifs() {
+                _dismAdd(privateUnreadList.filter(m => !m.st).map(m => m.id));
                 (async () => {
                     if (privateUnreadList.length > 0) {
                         await markMessagesSeenInDB(privateUnreadList.map(m => m.id));
@@ -4890,7 +4894,7 @@
 
                 // Vues ciblées uniquement pour ces messages (pas de limite 1000)
                 const privSeen = await seenSetForIds(forMe.map(m => m.id));
-                privateUnreadList = forMe.filter(m => !privSeen.has(String(m.id))).concat(await _stNotifs());
+                privateUnreadList = forMe.filter(m => !privSeen.has(String(m.id)) && !_dism().has(String(m.id))).concat(await _stNotifs());
 
                 // NE PAS marquer comme vu ici — c'est loadGlobalComments qui le fait
                 // quand les messages sont réellement affichés à l'écran.
