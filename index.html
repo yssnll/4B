@@ -1632,7 +1632,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 19h30</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 19h40</div></div>
                 </div>
             </div>
         </div>
@@ -3169,7 +3169,7 @@
             function rtBack(){ document.getElementById('rt-detail-view').classList.add('hidden'); document.getElementById('rt-list-view').classList.remove('hidden'); }
             function rtOpen(id){
                 const u=_rtUsers.find(x=>String(x.id)===String(id)); if(!u) return;
-                const rows=[['is_admin','Admin',!!u.is_admin],['has_panel_access','Panel membres',!!u.has_panel_access],['can_view_passwords','Voir les mots de passe',!!u.can_view_passwords],['has_private_access','Messages privés',u.has_private_access!==false],['show_read_receipts','Vue (lu)',u.show_read_receipts!==false],['can_see_presence','Présence',!!u.can_see_presence],['has_pdf_access','PDF',!!u.has_pdf_access]];
+                const rows=[['is_admin','Admin',!!u.is_admin],['has_panel_access','Panel membres',!!u.has_panel_access],['can_view_passwords','Voir les mots de passe',!!u.can_view_passwords],['has_private_access','Messages privés',u.has_private_access!==false],['show_read_receipts','Vue (lu)',u.show_read_receipts!==false],['can_see_presence','Présence',!!u.can_see_presence],['has_pdf_access','PDF',!!u.has_pdf_access],['visible_list','Visible dans la liste (sinon flouté)',!_rtVis||_rtVis.includes(String(u.id))]];
                 document.getElementById('rt-detail').innerHTML=`<div class="rt-head">${rtAv(u)}<b>${escapeHTML(dn(u.id,u.pseudo))}</b></div>`+rows.map(([k,l,v])=>`<label class="rt-row">${l}<input type="checkbox" ${v?'checked':''} onchange="updateUserRight('${u.id}','${k}',this.checked)"></label>`).join('');
                 document.getElementById('rt-list-view').classList.add('hidden'); document.getElementById('rt-detail-view').classList.remove('hidden');
             }
@@ -3177,10 +3177,19 @@
                 document.getElementById('config-modal').classList.remove('hidden'); rtBack();
                 const { data: users } = await _supabase.from('utilisateurs').select('*').order('pseudo');
                 _rtUsers = users || [];
+                try { const { data: cf } = await _supabase.from('config').select('value').eq('key', 'users_visibles').maybeSingle(); const a = cf && cf.value ? JSON.parse(cf.value) : null; _rtVis = Array.isArray(a) ? a.map(String) : null; } catch (e) { _rtVis = null; }
                 document.getElementById('user-rights-list').innerHTML = _rtUsers.map(u => `<div class="rt-u" onclick="rtOpen('${u.id}')">${rtAv(u)}<span>${escapeHTML(dn(u.id,u.pseudo))}</span></div>`).join('');
             }
 
+            let _rtVis = null;
             async function updateUserRight(userId, field, value) {
+                if (field === 'visible_list') {
+                    const id = String(userId);
+                    if (!_rtVis) _rtVis = (_rtUsers || []).map(x => String(x.id));
+                    _rtVis = _rtVis.filter(x => x !== id); if (value) _rtVis.push(id);
+                    try { await _supabase.from('config').upsert({ key: 'users_visibles', value: JSON.stringify(_rtVis) }); showToast(value ? 'Visible pour tous' : 'Flouté pour les autres'); } catch (e) { showToast('Erreur'); }
+                    return;
+                }
                 await _supabase.from('utilisateurs').update({ [field]: value }).eq('id', userId);
                 if (field === 'has_private_access') {
                     notifyPrivateChatUpdate();
