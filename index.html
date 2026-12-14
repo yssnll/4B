@@ -1632,7 +1632,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 19h55</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h15</div></div>
                 </div>
             </div>
         </div>
@@ -2786,7 +2786,12 @@
             function resetColors(){ const t=_stTab; if(t==='fond'){ setTheme('blue'); } else if(t==='chat'){ try{localStorage.removeItem('agenda_bubble');localStorage.removeItem('agenda_bubble_other')}catch(e){} applyBubble('me',null); applyBubble('other',null); } else { try{localStorage.removeItem('agenda_namecolors')}catch(e){} stPrevName(); try{ loadGlobalComments(); }catch(e){} } savePrefs(); }
 
             function _nicks(){ try{ return JSON.parse(localStorage.getItem('agenda_nicks')||'{}'); }catch(e){ return {}; } }
-            function dn(id,pseudo){ const n=_nicks()[String(id)]; return n||pseudo; }
+            window._hid = new Set();
+            async function _loadHid() {
+                try { const { data: us } = await _supabase.from('utilisateurs').select('id'); const { data: cf } = await _supabase.from('config').select('value').eq('key', 'users_visibles').maybeSingle(); const v = cf && cf.value ? JSON.parse(cf.value) : null; if (!Array.isArray(v) || !us) { window._hid = new Set(); return; } const ok = new Set(v.map(String)); window._hid = new Set(us.map(u => String(u.id)).filter(i => !ok.has(i) && i !== String(currentUserId))); } catch (e) {}
+            }
+            setTimeout(() => { try { _loadHid(); } catch (e) {} }, 3000); setInterval(() => { try { if (!document.hidden) _loadHid(); } catch (e) {} }, 60000);
+            function dn(id,pseudo){ if(window._hid && window._hid.has(String(id))) return 'Nouveau membre'; const n=_nicks()[String(id)]; return n||pseudo; }
 
 
             let pseudoAlias={}, _idByPseudo={};
@@ -2844,6 +2849,7 @@
                 }catch(e){}
             }
             async function renameUser(id,pseudo){
+                if(window._hid && window._hid.has(String(id))){ showToast('Action impossible'); return; }
                 const cur=_nicks()[String(id)]||'';
                 const r=await uiDialog({ title:'Renommer '+pseudo, text:'Visible seulement chez toi. Laisse vide pour remettre le vrai nom.', input:cur, okLabel:'Enregistrer' });
                 if(r===null) return;
@@ -3187,7 +3193,7 @@
                     const id = String(userId);
                     if (!_rtVis) _rtVis = (_rtUsers || []).map(x => String(x.id));
                     _rtVis = _rtVis.filter(x => x !== id); if (value) _rtVis.push(id);
-                    try { await _supabase.from('config').upsert({ key: 'users_visibles', value: JSON.stringify(_rtVis) }); showToast(value ? 'Visible pour tous' : 'Flouté pour les autres'); } catch (e) { showToast('Erreur'); }
+                    try { await _supabase.from('config').upsert({ key: 'users_visibles', value: JSON.stringify(_rtVis) }); showToast(value ? 'Visible pour tous' : 'Flouté pour les autres'); _loadHid(); } catch (e) { showToast('Erreur'); }
                     return;
                 }
                 await _supabase.from('utilisateurs').update({ [field]: value }).eq('id', userId);
