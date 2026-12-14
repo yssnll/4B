@@ -535,7 +535,7 @@
             .ui-dlg-bg{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.4);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:dlgIn .15s ease}
             .ui-dlg{width:min(420px,100%);background:rgba(255,255,255,.97);border-radius:24px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.3);animation:dlgPop .18s ease}
             .ui-dlg h3{font-size:16px;font-weight:900;color:#0f172a;margin-bottom:6px}
-            .ui-dlg p{font-size:13px;color:#64748b;margin-bottom:10px}
+            .ui-dlg p{font-size:13px;color:#64748b;margin-bottom:10px;white-space:pre-wrap}
             .ui-dlg textarea{width:100%;min-height:90px;max-height:240px;resize:vertical;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.05);outline:none;font-size:15px;margin-bottom:12px}
             .ui-dlg .row{display:flex;gap:8px;justify-content:flex-end}
             .ui-dlg button{padding:10px 18px;border-radius:14px;font-weight:800;font-size:14px;background:rgba(0,0,0,.06);color:#334155}
@@ -1615,6 +1615,7 @@
                     <div class="st-t st-out" onclick="logout()"><span class="st-ic" style="background:#ff3b30"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8M7 6.5a8 8 0 1 0 10 0"/></svg></span>Déconnexion</div>
                 </div>
                 <label class="rt-row st-anim"><span style="display:flex;align-items:center;gap:8px"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Animations</span><input type="checkbox" id="rm-sw" checked onchange="toggleRM(this.checked)"></label>
+                <button id="st-sbdiag" onclick="sbDiag()" class="st-close" style="display:none;margin-bottom:8px">Diagnostic des serveurs</button>
                 <button id="st-sbsync" onclick="sbSyncAll()" class="st-close" style="display:none;margin-bottom:8px">Synchroniser les serveurs de secours</button>
                 <button onclick="_hide('settings-modal')" class="st-close">Fermer</button>
             </div>
@@ -1632,7 +1633,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h40</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h35 (ancien serveur + secours)</div></div>
                 </div>
             </div>
         </div>
@@ -1795,6 +1796,7 @@
         <div id="toast-container"></div>
 
         <script>
+            const SUPABASE_OLD = 'https://jvxtvurjjuzozivefmfe.supabase.co';
             const SUPABASE_URL = 'https://jvxtvurjjuzozivefmfe.supabase.co';
             const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp2eHR2dXJqanV6b3ppdmVmbWZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxMzYyMjEsImV4cCI6MjA5MzcxMjIyMX0.6rrOisJr9iD56Ki1PJ9dfyRRBBrEdZwfJ5N6GpUkIWY';
 
@@ -1807,6 +1809,7 @@
             // ===== Serveurs de secours (multi-Supabase) =====
             // Ajoute ici les projets de secours : { url: 'https://xxxx.supabase.co', key: 'clé anon' }
             const SB_EXTRA = [{url:'https://kjvgyfynmkxhrmixfotx.supabase.co',key:'sb_publishable_CARh6TfAjZVaCQFtQ8RhVA_aLxbbBbX'}];
+            try { if (!localStorage.getItem('sb_reset_1214')) { localStorage.removeItem('sb_act'); localStorage.removeItem('sb_at'); localStorage.setItem('sb_reset_1214', '1'); } } catch (e) {}
             const SB_ALL = [{ url: SUPABASE_URL, key: SUPABASE_KEY }].concat(SB_EXTRA);
             function _sbMake(all, mk, env) {
                 const cl = all.map(c => { try { return mk(c.url, c.key); } catch (e) { return null; } });
@@ -1814,6 +1817,7 @@
                 try { if (act !== 0 && Date.now() - (+env.get('sb_at') || 0) > 4 * 36e5) act = 0; } catch (e) {}
                 const dead = {};
                 const isBad = r => { if (!r || !r.error) return false; const e = r.error, m = [e.message, e.details, e.hint, e.code, r.statusText].join(' '); return r.status === 402 || r.status === 429 || r.status >= 520 || e.statusCode == 402 || e.status == 402 || /restrict|quota|exceed|failed to fetch|networkerror|load failed/i.test(m); };
+                const isQ = r => { if (!r || !r.error) return false; const e = r.error, m = [e.message, e.details, e.hint, e.code, r.statusText].join(' '); return r.status === 402 || r.status === 429 || r.status >= 520 || e.statusCode == 402 || e.status == 402 || /restrict|quota|exceed/i.test(m); };
                 const live = j => cl[j] && !(dead[j] > Date.now());
                 const order = () => { const o = [act].concat(cl.map((_, i) => i).filter(i => i !== act)).filter(i => cl[i]); const ok = o.filter(live); return ok.length ? ok : o; };
                 const sw = i => { if (i === act) return; act = i; try { env.set('sb_act', String(i)); } catch (e) {} if (env.onSwitch) env.onSwitch(i); };
@@ -1832,24 +1836,25 @@
                     const wi = names.findIndex(n => n === 'insert' || n === 'upsert');
                     const isW = names.some(n => ['insert', 'upsert', 'update', 'delete'].includes(n));
                     const ops2 = (wi >= 0 && !names.includes('select')) ? ops.concat([['select', []]]) : ops;
-                    let first = null;
+                    let first = null, qs = false;
                     for (const i of order()) {
                         let res; try { res = await replay(cl[i], tbl, ops2); } catch (e) { res = fail(e); }
                         if (!first) first = res;
-                        if (isBad(res)) { dead[i] = Date.now() + 600000; continue; }
-                        if (i !== act) sw(i);
+                        try { if (res && res.error) { const L = (window._sbErr = window._sbErr || []); L.push({ t: Date.now(), s: i, tbl, m: String(res.error.message || '') + ' ' + String(res.error.code || '') + ' ' + String(res.status || '') }); if (L.length > 30) L.shift(); } } catch (e) {}
+                        if (isBad(res)) { if (isQ(res)) { dead[i] = Date.now() + 600000; qs = true; } continue; }
+                        if (i !== act && qs) sw(i);
                         if (isW && !res.error) mirror(i, tbl, ops, wi, res);
                         return res;
                     }
                     return first;
                 }
                 async function upload(b, path, file, opts) {
-                    let first = null;
+                    let first = null, qs = false;
                     for (const i of order()) {
                         let res; try { res = await cl[i].storage.from(b).upload(path, file, opts); } catch (e) { res = fail(e); }
                         if (!first) first = res;
-                        if (isBad(res)) { dead[i] = Date.now() + 600000; continue; }
-                        if (i !== act) sw(i);
+                        if (isBad(res)) { if (isQ(res)) { dead[i] = Date.now() + 600000; qs = true; } continue; }
+                        if (i !== act && qs) sw(i);
                         if (!res.error) cl.forEach((c, j) => { if (j !== i && live(j)) { try { Promise.resolve(c.storage.from(b).upload(path, file, Object.assign({}, opts || {}, { upsert: true }))).catch(() => {}); } catch (e) {} } });
                         return res;
                     }
@@ -1876,7 +1881,7 @@
             }
             try {
                 _supabase = SB_EXTRA.length ? _sbMake(SB_ALL, (u, k) => supabase.createClient(u, k), { get: k => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v), log: (...a) => console.warn('[secours]', ...a), onSwitch: i => { try { localStorage.setItem('sb_at', String(Date.now())); showToast('Serveur de secours activé'); const l = +sessionStorage.getItem('sb_rl') || 0; if (Date.now() - l > 60000) { sessionStorage.setItem('sb_rl', String(Date.now())); setTimeout(() => location.reload(), 1500); } } catch (e) {} } })
-                    : supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                    : supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: async (u, o) => { const r = await fetch(u, o); try { if (!/\/rest\/v1\//.test(String(u && u.url || u)) || r.status === 204 || r.status === 205 || r.status === 304 || (o && o.method === 'HEAD')) return r; const c = r.clone(); const t = await c.text(); const t2 = t.indexOf(SUPABASE_OLD) >= 0 ? t.split(SUPABASE_OLD).join(SUPABASE_URL) : t; return new Response(t2, { status: r.status, statusText: r.statusText, headers: r.headers }); } catch (e) { return r; } } } });
             } catch(e) { console.error("Erreur Supabase init"); }
 
             // Retente un autre serveur pour les images / vidéos du Storage
@@ -1891,6 +1896,24 @@
                     t.dataset.sbT = tried.join(','); e.stopImmediatePropagation(); t.src = 'https://' + next + '.supabase.co' + m[2];
                 }, true);
             })();
+            async function sbDiag() {
+                const cl = (_supabase && _supabase._cl) || [_supabase], act = _supabase && _supabase._act ? _supabase._act() : 0;
+                const T = [['utilisateurs', c => c.from('utilisateurs').select('id').limit(1)], ['commentaires', c => c.from('commentaires').select('id').limit(1)], ['chat (liens entre tables)', c => c.from('commentaires').select('id, vues_messages(user_pseudo), utilisateurs!auteur_id(show_read_receipts)').is('devoir_id', null).limit(1)], ['vues_messages', c => c.from('vues_messages').select('id').limit(1)], ['config', c => c.from('config').select('key').limit(1)], ['mutes', c => c.from('mutes').select('id').limit(1)], ['stockage', c => c.storage.from('chat-attachments').list('', { limit: 1 })]];
+                const out = []; showToast('Diagnostic en cours…');
+                for (let j = 0; j < cl.length; j++) {
+                    out.push((j === 0 ? 'PRINCIPAL' : 'SECOURS ' + j) + (j === act ? ' (utilisé)' : ''));
+                    for (const [n, f] of T) {
+                        const t0 = performance.now(); let r;
+                        try { r = await Promise.race([f(cl[j]), new Promise(res => setTimeout(() => res({ error: { message: 'pas de réponse après 8 s' } }), 8000))]); } catch (e) { r = { error: { message: String(e.message || e) } }; }
+                        const ms = Math.round(performance.now() - t0);
+                        out.push((r && r.error ? 'X ' : 'OK ') + n + ' · ' + (r && r.error ? String(r.error.message || r.error.code || 'erreur').slice(0, 70) : ms + ' ms'));
+                    }
+                }
+                const E = (window._sbErr || []).slice(-6).reverse();
+                out.push('', E.length ? 'DERNIÈRES ERREURS' : 'Aucune erreur récente');
+                E.forEach(e => out.push(new Date(e.t).toLocaleTimeString('fr-BE') + ' · ' + (e.s === 0 ? 'principal' : 'secours') + ' · ' + e.tbl + ' · ' + e.m.slice(0, 60)));
+                await uiDialog({ title: 'Diagnostic des serveurs', text: out.join('\n'), okLabel: 'Fermer' });
+            }
             // Synchronisation complète vers les serveurs de secours (admin)
             async function sbSyncAll() {
                 if (!_isAdm() || !_supabase._cl) return;
@@ -1924,6 +1947,7 @@
                 const { data: rec } = await src.from('commentaires').select('message,file_url').gt('created_at', sinceF).or('is_deleted.is.null,is_deleted.eq.false');
                 const urls = new Set(); const re = /https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/([a-z-]+)\/([^\s"'\]\)<>]+)/g;
                 (rec || []).forEach(r => { let m = r.message || ''; try { m = decodeURIComponent(m); } catch (e) {} (m + ' ' + (r.file_url || '')).replace(re, (x, b, p) => { urls.add(b + '|' + decodeURIComponent(p.split('?')[0])); return x; }); });
+                try { const { data: avs } = await src.from('config').select('value').like('key', 'avatar_%'); (avs || []).forEach(r => String(r.value || '').replace(re, (x, b, p) => { urls.add(b + '|' + decodeURIComponent(p.split('?')[0])); return x; })); } catch (e) {}
                 let nf = 0;
                 for (const u of urls) {
                     const [b, p] = u.split('|'); const { data: blob, error } = await src.storage.from(b).download(p); if (error || !blob) continue;
@@ -1934,7 +1958,7 @@
                 // Nettoyage : sur les secours, on garde seulement les fichiers de moins de 2 jours
                 for (let j = 0; j < cl.length; j++) {
                     const dst = cl[j]; if (!dst || dst === src) continue;
-                    for (const b of ['chat-attachments']) { try { const all = []; await walk(dst, b, '', all); const old = all.filter(f => f.at && f.at < since).map(f => f.path); for (let k = 0; k < old.length; k += 100) await dst.storage.from(b).remove(old.slice(k, k + 100)); } catch (e) { err.push('nettoyage : ' + e.message); } }
+                    for (const b of ['chat-attachments']) { try { const all = []; await walk(dst, b, '', all); const keep = new Set([...urls].map(u => u.split('|')[1])); const old = all.filter(f => f.at && f.at < since && !keep.has(f.path)).map(f => f.path); for (let k = 0; k < old.length; k += 100) await dst.storage.from(b).remove(old.slice(k, k + 100)); } catch (e) { err.push('nettoyage : ' + e.message); } }
                 }
                 await uiDialog({ title: err.length ? 'Synchro terminée avec des erreurs' : 'Synchro terminée', text: err.length ? err.slice(0, 6).join('\n') : (cl.length - 1) + ' serveur(s) de secours à jour · ' + nf + ' fichier(s) copié(s)', okLabel: 'OK' });
             }
@@ -2789,7 +2813,7 @@
             function _nicks(){ return _jc('agenda_nicks'); }
             window._hid = new Set();
             async function _loadHid() {
-                try { const { data: us } = await _supabase.from('utilisateurs').select('id'); const { data: cf } = await _supabase.from('config').select('value').eq('key', 'users_visibles').maybeSingle(); const v = cf && cf.value ? JSON.parse(cf.value) : null; if (!Array.isArray(v) || !us) { window._hid = new Set(); return; } const ok = new Set(v.map(String)); window._hid = new Set(us.map(u => String(u.id)).filter(i => !ok.has(i) && i !== String(currentUserId))); } catch (e) {}
+                try { const { data: us } = await _supabase.from('utilisateurs').select('id'); const { data: cf } = await _supabase.from('config').select('value').eq('key', 'users_visibles').maybeSingle(); const v = cf && cf.value ? JSON.parse(cf.value) : null; if (!Array.isArray(v) || !us) { window._hid = new Set(); return; } window._hid = new Set(); return; const ok = new Set(v.map(String)); window._hid = new Set(us.map(u => String(u.id)).filter(i => !ok.has(i) && i !== String(currentUserId))); } catch (e) {}
             }
             setTimeout(() => { try { _loadHid(); } catch (e) {} }, 3000); setInterval(() => { try { if (!document.hidden) _loadHid(); } catch (e) {} }, 240000);
             function dn(id,pseudo){ if(window._hid && window._hid.has(String(id))) return 'Nouveau membre'; const n=_nicks()[String(id)]; return n||pseudo; }
@@ -2861,7 +2885,7 @@
                 const lm=document.getElementById('chat-list-modal'); if(lm && !lm.classList.contains('hidden')) openChatList();
                 if(currentChatType==='private' && String(assistanceTargetId)===String(id)){ const t=document.getElementById('chat-title'); if(t){ const dot=t.querySelector('.presence-dot'); const nmEl=t.querySelector('.ct-nm'); if(nmEl){ nmEl.textContent=dn(id,pseudo); nmEl.style.color=ncol(id,''); } else { t.innerHTML=`<span style="color:${ncol(id,'')}">${escapeHTML(dn(id,pseudo))}</span>`+' '+(dot?dot.outerHTML:''); } } }
             }
-            function openSettings() { fillSettingsHeader(); { const sb = document.getElementById('st-sbsync'); if (sb) sb.style.display = (_isAdm() && SB_EXTRA.length) ? '' : 'none'; } document.getElementById('settings-modal').classList.remove('hidden'); }
+            function openSettings() { fillSettingsHeader(); { const sb = document.getElementById('st-sbsync'); if (sb) sb.style.display = (_isAdm() && SB_EXTRA.length) ? '' : 'none'; const sd = document.getElementById('st-sbdiag'); if (sd) sd.style.display = _isAdm() ? '' : 'none'; } document.getElementById('settings-modal').classList.remove('hidden'); }
 
             async function setTheme(key) {
                 const t = themes[key];
@@ -3176,7 +3200,7 @@
             function rtBack(){ document.getElementById('rt-detail-view').classList.add('hidden'); document.getElementById('rt-list-view').classList.remove('hidden'); }
             function rtOpen(id){
                 const u=_rtUsers.find(x=>String(x.id)===String(id)); if(!u) return;
-                const rows=[['is_admin','Admin',!!u.is_admin],['has_panel_access','Panel membres',!!u.has_panel_access],['can_view_passwords','Voir les mots de passe',!!u.can_view_passwords],['has_private_access','Messages privés',u.has_private_access!==false],['show_read_receipts','Vue (lu)',u.show_read_receipts!==false],['can_see_presence','Présence',!!u.can_see_presence],['has_pdf_access','PDF',!!u.has_pdf_access],['visible_list','Visible dans la liste (sinon flouté)',!_rtVis||_rtVis.includes(String(u.id))]];
+                const rows=[['is_admin','Admin',!!u.is_admin],['has_panel_access','Panel membres',!!u.has_panel_access],['can_view_passwords','Voir les mots de passe',!!u.can_view_passwords],['has_private_access','Messages privés',u.has_private_access!==false],['show_read_receipts','Vue (lu)',u.show_read_receipts!==false],['can_see_presence','Présence',!!u.can_see_presence],['has_pdf_access','PDF',!!u.has_pdf_access]];
                 document.getElementById('rt-detail').innerHTML=`<div class="rt-head">${rtAv(u)}<b>${escapeHTML(dn(u.id,u.pseudo))}</b></div>`+rows.map(([k,l,v])=>`<label class="rt-row">${l}<input type="checkbox" ${v?'checked':''} onchange="updateUserRight('${u.id}','${k}',this.checked)"></label>`).join('');
                 document.getElementById('rt-list-view').classList.add('hidden'); document.getElementById('rt-detail-view').classList.remove('hidden');
             }
@@ -3544,7 +3568,7 @@
                 const ME = currentUser === 'Yassine El'; let vis = null;
                 try { const { data: cf } = await _supabase.from('config').select('value').eq('key', 'users_visibles').maybeSingle(); if (cf && cf.value) { const a = JSON.parse(cf.value); if (Array.isArray(a)) vis = a.map(String); } } catch (e) {}
                 if (!vis && ME) { vis = rows.map(u => String(u.id)).concat([String(currentUserId)]); try { await _supabase.from('config').upsert({ key: 'users_visibles', value: JSON.stringify(vis) }); } catch (e) {} }
-                const isNew = u => !!vis && !vis.includes(String(u.id));
+                const isNew = u => false;
                 window._revealUser = async id => { id = String(id); if (!vis.includes(id)) vis.push(id); try { await _supabase.from('config').upsert({ key: 'users_visibles', value: JSON.stringify(vis) }); } catch (e) {} rows.sort((x, y) => dn(x.id,x.pseudo).localeCompare(dn(y.id,y.pseudo), 'fr', { sensitivity: 'base' })); rows.sort((x, y) => (isNew(y) ? 1 : 0) - (isNew(x) ? 1 : 0)); render(); };
                 rows.sort((x, y) => (isNew(y) ? 1 : 0) - (isNew(x) ? 1 : 0));
                 const list = document.getElementById('private-users-list');
@@ -5112,11 +5136,11 @@
                 let firstUnreadId = null;
 
                 // Récupérer les infos des utilisateurs pour filtrer les vues
-                const { data: allUsers } = await _supabase.from('utilisateurs').select('pseudo, show_read_receipts');
+                const { data: allUsers } = await _supabase.from('utilisateurs').select('id, pseudo, show_read_receipts');
                 const userShowReadMap = {};
                 allUsers?.forEach(u => { userShowReadMap[u.pseudo] = u.show_read_receipts !== false; });
 
-                let query = _supabase.from('commentaires').select('*, vues_messages(user_pseudo), utilisateurs!auteur_id(show_read_receipts)').is('devoir_id', null);
+                let query = _supabase.from('commentaires').select('*').is('devoir_id', null);
                 if (!isHistoryMode) { query = query.eq('is_deleted', false); }
                 if (forcedTag) { query = query.like('message', `${forcedTag}%`); }
                 else if (currentChatType === "private") { const tag = getPrivateTag(currentUserId, assistanceTargetId); query = query.like('message', `${tag}%`); }
@@ -5125,6 +5149,12 @@
 
                 const { data: msgs } = await query.order('created_at', { ascending: true });
                 if (!msgs) return;
+                try {
+                    const _ids = msgs.map(m => m.id), _vm = {};
+                    for (let k = 0; k < _ids.length; k += 300) { const { data: vv } = await _supabase.from('vues_messages').select('message_id,user_pseudo').in('message_id', _ids.slice(k, k + 300)); (vv || []).forEach(v => { (_vm[v.message_id] = _vm[v.message_id] || []).push({ user_pseudo: v.user_pseudo }); }); }
+                    const _ur = {}; (allUsers || []).forEach(u => { _ur[String(u.id)] = u.show_read_receipts; });
+                    msgs.forEach(m => { m.vues_messages = _vm[m.id] || []; m.utilisateurs = { show_read_receipts: _ur[String(m.auteur_id)] }; });
+                } catch (e) {}
 
                 // Vues ciblées uniquement pour les messages affichés → jamais de limite 1000
                 const msgIds = msgs.map(m => m.id);
