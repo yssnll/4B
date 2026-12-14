@@ -1627,7 +1627,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 17h10</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 17h20</div></div>
                 </div>
             </div>
         </div>
@@ -4001,7 +4001,7 @@
                 _stComRender();
                 md.firstChild.animate && md.firstChild.animate([{ opacity: 0, transform: 'scale(1.03)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' });
                 if (!g.mine && (_stShared(s)) && !ST.seen.has(s.id)) { ST.seen.add(s.id); _supabase.from('vues_messages').upsert([{ message_id: s.id, user_pseudo: currentUser }], { onConflict: 'message_id,user_pseudo', ignoreDuplicates: true }).then(() => {}); }
-                ST.dur = 5000; ST.el = 0; ST.last = performance.now();
+                ST.dur = 12000; ST.el = 0; ST.last = performance.now();
                 const vid = md.querySelector('video');
                 if (vid) vid.onloadedmetadata = () => { ST.dur = Math.min(60, vid.duration || 5) * 1000; };
                 // Le chrono n'avance qu'une fois le média affiché (réseau lent = plus de story sautée)
@@ -4129,7 +4129,7 @@
             function _stComFace(uid, au) { const uc = userColor(au), ini = (Array.from((au || '?').trim())[0] || '?').toUpperCase(); return avatarMap[uid] ? `<img src="${escapeHTML(avatarMap[uid])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML(ini)}</span>`; }
             function stRxToggle() {
                 const c = document.querySelector('#st-view .st-rxv'), b = document.querySelector('#st-view .st-rxb'); if (!c) return;
-                const on = !c.classList.contains('on'); c.classList.toggle('on', on); if (b) b.classList.toggle('on', on);
+                const on = !c.classList.contains('on'); ST.paused = on; c.classList.toggle('on', on); if (b) b.classList.toggle('on', on);
             }
             function _stCBtn() {
                 const sid = ST.cur && ST.cur.items[ST.i] && ST.cur.items[ST.i].id, n = ((ST.coms && ST.coms[sid]) || []).length;
