@@ -1630,7 +1630,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 18h40</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 18h45</div></div>
                 </div>
             </div>
         </div>
@@ -3002,10 +3002,10 @@
                 presenceChannel = ch;
                 const refresh = () => { if (userCanSeePresence) _updatePresenceUI(); };
                 ch.on('presence', { event: 'sync' }, () => {
-                        onlineUsers = new Set(Object.keys(ch.presenceState()));
+                        onlineUsers = new Set(Object.keys(ch.presenceState()).filter(k => !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(k)));
                         refresh();
                     })
-                    .on('presence', { event: 'join' }, ({ key }) => { onlineUsers.add(key); refresh(); })
+                    .on('presence', { event: 'join' }, ({ key }) => { if (!/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(key)) onlineUsers.add(key); refresh(); })
                     .on('presence', { event: 'leave' }, ({ key }) => {
                         // ne retire que si plus aucune session (autre appareil) avec cette clé
                         if (!(ch.presenceState()[key]?.length)) { onlineUsers.delete(key); try { localStorage.setItem('ls_' + key, Date.now()); } catch (e) {} }
