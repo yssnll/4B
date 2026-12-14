@@ -1632,7 +1632,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h15</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 20h40</div></div>
                 </div>
             </div>
         </div>
@@ -2762,7 +2762,8 @@
             function applyBubble(who,c){ const v=who==='me'?'--bubble-me':'--bubble-other'; const st=document.documentElement.style; if(c){ st.setProperty(v,c); st.setProperty(v+'-fg',bubFg(c)); } else { st.removeProperty(v); st.removeProperty(v+'-fg'); } }
             function setBubble(c,who){ who=who||stWho; try{localStorage.setItem(who==='me'?'agenda_bubble':'agenda_bubble_other',c)}catch(e){} applyBubble(who,c); savePrefs(); }
             (function(){ try{ applyBubble('me',localStorage.getItem('agenda_bubble')); applyBubble('other',localStorage.getItem('agenda_bubble_other')); }catch(e){} })();
-            function _ncs(){ try{ return JSON.parse(localStorage.getItem('agenda_namecolors')||'{}'); }catch(e){ return {}; } }
+            const _jcC={}; function _jc(k){ let raw; try{ raw=localStorage.getItem(k)||'{}'; }catch(e){ return {}; } const c=_jcC[k]; if(c&&c.r===raw) return c.v; let v; try{ v=JSON.parse(raw); }catch(e){ v={}; } _jcC[k]={r:raw,v:v}; return v; }
+            function _ncs(){ return _jc('agenda_namecolors'); }
             function ncol(id,fb){ return _ncs()[String(id)]||fb; }
             let stNameWho='';
             function stPrevName(){ const e=document.querySelector('.st-prev .pn'); if(!e) return; const w=(stNameWho==='*')?String(Object.values(_idByPseudo)[0]||''):String(stNameWho); const p=Object.keys(_idByPseudo).find(x=>String(_idByPseudo[x])===w); e.style.color=ncol(w, p?userColor(p).fg:''); }
@@ -2785,12 +2786,12 @@
 
             function resetColors(){ const t=_stTab; if(t==='fond'){ setTheme('blue'); } else if(t==='chat'){ try{localStorage.removeItem('agenda_bubble');localStorage.removeItem('agenda_bubble_other')}catch(e){} applyBubble('me',null); applyBubble('other',null); } else { try{localStorage.removeItem('agenda_namecolors')}catch(e){} stPrevName(); try{ loadGlobalComments(); }catch(e){} } savePrefs(); }
 
-            function _nicks(){ try{ return JSON.parse(localStorage.getItem('agenda_nicks')||'{}'); }catch(e){ return {}; } }
+            function _nicks(){ return _jc('agenda_nicks'); }
             window._hid = new Set();
             async function _loadHid() {
                 try { const { data: us } = await _supabase.from('utilisateurs').select('id'); const { data: cf } = await _supabase.from('config').select('value').eq('key', 'users_visibles').maybeSingle(); const v = cf && cf.value ? JSON.parse(cf.value) : null; if (!Array.isArray(v) || !us) { window._hid = new Set(); return; } const ok = new Set(v.map(String)); window._hid = new Set(us.map(u => String(u.id)).filter(i => !ok.has(i) && i !== String(currentUserId))); } catch (e) {}
             }
-            setTimeout(() => { try { _loadHid(); } catch (e) {} }, 3000); setInterval(() => { try { if (!document.hidden) _loadHid(); } catch (e) {} }, 60000);
+            setTimeout(() => { try { _loadHid(); } catch (e) {} }, 3000); setInterval(() => { try { if (!document.hidden) _loadHid(); } catch (e) {} }, 240000);
             function dn(id,pseudo){ if(window._hid && window._hid.has(String(id))) return 'Nouveau membre'; const n=_nicks()[String(id)]; return n||pseudo; }
 
 
