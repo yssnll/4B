@@ -1630,7 +1630,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 18h50</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 19h00</div></div>
                 </div>
             </div>
         </div>
@@ -1895,16 +1895,21 @@
                 const cl = _supabase._cl, src = cl[_supabase._act()], err = [];
                 if (cl.length < 2) { showToast('Aucun serveur de secours'); return; }
                 const tables = ['utilisateurs', 'config', 'devoirs', 'mutes', 'push_subscriptions', 'syntheses', 'commentaires', 'vues_messages'];
+                const LO = {};
                 const page = async (t, from) => {
-                    const mk = ord => { let q = src.from(t).select('*'); if (t === 'commentaires') q = q.or('is_deleted.is.null,is_deleted.eq.false'); if (ord) q = q.order('id', { ascending: true }); return q.range(from, from + 999); };
+                    const mk = ord => { let q = src.from(t).select('*'); if (t === 'commentaires') q = q.or('is_deleted.is.null,is_deleted.eq.false'); if (LO[t]) q = q.gt('created_at', LO[t]); if (ord) q = q.order('id', { ascending: true }); return q.range(from, from + 999); };
                     let r = await mk(true); if (r.error) r = await mk(false); return r;
                 };
                 const walk = async (c, b, prefix, out) => { const { data } = await c.storage.from(b).list(prefix, { limit: 1000 }); for (const o of data || []) { if (!o.id || !o.metadata) await walk(c, b, prefix + o.name + '/', out); else out.push({ path: prefix + o.name, at: o.created_at }); } };
                 const since = new Date(Date.now() - 2 * 864e5).toISOString();
+                let lastSy = 0; try { lastSy = +localStorage.getItem('sb_sync_at') || 0; } catch (e) {}
+                const sinceF = lastSy ? new Date(Math.max(Date.now() - 2 * 864e5, lastSy - 600000)).toISOString() : since;
                 for (let j = 0; j < cl.length; j++) {
                     const dst = cl[j]; if (!dst || dst === src) continue;
                     for (const t of tables) {
                         showToast('Synchro serveur ' + j + ' · ' + t + '…');
+                        delete LO[t];
+                        if (t === 'commentaires' || t === 'vues_messages') { try { const { data: mx } = await dst.from(t).select('created_at').order('created_at', { ascending: false }).limit(1); if (mx && mx[0] && mx[0].created_at) LO[t] = new Date(new Date(mx[0].created_at).getTime() - 120000).toISOString(); } catch (e) {} }
                         for (let from = 0; ; from += 1000) {
                             const { data, error } = await page(t, from); if (error) { err.push(t + ' : ' + error.message); break; } if (!data || !data.length) break;
                             const opt = t === 'vues_messages' ? { onConflict: 'message_id,user_pseudo' } : {};
@@ -1914,7 +1919,7 @@
                     }
                 }
                 // Fichiers des 2 derniers jours
-                const { data: rec } = await src.from('commentaires').select('message,file_url').gt('created_at', since).or('is_deleted.is.null,is_deleted.eq.false');
+                const { data: rec } = await src.from('commentaires').select('message,file_url').gt('created_at', sinceF).or('is_deleted.is.null,is_deleted.eq.false');
                 const urls = new Set(); const re = /https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/([a-z-]+)\/([^\s"'\]\)<>]+)/g;
                 (rec || []).forEach(r => { let m = r.message || ''; try { m = decodeURIComponent(m); } catch (e) {} (m + ' ' + (r.file_url || '')).replace(re, (x, b, p) => { urls.add(b + '|' + decodeURIComponent(p.split('?')[0])); return x; }); });
                 let nf = 0;
@@ -1923,6 +1928,7 @@
                     for (let j = 0; j < cl.length; j++) { if (!cl[j] || cl[j] === src) continue; const r = await cl[j].storage.from(b).upload(p, blob, { upsert: true, contentType: blob.type || undefined }); if (r.error) err.push('fichier → ' + j + ' : ' + r.error.message); }
                     nf++; if (nf % 5 === 0) showToast('Fichiers copiés : ' + nf + '/' + urls.size);
                 }
+                if (!err.length) { try { localStorage.setItem('sb_sync_at', String(Date.now())); } catch (e) {} }
                 // Nettoyage : sur les secours, on garde seulement les fichiers de moins de 2 jours
                 for (let j = 0; j < cl.length; j++) {
                     const dst = cl[j]; if (!dst || dst === src) continue;
