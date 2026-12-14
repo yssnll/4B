@@ -1630,7 +1630,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 18h25</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 18h35</div></div>
                 </div>
             </div>
         </div>
@@ -3042,7 +3042,7 @@
                 if (!badge || !userCanSeePresence) return;
                 // Compter les utilisateurs en ligne sauf Yassine El lui-même
                 const count = [...onlineUsers].filter(p => p !== currentUser).length;
-                badge.textContent = count > 0 ? ` (${count})` : '';
+                badge.textContent = count > 0 ? ` (${count})` : ''; badge.title = [...onlineUsers].filter(p => p !== currentUser).join(', ');
             }
 
             // Met à jour toutes les bulles de présence visibles
