@@ -4857,7 +4857,7 @@
                     .select('id, message, auteur, auteur_id, devoir_id, is_deleted')
                     .order('id', { ascending: false }).limit(120);
                 if (genErr) console.warn('[notif général]', genErr.message);
-                const genMsgs = genErr ? null : (genRaw || []).filter(m => !m.devoir_id && !m.is_deleted && !String(m.message || '').startsWith('[PRIV_ID')
+                const genMsgs = genErr ? null : (genRaw || []).filter(m => !m.devoir_id && !m.is_deleted && !String(m.message || '').startsWith('[PRIV_ID') && !String(m.message || '').includes('[SYSTEM_TAG]')
                     && String(m.auteur_id || '') !== String(currentUserId) && String(m.auteur || '').trim().toLowerCase() !== String(currentUser || '').trim().toLowerCase()).slice(0, 60);
                 if (genMsgs && genMsgs.length > 0) {
                     const genSeen = await seenSetForIds(genMsgs.map(m => m.id));
