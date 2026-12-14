@@ -1633,7 +1633,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h35 (ancien serveur + secours)</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 22h00 (ancien serveur + secours)</div></div>
                 </div>
             </div>
         </div>
@@ -1797,8 +1797,8 @@
 
         <script>
             const SUPABASE_OLD = 'https://jvxtvurjjuzozivefmfe.supabase.co';
-            const SUPABASE_URL = 'https://jvxtvurjjuzozivefmfe.supabase.co';
-            const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp2eHR2dXJqanV6b3ppdmVmbWZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxMzYyMjEsImV4cCI6MjA5MzcxMjIyMX0.6rrOisJr9iD56Ki1PJ9dfyRRBBrEdZwfJ5N6GpUkIWY';
+            const SUPABASE_URL = 'https://kjvgyfynmkxhrmixfotx.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_CARh6TfAjZVaCQFtQ8RhVA_aLxbbBbX';
 
             // ── PUSH NOTIFICATIONS ──
             // Remplace cette clé par ta vraie clé VAPID publique (voir README)
@@ -1808,7 +1808,7 @@
             let _supabase;
             // ===== Serveurs de secours (multi-Supabase) =====
             // Ajoute ici les projets de secours : { url: 'https://xxxx.supabase.co', key: 'clé anon' }
-            const SB_EXTRA = [{url:'https://kjvgyfynmkxhrmixfotx.supabase.co',key:'sb_publishable_CARh6TfAjZVaCQFtQ8RhVA_aLxbbBbX'}];
+            const SB_EXTRA = [];
             try { if (!localStorage.getItem('sb_reset_1214')) { localStorage.removeItem('sb_act'); localStorage.removeItem('sb_at'); localStorage.setItem('sb_reset_1214', '1'); } } catch (e) {}
             const SB_ALL = [{ url: SUPABASE_URL, key: SUPABASE_KEY }].concat(SB_EXTRA);
             function _sbMake(all, mk, env) {
@@ -1850,11 +1850,11 @@
                 }
                 async function upload(b, path, file, opts) {
                     let first = null, qs = false;
-                    for (const i of order()) {
+                    for (const i of (cl.length > 1 ? [1].concat(cl.map((_, k) => k).filter(k => k !== 1)) : order())) {
                         let res; try { res = await cl[i].storage.from(b).upload(path, file, opts); } catch (e) { res = fail(e); }
                         if (!first) first = res;
                         if (isBad(res)) { if (isQ(res)) { dead[i] = Date.now() + 600000; qs = true; } continue; }
-                        if (i !== act && qs) sw(i);
+                        
                         if (!res.error) cl.forEach((c, j) => { if (j !== i && live(j)) { try { Promise.resolve(c.storage.from(b).upload(path, file, Object.assign({}, opts || {}, { upsert: true }))).catch(() => {}); } catch (e) {} } });
                         return res;
                     }
@@ -1874,7 +1874,7 @@
                     },
                     channel: (n, o) => cl[act].channel(n, o),
                     removeChannel: c => cl[act].removeChannel(c),
-                    storage: { from: b => ({ upload: (p, f, o) => upload(b, p, f, o), getPublicUrl: p => cl[act].storage.from(b).getPublicUrl(p) }) },
+                    storage: { from: b => ({ upload: (p, f, o) => upload(b, p, f, o), getPublicUrl: p => cl[cl.length > 1 ? 1 : 0].storage.from(b).getPublicUrl(p) }) },
                     _cl: cl, _act: () => act, _dead: dead, _sw: sw
                 };
                 return fac;
@@ -1896,9 +1896,32 @@
                     t.dataset.sbT = tried.join(','); e.stopImmediatePropagation(); t.src = 'https://' + next + '.supabase.co' + m[2];
                 }, true);
             })();
+            async function sbFixAvatars(silent) {
+                const cl = _supabase && _supabase._cl; if (!cl || cl.length < 2) return;
+                const OLD = (/^https:\/\/([a-z0-9]+)\./.exec(SUPABASE_URL) || [])[1];
+                const { data } = await cl[0].from('config').select('key,value').like('key', 'avatar_%');
+                let ok = 0, ko = 0;
+                for (const r of data || []) {
+                    const m = /^https:\/\/([a-z0-9]+)\.supabase\.co\/storage\/v1\/object\/public\/([a-z-]+)\/([^?#]+)/.exec(r.value || '');
+                    if (!m || m[1] !== OLD) continue;
+                    const b = m[2], p = decodeURIComponent(m[3]);
+                    try {
+                        const { data: blob, error } = await cl[0].storage.from(b).download(p);
+                        if (error || !blob) { ko++; continue; }
+                        const up = await cl[1].storage.from(b).upload(p, blob, { upsert: true, contentType: blob.type || undefined });
+                        if (up.error) { ko++; continue; }
+                        const nu = cl[1].storage.from(b).getPublicUrl(p).data.publicUrl;
+                        await _supabase.from('config').upsert({ key: r.key, value: nu });
+                        ok++;
+                    } catch (e) { ko++; }
+                }
+                if (ok) { try { await loadAvatars(true); } catch (e) {} }
+                if (!silent || ok || ko) showToast('Photos de profil : ' + ok + ' réparée(s)' + (ko ? ' · ' + ko + ' impossible(s)' : ''));
+            }
+            setTimeout(() => { try { if (_isAdm() && !sessionStorage.getItem('av_fix')) { sessionStorage.setItem('av_fix', '1'); sbFixAvatars(true); } } catch (e) {} }, 6000);
             async function sbDiag() {
                 const cl = (_supabase && _supabase._cl) || [_supabase], act = _supabase && _supabase._act ? _supabase._act() : 0;
-                const T = [['utilisateurs', c => c.from('utilisateurs').select('id').limit(1)], ['commentaires', c => c.from('commentaires').select('id').limit(1)], ['chat (liens entre tables)', c => c.from('commentaires').select('id, vues_messages(user_pseudo), utilisateurs!auteur_id(show_read_receipts)').is('devoir_id', null).limit(1)], ['vues_messages', c => c.from('vues_messages').select('id').limit(1)], ['config', c => c.from('config').select('key').limit(1)], ['mutes', c => c.from('mutes').select('id').limit(1)], ['stockage', c => c.storage.from('chat-attachments').list('', { limit: 1 })]];
+                const T = [['utilisateurs', c => c.from('utilisateurs').select('id').limit(1)], ['commentaires', c => c.from('commentaires').select('id').limit(1)], ['vues_messages', c => c.from('vues_messages').select('id').limit(1)], ['config', c => c.from('config').select('key').limit(1)], ['mutes', c => c.from('mutes').select('id').limit(1)], ['stockage', c => c.storage.from('chat-attachments').list('', { limit: 1 })]];
                 const out = []; showToast('Diagnostic en cours…');
                 for (let j = 0; j < cl.length; j++) {
                     out.push((j === 0 ? 'PRINCIPAL' : 'SECOURS ' + j) + (j === act ? ' (utilisé)' : ''));
@@ -1909,6 +1932,14 @@
                         out.push((r && r.error ? 'X ' : 'OK ') + n + ' · ' + (r && r.error ? String(r.error.message || r.error.code || 'erreur').slice(0, 70) : ms + ' ms'));
                     }
                 }
+                try {
+                    const av = Object.entries(avatarMap || {}); out.push('', 'PHOTOS DE PROFIL : ' + av.length + ' enregistrée(s)');
+                    for (const [id, u] of av.slice(0, 4)) {
+                        const host = (/^https:\/\/([a-z0-9]+)\./.exec(u) || [])[1] || '?';
+                        const ok = await new Promise(res => { const im = new Image(); const t = setTimeout(() => res('pas de réponse'), 8000); im.onload = () => { clearTimeout(t); res('OK'); }; im.onerror = () => { clearTimeout(t); res('X bloquée'); }; im.src = u + (u.includes('?') ? '&' : '?') + 'd=' + Date.now(); });
+                        out.push(ok + ' · ' + dn(id, '') + ' · serveur ' + host.slice(0, 6));
+                    }
+                } catch (e) { out.push('photos : ' + e.message); }
                 const E = (window._sbErr || []).slice(-6).reverse();
                 out.push('', E.length ? 'DERNIÈRES ERREURS' : 'Aucune erreur récente');
                 E.forEach(e => out.push(new Date(e.t).toLocaleTimeString('fr-BE') + ' · ' + (e.s === 0 ? 'principal' : 'secours') + ' · ' + e.tbl + ' · ' + e.m.slice(0, 60)));
@@ -3342,7 +3373,7 @@
                 _avAt = Date.now();
                 try {
                     const { data } = await _supabase.from('config').select('key, value').like('key', 'avatar_%');
-                    const m = {}; (data || []).forEach(r => { if (r.value) m[r.key.slice(7)] = r.value; });
+                    const m = {}; (data || []).forEach(r => { if (r.value && String(r.value).indexOf(SUPABASE_OLD) !== 0) m[r.key.slice(7)] = r.value; });
                     avatarMap = m;
                 } catch(e) {}
                 refreshHeaderAvatar();
