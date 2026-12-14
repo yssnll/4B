@@ -925,7 +925,7 @@
             .msg-bubble.sref-only .msg-time{float:none;display:block;text-align:right;margin-top:16px;color:#64748b!important}
             @keyframes srPop{0%{transform:scale(0) rotate(-20deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}
             .st-rx{position:absolute;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px}
-            .st-rx button{font-size:28px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;transition:transform .25s cubic-bezier(.25,1.3,.5,1)}
+            .st-rxv button,.st-rx button{font-size:28px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;transition:transform .25s cubic-bezier(.25,1.3,.5,1)}
             .st-rx button:active{transform:scale(.85)}
             .st-fly{position:fixed;pointer-events:none;z-index:5;animation:stFly 1.4s cubic-bezier(.2,.7,.3,1) forwards;opacity:0}
             @keyframes stFly{0%{transform:translate(-50%,0) scale(.5);opacity:0}20%{opacity:1;transform:translate(-50%,-60px) scale(1.25)}100%{transform:translate(-50%,-360px) scale(1);opacity:0}}
@@ -1127,10 +1127,27 @@
             .st-av{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;display:inline-block}.st-av img,.st-av span{width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:800}
             .st-x{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
             .st-foot{position:absolute;left:0;right:0;bottom:0;padding:24px 14px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;background:linear-gradient(transparent,rgba(0,0,0,.45))}
+            .st-cm{position:absolute;left:14px;right:64px;bottom:calc(132px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px;max-width:430px;cursor:pointer}
+            @media (min-width:701px){.st-cm{left:calc(50% - 195px);right:auto;width:390px;bottom:150px}.st-cm.chips{width:390px}.st-cm.st-cm.sheet{left:calc(50% + 40px);right:auto;width:auto;bottom:150px}}
+            .st-cb{display:flex;gap:8px;align-items:flex-end;animation:stCb .55s cubic-bezier(.05,.7,.1,1) backwards}
+            @keyframes stCb{from{opacity:0;transform:translateY(14px) scale(.96)}}
+            .st-cb .a{width:28px;height:28px;border-radius:50%;overflow:hidden;flex:none;border:1.5px solid rgba(255,255,255,.7)}.st-cb .a img,.st-cb .a span{width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+            .st-cb .b{background:rgba(20,20,28,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:18px 18px 18px 6px;padding:7px 13px;font-size:14px;line-height:1.3;word-break:break-word;max-width:100%}.st-cb .b b{display:block;font-size:11.5px;font-weight:700;color:#c7d2fe;margin-bottom:1px}
+            .st-cm.chips{flex-direction:row;right:14px;gap:6px;overflow:hidden;bottom:calc(128px + env(safe-area-inset-bottom));max-width:none}.st-cm.chips .st-cb{flex:none;max-width:68%}.st-cm.chips .b{border-radius:99px;padding:6px 13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st-cm.chips .b b{display:inline;margin-right:6px}.st-cm.chips .a{display:none}
+            .st-cm.card{right:14px;max-width:none}.st-cm.card .st-cb .b{border-radius:20px;padding:10px 14px;width:100%}.st-cm.card .more{color:rgba(255,255,255,.85);font-size:12.5px;font-weight:700;margin:2px 0 0 4px}
+            .st-cm.sheet{left:auto;right:14px;bottom:calc(128px + env(safe-area-inset-bottom))}.st-cm.sheet .pillc{display:flex;align-items:center;gap:6px;background:rgba(20,20,28,.5);color:#fff;border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700}
+            .st-mode{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.55);color:#fff;display:flex;align-items:center;justify-content:center;transition:all .3s cubic-bezier(.32,.72,0,1)}.st-mode{position:relative}.st-mode .n{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#0a84ff;color:#fff;font:800 11px/19px system-ui;text-align:center;font-style:normal}
+            .st-cl .st-cr{display:flex;gap:10px;padding:8px 2px;align-items:flex-start}.st-cl .a{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none}.st-cl .a img,.st-cl .a span{width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}.st-cl .t{flex:1;font-size:14.5px;line-height:1.35;color:#0f172a;word-break:break-word}.st-cl .t b{display:block;font-size:12.5px;color:#475569}.st-cl .t em{font-style:normal;color:#94a3b8;font-size:11.5px;margin-left:6px;font-weight:500}
+            .st-cin{display:flex;gap:8px;margin-top:8px}.st-cin input{flex:1;background:#f1f5f9;border-radius:99px;padding:11px 16px;font-size:15px;outline:none;color:#0f172a}.st-cin button{width:44px;height:44px;border-radius:50%;background:#0a84ff;color:#fff;display:flex;align-items:center;justify-content:center}
+            .rxw{position:relative;flex:none}.st-rxv{position:absolute;right:0;bottom:54px;display:flex;flex-direction:column-reverse;gap:8px;pointer-events:none}
+            .st-rxv button{opacity:0;transform:translateY(16px) scale(.6);transition:opacity .22s,transform .42s cubic-bezier(.34,1.4,.64,1)}
+            .st-rxv.on{pointer-events:auto}.st-rxv.on button{opacity:1;transform:none}
+            .st-rxv.on button:nth-child(2){transition-delay:.03s}.st-rxv.on button:nth-child(3){transition-delay:.06s}.st-rxv.on button:nth-child(4){transition-delay:.09s}.st-rxv.on button:nth-child(5){transition-delay:.12s}.st-rxv.on button:nth-child(6){transition-delay:.15s}
+            .st-rxb.on{background:#fff;color:#0a84ff;border-color:#fff}
             .st-rep{flex:1;max-width:560px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.55);border-radius:99px;padding:12px 18px;color:#fff;outline:none;font-size:15px}.st-rep::placeholder{color:rgba(255,255,255,.8)}
             .st-seen,.st-del{display:flex;align-items:center;gap:7px;color:#fff;background:rgba(255,255,255,.16);border-radius:99px;padding:10px 16px;font-weight:700;font-size:14px}
             .st-del{padding:10px 12px}
-            #st-sheet{position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center}#st-sheet.on{display:flex}
+            #st-sheet{z-index:30;position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center}#st-sheet.on{display:flex}
             .st-sh-box{width:min(440px,100%);max-height:60vh;background:#fff;border-radius:24px 24px 0 0;padding:6px 16px 20px;animation:stUp .38s cubic-bezier(.32,.72,0,1)}
             @keyframes stUp{from{transform:translateY(100%)}to{transform:none}}
             .st-sh-box h3{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin:8px 0 10px}.st-sh-box h3 small{font-weight:600;color:#64748b;font-size:12.5px}
@@ -1609,7 +1626,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 21h25</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 17h00</div></div>
                 </div>
             </div>
         </div>
@@ -3924,6 +3941,8 @@
                 if (ids.length) { const { data: v } = await _supabase.from('vues_messages').select('message_id').eq('user_pseudo', currentUser).in('message_id', ids); (v || []).forEach(x => ST.seen.add(x.message_id)); }
                 ST.votes = {};
                 if (ST.list.some(s => s.p)) { const { data: vt } = await _supabase.from('commentaires').select('auteur,auteur_id,message').like('message', '[PRIV_ID:STVOTE]%').gt('created_at', since); (vt || []).forEach(r => { try { const d = JSON.parse(decodeURIComponent(r.message.slice(16))); const a = ST.votes[d.s] = ST.votes[d.s] || {}; a[String(r.auteur_id)] = { c: d.c, au: r.auteur }; } catch (e) {} }); }
+                ST.coms = {};
+                if (ST.list.length) { const { data: cm } = await _supabase.from('commentaires').select('id,auteur,auteur_id,message,created_at').like('message', '[PRIV_ID:STCOM]%').gt('created_at', since).order('id', { ascending: true }); (cm || []).forEach(r => _stComPush(r)); }
                 ST.list.forEach(s => { if (s.t === 'img') { const im = new Image(); im.decoding = 'async'; im.src = s.u; } });
                 const by = {}; ST.list.forEach(s => (by[s.uid] = by[s.uid] || []).push(s));
                 const me = by[String(currentUserId)] || [];
@@ -3954,7 +3973,7 @@
                 v.querySelector('.sv-who').innerHTML = `<span class="st-av">${avatarMap[g.uid] ? `<img src="${escapeHTML(avatarMap[g.uid])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML((g.au || '?')[0].toUpperCase())}</span>`}</span><b>${escapeHTML(g.mine ? 'Ta story' : dn(g.uid, g.au))}</b><em>${_ago(s.at)}</em>${g.mine ? `<em>· reste ${(() => { const h = Math.max(0, Math.round((new Date(s.at).getTime() + (s.d || 24) * 36e5 - Date.now()) / 36e5)); return h >= 24 ? Math.round(h / 24) + ' j' : h + ' h'; })()}</em>` : ''}`;
                 let nb = v.querySelector('.st-nfm'); if (nb) nb.remove();
                 let ab = v.querySelector('.st-aud'); if (ab) ab.remove();
-                if (_isAdm() && !g.mine) {
+                if (!g.mine) {
                     ab = document.createElement('div'); ab.className = 'st-aud';
                     const ico = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.4 3.4 0 010 6.5M18 14.8c1.9.6 3.2 2.4 3.5 5.2"/></svg>';
                     if (s.a === 'all') ab.innerHTML = ico + '<span>Envoyée à <b>toute la classe</b></span>';
@@ -3975,17 +3994,24 @@
                 bg.style.backgroundImage = s.t === 'img' ? `url("${s.u}")` : 'none';
                 md.innerHTML = s.t === 'vid' ? `<video src="${escapeHTML(s.u)}" playsinline autoplay preload="auto" disablepictureinpicture controlslist="nodownload"></video>` : `<img src="${escapeHTML(s.u)}" alt="" draggable="false">`;
                 const foot = v.querySelector('.st-foot');
-                foot.innerHTML = g.mine ? `<button class="st-seen" onclick="event.stopPropagation();stSeenBy()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="st-seen-n">Vu par…</span></button><button class="st-del" onclick="event.stopPropagation();stDelete()" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`
-                    : `<div class="st-rx">${['❤️', '😂', '🔥', '😮', '😢', '👏'].map(e => `<button onclick="event.stopPropagation();stReact('${e}',this)">${e}</button>`).join('')}</div><input class="st-rep" placeholder="Répondre à ${escapeHTML(dn(g.uid, g.au))}…" onfocus="ST.paused=true" onblur="ST.paused=false" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter')stReply(this)">`;
+                foot.innerHTML = g.mine ? `${_stCBtn()}<button class="st-seen" onclick="event.stopPropagation();stSeenBy()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="st-seen-n">Vu par…</span></button><button class="st-del" onclick="event.stopPropagation();stDelete()" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`
+                    : `${_stCBtn()}<input class="st-rep" placeholder="Répondre à ${escapeHTML(dn(g.uid, g.au))}…" onfocus="ST.paused=true" onblur="ST.paused=false" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter')stReply(this)"><span class="rxw"><div class="st-rxv">${['❤️', '😂', '🔥', '😮', '😢', '👏'].map(e => `<button onclick="event.stopPropagation();stReact('${e}',this);stRxToggle()">${e}</button>`).join('')}</div><button class="st-mode st-rxb" onclick="event.stopPropagation();stRxToggle()" aria-label="Réagir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 007 0M9 9.6h.01M15 9.6h.01"/></svg></button></span>`;
                 if (g.mine) _stSeenCount(s.id);
+                _stComRender();
                 md.firstChild.animate && md.firstChild.animate([{ opacity: 0, transform: 'scale(1.03)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' });
                 if (!g.mine && (_stShared(s)) && !ST.seen.has(s.id)) { ST.seen.add(s.id); _supabase.from('vues_messages').upsert([{ message_id: s.id, user_pseudo: currentUser }], { onConflict: 'message_id,user_pseudo', ignoreDuplicates: true }).then(() => {}); }
                 ST.dur = 5000; ST.el = 0; ST.last = performance.now();
                 const vid = md.querySelector('video');
                 if (vid) vid.onloadedmetadata = () => { ST.dur = Math.min(60, vid.duration || 5) * 1000; };
+                // Le chrono n'avance qu'une fois le média affiché (réseau lent = plus de story sautée)
+                ST.wait = false;
+                const _stGo = () => { if (!ST.wait) return; ST.wait = false; ST.last = performance.now(); };
+                const _im = md.querySelector('img');
+                if (_im && !_im.complete) { ST.wait = true; _im.onload = _im.onerror = _stGo; setTimeout(_stGo, 12000); }
+                else if (vid && vid.readyState < 3) { ST.wait = true; vid.onplaying = vid.oncanplay = vid.onerror = _stGo; setTimeout(_stGo, 12000); }
                 const tick = now => {
-                    if (!ST.paused) ST.el += now - ST.last; ST.last = now;
-                    if (vid) { if (ST.paused && !vid.paused) vid.pause(); else if (!ST.paused && vid.paused && vid.readyState > 2) vid.play().catch(() => {}); }
+                    if (!ST.paused && !ST.wait) ST.el += now - ST.last; ST.last = now;
+                    if (vid) { if ((ST.paused || ST.wait) && !vid.paused && !ST.wait) vid.pause(); else if (!ST.paused && vid.paused && vid.readyState > 2) vid.play().catch(() => {}); }
                     const p = Math.min(1, ST.el / ST.dur), bar = v.querySelectorAll('.st-bars i')[ST.i]; if (bar) bar.style.width = (p * 100) + '%';
                     if (p >= 1) { stNext(); return; }
                     ST.raf = requestAnimationFrame(tick);
@@ -4023,6 +4049,7 @@
                 sk.animate && sk.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.85)' }, { opacity: 1, transform: 'translate(-50%,-50%)' }], { duration: 420, delay: 120, easing: 'cubic-bezier(.34,1.4,.64,1)', fill: 'backwards' });
             }
             function _stLive(m) {
+                if (m && (m.message || '').startsWith('[PRIV_ID:STCOM]')) { if (String(m.auteur_id) !== String(currentUserId) && _stComPush(m)) { const v = document.getElementById('st-view'); if (v && v.classList.contains('on')) { _stComRender(); _stComSheetRefresh(); } } return; }
                 if (!m || !(m.message || '').startsWith('[PRIV_ID:STORY]') || String(m.auteur_id) === String(currentUserId)) return;
                 const s = _stParse(m); if (!s || !_stShared(s)) return;
                 const old = document.getElementById('st-toast'); if (old) old.remove();
@@ -4088,6 +4115,60 @@
                 const t = inp.value.trim(); if (!t) return; const g = ST.cur;
                 const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: getPrivateTag(currentUserId, g.uid) + _stRef() + t }]);
                 inp.value = ''; inp.blur(); showToast(error ? 'Envoi impossible' : 'Réponse envoyée');
+            }
+            ST.cv = (function () { try { return localStorage.getItem('st_cv') || 'none'; } catch (e) { return 'none'; } })();
+            ST.pub = false; ST.coms = {};
+            function _stComPush(r) {
+                try {
+                    const d = JSON.parse(decodeURIComponent(r.message.slice(16))); if (!d || !d.s || !d.t) return false;
+                    const a = ST.coms[d.s] = ST.coms[d.s] || []; if (a.some(x => String(x.id) === String(r.id))) return false;
+                    a.push({ id: r.id, uid: String(r.auteur_id), au: r.auteur, t: d.t, at: r.created_at }); return true;
+                } catch (e) { return false; }
+            }
+            function _stComFace(uid, au) { const uc = userColor(au), ini = (Array.from((au || '?').trim())[0] || '?').toUpperCase(); return avatarMap[uid] ? `<img src="${escapeHTML(avatarMap[uid])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML(ini)}</span>`; }
+            function stRxToggle() {
+                const c = document.querySelector('#st-view .st-rxv'), b = document.querySelector('#st-view .st-rxb'); if (!c) return;
+                const on = !c.classList.contains('on'); c.classList.toggle('on', on); if (b) b.classList.toggle('on', on);
+            }
+            function _stCBtn() {
+                const sid = ST.cur && ST.cur.items[ST.i] && ST.cur.items[ST.i].id, n = ((ST.coms && ST.coms[sid]) || []).length;
+                return `<button class="st-mode" onclick="event.stopPropagation();stComSheet()" aria-label="Commentaires"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg><i class="n"${n ? '' : ' style="display:none"'}>${n > 99 ? '99+' : n}</i></button>`;
+            }
+            function _stCBtnUpd() { const b = document.querySelector('#st-view .st-mode .n'); if (!b) return; const sid = ST.cur.items[ST.i].id, n = ((ST.coms && ST.coms[sid]) || []).length; b.textContent = n > 99 ? '99+' : n; b.style.display = n ? '' : 'none'; }
+            function _stComRender() {
+                const v = document.getElementById('st-view'); if (!v || !ST.cur) return; _stCBtnUpd();
+                let c = v.querySelector('.st-cm'); if (c) c.remove();
+                if ((ST.cv || 'none') === 'none') return;
+                const s = ST.cur.items[ST.i]; if (!s) return;
+                const L = (ST.coms && ST.coms[s.id]) || []; if (!L.length) return;
+                const cv = ST.cv || 'float';
+                const bub = (x, o) => `<div class="st-cb" style="${o != null ? 'opacity:' + o : ''}"><span class="a">${_stComFace(x.uid, x.au)}</span><div class="b"><b>${escapeHTML(dn(x.uid, x.au))}</b>${escapeHTML(x.t)}</div></div>`;
+                let h = '';
+                if (cv === 'float') { const last = L.slice(-3); h = last.map((x, i) => bub(x, [.55, .8, 1][3 - last.length + i])).join(''); }
+                else if (cv === 'chips') h = L.slice(-4).map(x => bub(x)).join('');
+                else if (cv === 'card') { const x = L[L.length - 1]; h = bub(x) + (L.length > 1 ? `<div class="more">Voir les ${L.length} commentaires</div>` : ''); }
+                else h = `<div class="pillc"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>${L.length} commentaire${L.length > 1 ? 's' : ''}</div>`;
+                c = document.createElement('div'); c.className = 'st-cm ' + cv; c.innerHTML = h;
+                c.addEventListener('pointerdown', e => e.stopPropagation()); c.addEventListener('pointerup', e => e.stopPropagation());
+                c.onclick = e => { e.stopPropagation(); stComSheet(); };
+                v.appendChild(c);
+            }
+            function _stComRows(L) { return L.length ? L.map(x => `<div class="st-cr"><span class="a">${_stComFace(x.uid, x.au)}</span><div class="t"><b>${escapeHTML(dn(x.uid, x.au))}<em>${_ago(x.at)}</em></b>${escapeHTML(x.t)}</div></div>`).join('') : '<p style="text-align:center;color:#94a3b8;padding:18px 0;font-size:14px">Aucun commentaire. Sois le premier.</p>'; }
+            function _stComSheetRefresh() { const l = document.querySelector('#st-sheet.on .st-cl'); if (!l || !ST.cur) return; const s = ST.cur.items[ST.i]; const L = (ST.coms && ST.coms[s.id]) || []; l.innerHTML = _stComRows(L); l.scrollTop = l.scrollHeight; const n = document.querySelector('#st-sheet.on h3 small'); if (n) n.textContent = L.length; }
+            function stComSheet() {
+                const s = ST.cur.items[ST.i], L = (ST.coms && ST.coms[s.id]) || []; ST.paused = true;
+                const sh = document.getElementById('st-sheet');
+                sh.innerHTML = `<div class="st-sh-box" onclick="event.stopPropagation()"><div class="fw-handle"></div><h3>Commentaires <small>${L.length}</small></h3><div class="st-sh-list st-cl">${_stComRows(L)}</div><div class="st-cin"><input placeholder="Ajouter un commentaire public…" onkeydown="if(event.key==='Enter')stComSend(this.value,this)"><button aria-label="Envoyer" onclick="stComSend(this.previousElementSibling.value,this.previousElementSibling)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>`;
+                sh.classList.add('on'); sh.onclick = () => { sh.classList.remove('on'); ST.paused = false; };
+                const l = sh.querySelector('.st-cl'); l.scrollTop = l.scrollHeight;
+            }
+            async function stComSend(text, inp) {
+                const t = (text || '').trim().slice(0, 300); if (!t || !ST.cur) return; if (inp) inp.value = '';
+                const s = ST.cur.items[ST.i];
+                const { data, error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: '[PRIV_ID:STCOM]' + encodeURIComponent(JSON.stringify({ s: s.id, t })) }]).select('id');
+                if (error) { showToast('Envoi impossible'); return; }
+                _stComPush({ id: (data && data[0] && data[0].id) || ('l' + Date.now()), auteur_id: currentUserId, auteur: currentUser, message: '[PRIV_ID:STCOM]' + encodeURIComponent(JSON.stringify({ s: s.id, t })), created_at: new Date().toISOString() });
+                _stComRender(); _stComSheetRefresh();
             }
             function stCreate() { let f = document.getElementById('st-file'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'st-file'; f.accept = 'image/*,video/*'; f.style.display = 'none'; f.onchange = () => { if (f.files[0]) stCompose(f.files[0]); f.value = ''; }; document.body.appendChild(f); } f.click(); }
             async function stCompose(file, multi) {
@@ -4267,7 +4348,7 @@
                     let y0 = null, t0 = 0;
                     v.addEventListener('contextmenu', e => e.preventDefault());
                     v.addEventListener('dragstart', e => e.preventDefault());
-                    v.addEventListener('pointerdown', e => { if (e.target.closest('.st-foot,.st-x,.st-aud,#st-sheet')) return; y0 = e.clientY; t0 = Date.now(); ST.paused = true; });
+                    v.addEventListener('pointerdown', e => { if (e.target.closest('.st-foot,.st-x,.st-aud,#st-sheet,.st-cm')) return; y0 = e.clientY; t0 = Date.now(); ST.paused = true; });
                     v.addEventListener('pointerup', e => {
                         if (y0 === null) return; const dy = e.clientY - y0, long = Date.now() - t0 > 260; y0 = null; ST.paused = false;
                         if (dy > 90) { stClose(); return; } if (long) return;
