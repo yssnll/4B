@@ -2524,13 +2524,21 @@
                 const key = q.toLowerCase();
                 if (_gifCache[key] && !more) return _gifCache[key];
                 const off = more ? (_gifOff[key] || 0) : 0;
-                const r = await fetch(`https://api.giphy.com/v1/gifs/${q ? 'search' : 'trending'}?api_key=${GIPHY_API_KEY}&limit=50&offset=${off}&rating=pg-13&lang=fr${q ? '&q=' + encodeURIComponent(q) : ''}`);
-                const j = await r.json();
-                if (!r.ok || !j.data) throw new Error(r.status);
+                const LK = 'gifc_' + (key || '_trend');
+                if (!more) { try { const c = JSON.parse(localStorage.getItem(LK) || 'null'); if (c && Date.now() - c.t < 6 * 36e5 && c.l && c.l.length) { _gifCache[key] = c.l; _gifOff[key] = c.l.length; return c.l; } } catch (e) {} }
+                const CK = 'gifcache_' + (key || '_trend').slice(0, 60);
+                const shared = async () => { try { const { data } = await _supabase.from('config').select('value').eq('key', CK).maybeSingle(); const c = data && data.value ? JSON.parse(data.value) : null; return c && c.l && c.l.length ? c : null; } catch (e) { return null; } };
+                if (!more) { const c = await shared(); if (c && Date.now() - c.t < 6 * 36e5) { _gifCache[key] = c.l; _gifOff[key] = c.l.length; try { localStorage.setItem(LK, JSON.stringify(c)); } catch (e) {} return c.l; } }
+                let r, j; try { r = await fetch(`https://api.giphy.com/v1/gifs/${q ? 'search' : 'trending'}?api_key=${GIPHY_API_KEY}&limit=50&offset=${off}&rating=pg-13&lang=fr${q ? '&q=' + encodeURIComponent(q) : ''}`); j = await r.json(); } catch (e) { r = { ok: false, status: 0 }; }
+                if (!r.ok || !j || !j.data) {
+                    if (!more) { const c = await shared(); if (c) { _gifCache[key] = c.l; _gifOff[key] = c.l.length; return c.l; } try { const c2 = JSON.parse(localStorage.getItem(LK) || 'null'); if (c2 && c2.l) { _gifCache[key] = c2.l; return c2.l; } } catch (e) {} }
+                    throw new Error(r.status);
+                }
                 const add = j.data.map(g => ({ url: (g.images.downsized || g.images.original).url, preview: (g.images.fixed_width_downsampled || g.images.fixed_width || g.images.original).url }));
                 _gifOff[key] = off + j.data.length;
                 const seen = new Set((_gifCache[key] || []).map(g => g.url));
                 _gifCache[key] = (_gifCache[key] || []).concat(add.filter(g => !seen.has(g.url)));
+                if (!more) { const c = { t: Date.now(), l: _gifCache[key].slice(0, 50) }; try { localStorage.setItem(LK, JSON.stringify(c)); } catch (e) {} try { _supabase.from('config').upsert({ key: CK, value: JSON.stringify(c) }).then(() => {}, () => {}); } catch (e) {} }
                 return _gifCache[key];
             }
             let _gifMoreBusy = false;
