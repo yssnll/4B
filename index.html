@@ -1615,6 +1615,7 @@
                     <div class="st-t st-out" onclick="logout()"><span class="st-ic" style="background:#ff3b30"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8M7 6.5a8 8 0 1 0 10 0"/></svg></span>Déconnexion</div>
                 </div>
                 <label class="rt-row st-anim"><span style="display:flex;align-items:center;gap:8px"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Animations</span><input type="checkbox" id="rm-sw" checked onchange="toggleRM(this.checked)"></label>
+                <button id="st-pprst" onclick="resetAllPP()" class="st-close" style="display:none;margin-bottom:8px">Remettre toutes les photos de profil par défaut</button>
                 <button id="st-sbdiag" onclick="sbDiag()" class="st-close" style="display:none;margin-bottom:8px">Diagnostic des serveurs</button>
                 <button id="st-sbsync" onclick="sbSyncAll()" class="st-close" style="display:none;margin-bottom:8px">Synchroniser les serveurs de secours</button>
                 <button onclick="_hide('settings-modal')" class="st-close">Fermer</button>
@@ -1919,6 +1920,27 @@
                 if (!silent || ok || ko) showToast('Photos de profil : ' + ok + ' réparée(s)' + (ko ? ' · ' + ko + ' impossible(s)' : ''));
             }
             setTimeout(() => { try { if (_isAdm() && !sessionStorage.getItem('av_fix')) { sessionStorage.setItem('av_fix', '1'); sbFixAvatars(true); } } catch (e) {} }, 6000);
+            async function resetAllPP() {
+                if (currentUser !== 'Yassine El') return;
+                const [{ data: us }, { data: av }] = await Promise.all([_supabase.from('utilisateurs').select('id,pseudo').order('pseudo'), _supabase.from('config').select('key').like('key', 'avatar_%')]);
+                const has = new Set((av || []).map(r => r.key.slice(7)));
+                const bg = document.createElement('div'); bg.className = 'ui-dlg-bg';
+                bg.innerHTML = `<div class="ui-dlg"><h3>Photos de profil par défaut</h3><p>Coche les personnes qui GARDENT leur photo. Les autres reviennent à la lettre de leur prénom.</p><div style="max-height:46vh;overflow:auto;margin-bottom:12px">${(us || []).map(u => `<label style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #eef2f7;font-size:14px;font-weight:700;color:#0f172a"><input type="checkbox" value="${escapeHTML(String(u.id))}" style="width:18px;height:18px">${escapeHTML(dn(u.id, u.pseudo))}<span style="margin-left:auto;font-size:11px;font-weight:600;color:#94a3b8">${has.has(String(u.id)) ? 'a une photo' : 'déjà par défaut'}</span></label>`).join('')}</div><div class="row"><button class="cancel">Annuler</button><button class="go danger">Remettre par défaut</button></div></div>`;
+                document.body.appendChild(bg);
+                const close = () => _fadeRemove(bg);
+                bg.querySelector('.cancel').onclick = close;
+                bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
+                bg.querySelector('.go').onclick = async () => {
+                    const keep = new Set([...bg.querySelectorAll('input:checked')].map(x => x.value));
+                    const del = [...has].filter(id => !keep.has(id)).map(id => 'avatar_' + id);
+                    close();
+                    if (!del.length) { showToast('Rien à changer'); return; }
+                    const { error } = await _supabase.from('config').delete().in('key', del);
+                    if (error) { showToast('Erreur : ' + error.message); return; }
+                    try { await loadAvatars(true); refreshHeaderAvatar(); loadGlobalComments(); } catch (e) {}
+                    showToast(del.length + ' photo(s) remise(s) par défaut');
+                };
+            }
             async function sbDiag() {
                 const cl = (_supabase && _supabase._cl) || [_supabase], act = _supabase && _supabase._act ? _supabase._act() : 0;
                 const T = [['utilisateurs', c => c.from('utilisateurs').select('id').limit(1)], ['commentaires', c => c.from('commentaires').select('id').limit(1)], ['vues_messages', c => c.from('vues_messages').select('id').limit(1)], ['config', c => c.from('config').select('key').limit(1)], ['mutes', c => c.from('mutes').select('id').limit(1)], ['stockage', c => c.storage.from('chat-attachments').list('', { limit: 1 })]];
@@ -2924,7 +2946,7 @@
                 const lm=document.getElementById('chat-list-modal'); if(lm && !lm.classList.contains('hidden')) openChatList();
                 if(currentChatType==='private' && String(assistanceTargetId)===String(id)){ const t=document.getElementById('chat-title'); if(t){ const dot=t.querySelector('.presence-dot'); const nmEl=t.querySelector('.ct-nm'); if(nmEl){ nmEl.textContent=dn(id,pseudo); nmEl.style.color=ncol(id,''); } else { t.innerHTML=`<span style="color:${ncol(id,'')}">${escapeHTML(dn(id,pseudo))}</span>`+' '+(dot?dot.outerHTML:''); } } }
             }
-            function openSettings() { fillSettingsHeader(); { const sb = document.getElementById('st-sbsync'); if (sb) sb.style.display = (_isAdm() && SB_EXTRA.length) ? '' : 'none'; const sd = document.getElementById('st-sbdiag'); if (sd) sd.style.display = _isAdm() ? '' : 'none'; } document.getElementById('settings-modal').classList.remove('hidden'); }
+            function openSettings() { fillSettingsHeader(); { const sb = document.getElementById('st-sbsync'); if (sb) sb.style.display = (_isAdm() && SB_EXTRA.length) ? '' : 'none'; const sd = document.getElementById('st-sbdiag'); if (sd) sd.style.display = _isAdm() ? '' : 'none'; const pr = document.getElementById('st-pprst'); if (pr) pr.style.display = currentUser === 'Yassine El' ? '' : 'none'; } document.getElementById('settings-modal').classList.remove('hidden'); }
 
             async function setTheme(key) {
                 const t = themes[key];
