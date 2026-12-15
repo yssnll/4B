@@ -5216,7 +5216,7 @@
                 if (!msgs) return;
                 try {
                     const _ids = msgs.map(m => m.id), _vm = {};
-                    for (let k = 0; k < _ids.length; k += 300) { const { data: vv } = await _supabase.from('vues_messages').select('message_id,user_pseudo').in('message_id', _ids.slice(k, k + 300)); (vv || []).forEach(v => { (_vm[v.message_id] = _vm[v.message_id] || []).push({ user_pseudo: v.user_pseudo }); }); }
+                    for (let k = 0; k < _ids.length; k += 60) { try { const { data: vv, error: ve } = await _supabase.from('vues_messages').select('message_id,user_pseudo').in('message_id', _ids.slice(k, k + 60)); if (ve) console.warn('[vues]', ve.message); (vv || []).forEach(v => { (_vm[v.message_id] = _vm[v.message_id] || []).push({ user_pseudo: v.user_pseudo }); }); } catch (e) { console.warn('[vues]', e.message); } }
                     const _ur = {}; (allUsers || []).forEach(u => { _ur[String(u.id)] = u.show_read_receipts; });
                     msgs.forEach(m => { m.vues_messages = _vm[m.id] || []; m.utilisateurs = { show_read_receipts: _ur[String(m.auteur_id)] }; });
                 } catch (e) {}
