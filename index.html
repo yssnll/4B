@@ -4615,12 +4615,16 @@
                     const txt = ta.value.trim(); if (!txt) { ta.focus(); showToast('Écris quelque chose'); return; }
                     const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
                     const g = x.createLinearGradient(0, 0, W, H); ST_BG[bgI].forEach((col, i, a) => g.addColorStop(a.length > 1 ? i / (a.length - 1) : 0, col)); x.fillStyle = g; x.fillRect(0, 0, W, H);
-                    const n = txt.length, sz = n < 40 ? 110 : n < 100 ? 86 : n < 180 ? 68 : 56;
+                    const n = txt.length; let sz = n < 40 ? 110 : n < 100 ? 86 : n < 180 ? 68 : 56;
                     try { await document.fonts.ready; } catch (e) {}
-                    x.font = ST_FONT[fI][1].replace('{s}', sz); x.fillStyle = light() ? '#111' : '#fff'; x.textAlign = al; x.textBaseline = 'middle';
+                    x.fillStyle = light() ? '#111' : '#fff'; x.textAlign = al; x.textBaseline = 'middle';
                     if (!light()) { x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 18; x.shadowOffsetY = 4; }
-                    const maxW = W - 160, lines = [];
-                    txt.split('\n').forEach(par => { let l = ''; par.split(' ').forEach(w => { const t = l ? l + ' ' + w : w; if (x.measureText(t).width > maxW && l) { lines.push(l); l = w; } else l = t; }); lines.push(l); });
+                    const maxW = W - 160, maxH = H - 320;
+                    const wrap = size => { x.font = ST_FONT[fI][1].replace('{s}', size); const ls = []; txt.split('\n').forEach(par => { if (par === '') { ls.push(''); return; } let l = ''; par.split(' ').forEach(w => { let t = l ? l + ' ' + w : w; if (x.measureText(t).width > maxW && l) { ls.push(l); l = w; } else l = t; }); ls.push(l); }); return ls; };
+                    const widest = () => { let m = 0; lines.forEach(l => { const w = x.measureText(l).width; if (w > m) m = w; }); return m; };
+                    let lines = wrap(sz);
+                    while (sz > 20 && (lines.length * sz * 1.28 > maxH || widest() > maxW)) { sz -= 4; lines = wrap(sz); }
+                    x.font = ST_FONT[fI][1].replace('{s}', sz);
                     const lh = sz * 1.28, y0 = H / 2 - (lines.length - 1) * lh / 2, xx = al === 'center' ? W / 2 : al === 'left' ? 80 : W - 80;
                     lines.forEach((l, i) => x.fillText(l, xx, y0 + i * lh));
                     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
