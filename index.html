@@ -1153,8 +1153,8 @@
             .st-seen,.st-del{display:flex;align-items:center;gap:7px;color:#fff;background:rgba(255,255,255,.16);border-radius:99px;padding:10px 16px;font-weight:700;font-size:14px}
             .st-del{padding:10px 12px}
             .st-yt-f{width:100%;height:100%;border:0;background:#000;display:block}
-            .st-cdel{background:none;border:0;color:#94a3b8;cursor:pointer;padding:2px 4px;margin-left:4px;vertical-align:middle;border-radius:6px}
-            .st-cdel:hover{color:#dc2626;background:rgba(220,38,38,.08)}
+            .st-cdel{flex:none;align-self:flex-start;margin-top:4px;background:none;border:0;color:#cbd5e1;cursor:pointer;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:color .15s,background .15s}
+            .st-cdel:hover,.st-cdel:active{color:#dc2626;background:rgba(220,38,38,.1)}
             #st-sheet{z-index:30;position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center}#st-sheet.on{display:flex}
             .st-sh-box{width:min(440px,100%);max-height:60vh;background:#fff;border-radius:24px 24px 0 0;padding:6px 16px 20px;animation:stUp .38s cubic-bezier(.32,.72,0,1)}
             @keyframes stUp{from{transform:translateY(100%)}to{transform:none}}
@@ -1637,7 +1637,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 00h45</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 01h00</div></div>
                 </div>
             </div>
         </div>
@@ -4448,7 +4448,7 @@
                 const root = x => { let c = x, g = 0; while (c.r && g++ < 6) { const p = L.find(y => String(y.id) === String(c.r)); if (!p) break; c = p; } return c; };
                 const top = L.filter(x => root(x) === x), ord = [];
                 top.forEach(x => { ord.push(x); L.filter(y => y !== x && root(y) === x).forEach(y => ord.push(y)); });
-                return ord.map(x => { const isR = root(x) !== x; const ok = typeof x.id !== 'string' || !String(x.id).startsWith('l'); const _p = x.r ? L.find(y => String(y.id) === String(x.r)) : null; const rnS = (_p ? dn(_p.uid, _p.au) : x.ru ? dn(x.ru, x.rn) : x.rn); const canDel = (String(x.uid) === String(currentUserId) || currentUser === 'Yassine El') && ok; return `<div class="st-cr${isR ? ' rp' : ''}"><span class="a">${_stComFace(x.uid, x.au)}</span><div class="t"><b>${escapeHTML(dn(x.uid, x.au))}<em>${_ago(x.at)}</em></b>${isR && x.rn ? `<span class="to">@${escapeHTML(rnS)}</span> ` : ''}${escapeHTML(x.t)}${ok ? `<button class="rb" onclick="stComReply('${x.id}','${escapeHTML(dn(x.uid, x.au)).replace(/'/g, '&#39;')}','${escapeHTML(String(x.uid)).replace(/'/g, '&#39;')}')">Répondre</button>` : ''}${canDel ? `<button class="st-cdel" onclick="event.stopPropagation();stComDelete('${x.id}')" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}</div></div>`; }).join('');
+                return ord.map(x => { const isR = root(x) !== x; const ok = typeof x.id !== 'string' || !String(x.id).startsWith('l'); const _p = x.r ? L.find(y => String(y.id) === String(x.r)) : null; const rnS = (_p ? dn(_p.uid, _p.au) : x.ru ? dn(x.ru, x.rn) : x.rn); const canDel = (String(x.uid) === String(currentUserId) || currentUser === 'Yassine El') && ok; return `<div class="st-cr${isR ? ' rp' : ''}"><span class="a">${_stComFace(x.uid, x.au)}</span><div class="t"><b>${escapeHTML(dn(x.uid, x.au))}<em>${_ago(x.at)}</em></b>${isR && x.rn ? `<span class="to">@${escapeHTML(rnS)}</span> ` : ''}${escapeHTML(x.t)}${ok ? `<button class="rb" onclick="stComReply('${x.id}','${escapeHTML(dn(x.uid, x.au)).replace(/'/g, '&#39;')}','${escapeHTML(String(x.uid)).replace(/'/g, '&#39;')}')">Répondre</button>` : ''}</div>${canDel ? `<button class="st-cdel" onclick="event.stopPropagation();stComDelete('${x.id}')" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}</div>`; }).join('');
             }
             async function stComDelete(id) {
                 const s = ST.cur && ST.cur.items[ST.i]; if (!s) return;
