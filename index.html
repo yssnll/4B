@@ -4405,14 +4405,14 @@
                 setTimeout(stComSheet, 450);
             }
             let _stRep = null;
-            function stComReply(id, name) { const b0 = document.querySelector('#st-sheet .st-cin'); if (id == null) { _stRep = null; const c0 = document.querySelector('#st-sheet .st-rpl'); if (c0) c0.remove(); return; } _stRep = { id, name }; const b = document.querySelector('#st-sheet .st-cin'); if (!b) return; let c = b.parentNode.querySelector('.st-rpl'); if (!c) { c = document.createElement('div'); c.className = 'st-rpl'; b.before(c); } c.innerHTML = `<span>Réponse à <b>${escapeHTML(name)}</b></span><button aria-label="Annuler" onclick="stComReply(null)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; const i = b.querySelector('input'); if (i) i.focus(); }
+            function stComReply(id, name, uid) { const b0 = document.querySelector('#st-sheet .st-cin'); if (id == null) { _stRep = null; const c0 = document.querySelector('#st-sheet .st-rpl'); if (c0) c0.remove(); return; } _stRep = { id, name, uid }; const b = document.querySelector('#st-sheet .st-cin'); if (!b) return; let c = b.parentNode.querySelector('.st-rpl'); if (!c) { c = document.createElement('div'); c.className = 'st-rpl'; b.before(c); } c.innerHTML = `<span>Réponse à <b>${escapeHTML(name)}</b></span><button aria-label="Annuler" onclick="stComReply(null)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; const i = b.querySelector('input'); if (i) i.focus(); }
             ST.cv = (function () { try { return localStorage.getItem('st_cv') || 'none'; } catch (e) { return 'none'; } })();
             ST.pub = false; ST.coms = {};
             function _stComPush(r) {
                 try {
                     const d = JSON.parse(decodeURIComponent(r.message.slice(15))); if (!d || !d.s || !d.t) return false;
                     const a = ST.coms[d.s] = ST.coms[d.s] || []; if (a.some(x => String(x.id) === String(r.id))) return false;
-                    a.push({ id: r.id, uid: String(r.auteur_id), au: r.auteur, t: d.t, at: r.created_at, r: d.r || null, rn: d.rn || '' }); return true;
+                    a.push({ id: r.id, uid: String(r.auteur_id), au: r.auteur, t: d.t, at: r.created_at, r: d.r || null, rn: d.rn || '', ru: d.ru || null }); return true;
                 } catch (e) { return false; }
             }
             function _stComFace(uid, au) { const uc = userColor(au), ini = (Array.from((au || '?').trim())[0] || '?').toUpperCase(); return avatarMap[uid] ? `<img src="${escapeHTML(avatarMap[uid])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML(ini)}</span>`; }
@@ -4448,7 +4448,7 @@
                 const root = x => { let c = x, g = 0; while (c.r && g++ < 6) { const p = L.find(y => String(y.id) === String(c.r)); if (!p) break; c = p; } return c; };
                 const top = L.filter(x => root(x) === x), ord = [];
                 top.forEach(x => { ord.push(x); L.filter(y => y !== x && root(y) === x).forEach(y => ord.push(y)); });
-                return ord.map(x => { const isR = root(x) !== x; const ok = typeof x.id !== 'string' || !String(x.id).startsWith('l'); const _p = x.r ? L.find(y => String(y.id) === String(x.r)) : null; const rnS = (_p ? dn(_p.uid, x.rn) : x.rn); const canDel = (String(x.uid) === String(currentUserId) || currentUser === 'Yassine El') && ok; return `<div class="st-cr${isR ? ' rp' : ''}"><span class="a">${_stComFace(x.uid, x.au)}</span><div class="t"><b>${escapeHTML(dn(x.uid, x.au))}<em>${_ago(x.at)}</em></b>${isR && x.rn ? `<span class="to">@${escapeHTML(rnS)}</span> ` : ''}${escapeHTML(x.t)}${ok ? `<button class="rb" onclick="stComReply('${x.id}','${escapeHTML(dn(x.uid, x.au)).replace(/'/g, '&#39;')}')">Répondre</button>` : ''}${canDel ? `<button class="st-cdel" onclick="event.stopPropagation();stComDelete('${x.id}')" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}</div></div>`; }).join('');
+                return ord.map(x => { const isR = root(x) !== x; const ok = typeof x.id !== 'string' || !String(x.id).startsWith('l'); const _p = x.r ? L.find(y => String(y.id) === String(x.r)) : null; const rnS = (x.ru ? dn(x.ru, x.rn) : _p ? dn(_p.uid, x.rn) : x.rn); const canDel = (String(x.uid) === String(currentUserId) || currentUser === 'Yassine El') && ok; return `<div class="st-cr${isR ? ' rp' : ''}"><span class="a">${_stComFace(x.uid, x.au)}</span><div class="t"><b>${escapeHTML(dn(x.uid, x.au))}<em>${_ago(x.at)}</em></b>${isR && x.rn ? `<span class="to">@${escapeHTML(rnS)}</span> ` : ''}${escapeHTML(x.t)}${ok ? `<button class="rb" onclick="stComReply('${x.id}','${escapeHTML(dn(x.uid, x.au)).replace(/'/g, '&#39;')}','${escapeHTML(String(x.uid)).replace(/'/g, '&#39;')}')">Répondre</button>` : ''}${canDel ? `<button class="st-cdel" onclick="event.stopPropagation();stComDelete('${x.id}')" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}</div></div>`; }).join('');
             }
             async function stComDelete(id) {
                 const s = ST.cur && ST.cur.items[ST.i]; if (!s) return;
@@ -4473,7 +4473,7 @@
             async function stComSend(text, inp) {
                 const t = (text || '').trim().slice(0, 300); if (!t || !ST.cur) return; if (inp) inp.value = '';
                 const s = ST.cur.items[ST.i], rp = _stRep; _stRep = null; const rc = document.querySelector('#st-sheet .st-rpl'); if (rc) rc.remove();
-                const d = { s: s.id, t }; if (rp) { d.r = rp.id; d.rn = rp.name; }
+                const d = { s: s.id, t }; if (rp) { d.r = rp.id; d.rn = rp.name; if (rp.uid != null) d.ru = String(rp.uid); }
                 const msg = '[PRIV_ID:STCOM]' + encodeURIComponent(JSON.stringify(d));
                 const { data, error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: msg }]).select('id');
                 if (error) { showToast('Envoi impossible'); return; }
