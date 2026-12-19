@@ -1152,6 +1152,9 @@
             .st-rep{flex:1;max-width:560px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.55);border-radius:99px;padding:12px 18px;color:#fff;outline:none;font-size:15px}.st-rep::placeholder{color:rgba(255,255,255,.8)}
             .st-seen,.st-del{display:flex;align-items:center;gap:7px;color:#fff;background:rgba(255,255,255,.16);border-radius:99px;padding:10px 16px;font-weight:700;font-size:14px}
             .st-del{padding:10px 12px}
+            .st-yt-f{width:100%;height:100%;border:0;background:#000;display:block}
+            .st-cdel{background:none;border:0;color:#94a3b8;cursor:pointer;padding:2px 4px;margin-left:4px;vertical-align:middle;border-radius:6px}
+            .st-cdel:hover{color:#dc2626;background:rgba(220,38,38,.08)}
             #st-sheet{z-index:30;position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center}#st-sheet.on{display:flex}
             .st-sh-box{width:min(440px,100%);max-height:60vh;background:#fff;border-radius:24px 24px 0 0;padding:6px 16px 20px;animation:stUp .38s cubic-bezier(.32,.72,0,1)}
             @keyframes stUp{from{transform:translateY(100%)}to{transform:none}}
@@ -3203,32 +3206,43 @@
             function setupMessageListener() {
                 // Realtime : déclenche immédiatement à chaque INSERT dans commentaires
                 _supabase.channel('notif-realtime')
-                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'commentaires' }, async (payload) => {
+                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'commentaires' }, (payload) => {
                         if (!currentUser || document.getElementById('mute-screen').style.display === 'flex') return;
                         try { _stLive(payload && payload.new); } catch (e) {}
                         maybeNotifBanner(payload && payload.new);
-                        // Rafraîchir l'affichage sans marquer comme vu (markSeen=false)
-                        // Chat ouvert et page visible : les messages affichés sont lus → ils quittent la cloche
-                        if (!document.getElementById('chat-modal').classList.contains('hidden')) {
-                            await loadGlobalComments(null, !document.hidden);
-                        }
-                        await checkNewMessages();
+                        if (!document.getElementById('chat-modal').classList.contains('hidden')) _scheduleReload(!document.hidden, 250);
+                        _scheduleCheck();
                     })
-                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'vues_messages' }, async () => {
-                        if (!currentUser || document.getElementById('chat-modal').classList.contains('hidden')) return;
-                        await loadGlobalComments(null, false);
+                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'vues_messages' }, () => {
+                        if (!currentUser || document.getElementById('chat-modal').classList.contains('hidden') || document.hidden) return;
+                        _scheduleReload(false, 1200);
                     })
                     .subscribe();
 
                 document.addEventListener('visibilitychange', () => { if (!document.hidden && currentUser) checkNewMessages(); });
                 // Polling de secours toutes les 15s (si websocket coupé)
                 setInterval(async () => {
+                    if (document.hidden) return;
                     if (currentUser && document.getElementById('mute-screen').style.display !== 'flex') {
                         await checkNewMessages();
                     }
-                }, 15000);
+                }, 20000);
             }
 
+            let _reloadT = null, _reloadSeen = false, _checkT = null;
+            function _scheduleReload(markSeen, delay) {
+                if (markSeen) _reloadSeen = true;
+                if (_reloadT) return;
+                _reloadT = setTimeout(async () => {
+                    _reloadT = null; const ms = _reloadSeen; _reloadSeen = false;
+                    if (document.getElementById('chat-modal').classList.contains('hidden')) return;
+                    try { await loadGlobalComments(null, ms && !document.hidden); } catch (e) {}
+                }, delay || 300);
+            }
+            function _scheduleCheck() {
+                if (_checkT) return;
+                _checkT = setTimeout(async () => { _checkT = null; try { await checkNewMessages(); } catch (e) {} }, 400);
+            }
             let _tyLast = 0, _tyT = null;
             function handleTyping() {
                 if (!typingChannel) return;
@@ -4238,15 +4252,15 @@
                 if (s.p || s.k) { sk = document.createElement('div'); sk.className = 'st-stk'; v.appendChild(sk); _stSticker(sk, s, g); }
                 const md = v.querySelector('.st-media'), bg = v.querySelector('.st-bg');
                 bg.style.backgroundImage = s.t === 'img' ? `url("${s.u}")` : 'none';
-                md.innerHTML = s.t === 'vid' ? `<video src="${escapeHTML(s.u)}" playsinline autoplay preload="auto" disablepictureinpicture controlslist="nodownload"></video>` : `<img src="${escapeHTML(s.u)}" alt="" draggable="false">`;
+                md.innerHTML = s.t === 'vid' ? `<video src="${escapeHTML(s.u)}" playsinline autoplay preload="auto" disablepictureinpicture controlslist="nodownload"></video>` : s.t === 'yt' ? `<iframe class="st-yt-f" src="https://www.youtube.com/embed/${encodeURIComponent(s.u)}?autoplay=1&playsinline=1&rel=0&controls=0&modestbranding=1&loop=1&playlist=${encodeURIComponent(s.u)}" allow="autoplay; encrypted-media" allowfullscreen frameborder="0"></iframe>` : `<img src="${escapeHTML(s.u)}" alt="" draggable="false">`;
                 const foot = v.querySelector('.st-foot');
                 foot.innerHTML = g.mine ? `${_stCBtn()}<button class="st-seen" onclick="event.stopPropagation();stSeenBy()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="st-seen-n">Vu par…</span></button><button class="st-del" onclick="event.stopPropagation();stDelete()" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`
-                    : `${_stCBtn()}<input class="st-rep" placeholder="Répondre à ${escapeHTML(dn(g.uid, g.au))}…" onfocus="ST.paused=true" onblur="ST.paused=false" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter')stReply(this)"><span class="rxw"><div class="st-rxv">${['❤️', '😂', '🔥', '😮', '😢', '👏'].map(e => `<button onclick="event.stopPropagation();stReact('${e}',this);stRxToggle()">${e}</button>`).join('')}</div><button class="st-mode st-rxb" onclick="event.stopPropagation();stRxToggle()" aria-label="Réagir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 007 0M9 9.6h.01M15 9.6h.01"/></svg></button></span>`;
+                    : `${_stCBtn()}${currentUser === 'Yassine El' ? `<button class="st-del" onclick="event.stopPropagation();stDelete()" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2m2 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7"/></svg></button>` : ''}<input class="st-rep" placeholder="Répondre à ${escapeHTML(dn(g.uid, g.au))}…" onfocus="ST.paused=true" onblur="ST.paused=false" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter')stReply(this)"><span class="rxw"><div class="st-rxv">${['❤️', '😂', '🔥', '😮', '😢', '👏'].map(e => `<button onclick="event.stopPropagation();stReact('${e}',this);stRxToggle()">${e}</button>`).join('')}</div><button class="st-mode st-rxb" onclick="event.stopPropagation();stRxToggle()" aria-label="Réagir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 007 0M9 9.6h.01M15 9.6h.01"/></svg></button></span>`;
                 if (g.mine) _stSeenCount(s.id);
                 _stComRender();
                 md.firstChild.animate && md.firstChild.animate([{ opacity: 0, transform: 'scale(1.03)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' });
                 if (!g.mine && (_stShared(s)) && !ST.seen.has(s.id)) { ST.seen.add(s.id); _supabase.from('vues_messages').upsert([{ message_id: s.id, user_pseudo: currentUser }], { onConflict: 'message_id,user_pseudo', ignoreDuplicates: true }).then(() => {}); }
-                ST.dur = 12000; ST.el = 0; ST.last = performance.now();
+                ST.dur = s.t === 'yt' ? 600000 : 12000; ST.el = 0; ST.last = performance.now();
                 const vid = md.querySelector('video');
                 if (vid) vid.onloadedmetadata = () => { ST.dur = Math.min(60, vid.duration || 5) * 1000; };
                 // Le chrono n'avance qu'une fois le média affiché (réseau lent = plus de story sautée)
@@ -4434,7 +4448,18 @@
                 const root = x => { let c = x, g = 0; while (c.r && g++ < 6) { const p = L.find(y => String(y.id) === String(c.r)); if (!p) break; c = p; } return c; };
                 const top = L.filter(x => root(x) === x), ord = [];
                 top.forEach(x => { ord.push(x); L.filter(y => y !== x && root(y) === x).forEach(y => ord.push(y)); });
-                return ord.map(x => { const isR = root(x) !== x; const ok = typeof x.id !== 'string' || !String(x.id).startsWith('l'); return `<div class="st-cr${isR ? ' rp' : ''}"><span class="a">${_stComFace(x.uid, x.au)}</span><div class="t"><b>${escapeHTML(dn(x.uid, x.au))}<em>${_ago(x.at)}</em></b>${isR && x.rn ? `<span class="to">@${escapeHTML(x.rn)}</span> ` : ''}${escapeHTML(x.t)}${ok ? `<button class="rb" onclick="stComReply('${x.id}','${escapeHTML(dn(x.uid, x.au)).replace(/'/g, '&#39;')}')">Répondre</button>` : ''}</div></div>`; }).join('');
+                return ord.map(x => { const isR = root(x) !== x; const ok = typeof x.id !== 'string' || !String(x.id).startsWith('l'); const _p = x.r ? L.find(y => String(y.id) === String(x.r)) : null; const rnS = (_p ? dn(_p.uid, x.rn) : x.rn); const canDel = (String(x.uid) === String(currentUserId) || currentUser === 'Yassine El') && ok; return `<div class="st-cr${isR ? ' rp' : ''}"><span class="a">${_stComFace(x.uid, x.au)}</span><div class="t"><b>${escapeHTML(dn(x.uid, x.au))}<em>${_ago(x.at)}</em></b>${isR && x.rn ? `<span class="to">@${escapeHTML(rnS)}</span> ` : ''}${escapeHTML(x.t)}${ok ? `<button class="rb" onclick="stComReply('${x.id}','${escapeHTML(dn(x.uid, x.au)).replace(/'/g, '&#39;')}')">Répondre</button>` : ''}${canDel ? `<button class="st-cdel" onclick="event.stopPropagation();stComDelete('${x.id}')" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}</div></div>`; }).join('');
+            }
+            async function stComDelete(id) {
+                const s = ST.cur && ST.cur.items[ST.i]; if (!s) return;
+                const L = ST.coms[s.id] || []; const c = L.find(x => String(x.id) === String(id)); if (!c) return;
+                if (String(c.uid) !== String(currentUserId) && currentUser !== 'Yassine El') return;
+                ST.paused = true;
+                const ok = await uiDialog({ title: 'Supprimer ce commentaire ?', okLabel: 'Supprimer', danger: true }).catch(() => false);
+                ST.paused = false; if (!ok) return;
+                if (!String(id).startsWith('l')) { const { error } = await _supabase.from('commentaires').delete().eq('id', id); if (error) { showToast('Impossible de supprimer'); return; } }
+                ST.coms[s.id] = (ST.coms[s.id] || []).filter(x => String(x.id) !== String(id));
+                _stComRender(); _stComSheetRefresh();
             }
             function _stComSheetRefresh() { const l = document.querySelector('#st-sheet.on .st-cl'); if (!l || !ST.cur) return; const s = ST.cur.items[ST.i]; const L = (ST.coms && ST.coms[s.id]) || []; l.innerHTML = _stComRows(L); l.scrollTop = l.scrollHeight; const n = document.querySelector('#st-sheet.on h3 small'); if (n) n.textContent = L.length; }
             function stComSheet() {
@@ -4558,12 +4583,29 @@
                     } catch (e) { showToast('Échec de l\'envoi'); go.disabled = false; upd(); }
                 };
             }
+                        function _ytId(u) { if (!u) return ''; u = String(u).trim(); const m = u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(u) ? u : ''); }
+            function stYouTube() {
+                const bg = document.createElement('div'); bg.className = 'av-bg';
+                bg.innerHTML = `<div class="av-box"><h3>Vidéo YouTube en story</h3><div class="sub">Colle le lien d'une vidéo ou d'un Short. Elle se lance toute seule dans la story et s'adapte à l'écran.</div><input class="st-in" id="yt-link" placeholder="https://youtu.be/..." style="width:100%;margin:8px 0 14px"><div class="av-row"><button class="cancel">Annuler</button><button class="go">Publier</button></div></div>`;
+                document.body.appendChild(bg);
+                const close = () => _fadeRemove(bg);
+                bg.querySelector('.cancel').onclick = close; bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
+                const inp = bg.querySelector('#yt-link'); setTimeout(() => inp.focus(), 60);
+                bg.querySelector('.go').onclick = async () => {
+                    const id = _ytId(inp.value); if (!id) { showToast('Lien YouTube non reconnu'); inp.focus(); return; }
+                    const go = bg.querySelector('.go'); go.disabled = true; go.textContent = 'Publication...';
+                    const { error } = await _supabase.from('commentaires').insert([{ auteur: currentUser, auteur_id: currentUserId, message: '[PRIV_ID:STORY]' + encodeURIComponent(JSON.stringify({ t: 'yt', u: id, a: 'all', d: 24 })) }]);
+                    if (error) { showToast('Echec de l\'envoi'); go.disabled = false; go.textContent = 'Publier'; return; }
+                    close(); showToast('Story publiee'); loadStories();
+                };
+            }
                         function stCreate() {
                 const IC = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-4px;margin-right:6px">${d}</svg>`;
                 const bg = document.createElement('div'); bg.className = 'av-bg';
                 bg.innerHTML = `<div class="av-box"><h3>Nouvelle story</h3><div class="sub">Colle une photo ou une vidéo (Ctrl+V), glisse-la ici, ou choisis un fichier.</div>
                     <div class="av-drop st-drop">${IC('<rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h2"/>')}Colle ou glisse ici</div>
                     <button class="st-write">${IC('<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>')}Écrire une story (texte + fond)</button>
+                    <button class="st-write st-yt">${IC('<path d="M3 8a4 4 0 014-4h10a4 4 0 014 4v8a4 4 0 01-4 4H7a4 4 0 01-4-4z"/><path d="M10 9l5 3-5 3z"/>')}Vidéo ou Short YouTube</button>
                     <div class="av-row"><button class="cancel">Annuler</button>${navigator.clipboard && navigator.clipboard.read ? `<button class="paste">${IC('<rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h2"/>')}Coller</button>` : ''}<button class="ok pick">${IC('<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>')}Choisir un fichier</button></div></div>`;
                 document.body.appendChild(bg);
                 const ok = f => f && /^(image|video)\//.test(f.type);
@@ -4580,7 +4622,8 @@
                 drop.addEventListener('dragleave', () => drop.style.background = '');
                 drop.addEventListener('drop', e => { e.preventDefault(); const fs = [...e.dataTransfer.files].filter(ok).slice(0, 10); if (fs.length > 1) { cleanup(); stCompose(fs[0], fs); } else done(fs[0]); });
                 bg.querySelector('.cancel').onclick = cleanup;
-                bg.querySelector('.st-write').onclick = () => { cleanup(); stWrite(); };
+                bg.querySelector('.st-write:not(.st-yt)').onclick = () => { cleanup(); stWrite(); };
+                bg.querySelector('.st-yt').onclick = () => { cleanup(); stYouTube(); };
                 bg.addEventListener('mousedown', e => { if (e.target === bg) cleanup(); });
             }
             const ST_BG = [['#ff9a8b','#ff6a88','#ff99ac'],['#a18cd1','#fbc2eb'],['#f6d365','#fda085'],['#84fab0','#8fd3f4'],['#4facfe','#00f2fe'],['#43e97b','#38f9d7'],['#fa709a','#fee140'],['#30cfd0','#330867'],['#0f2027','#203a43','#2c5364'],['#ee0979','#ff6a00'],['#7f00ff','#e100ff'],['#111111','#111111'],['#fdfbfb','#ebedee']];
@@ -5197,6 +5240,21 @@
 
             // markSeen = true  : ouverture manuelle du chat → écriture des vues en DB
             // markSeen = false : actualisation automatique (realtime) → affichage seul, aucune écriture
+            let _glcT = null, _glcPend = null, _glcRun = false;
+            function scheduleReload(markSeen) {
+                // Regroupe les rafales (temps réel + vus) en un seul redessin → plus de clignotement
+                if (document.getElementById('chat-modal').classList.contains('hidden')) return;
+                _glcPend = (_glcPend === null) ? !!markSeen : (_glcPend || !!markSeen);
+                if (_glcT) return;
+                const run = async () => {
+                    _glcT = null; if (_glcPend === null) return;
+                    const ms = _glcPend; _glcPend = null; _glcRun = true;
+                    try { await loadGlobalComments(null, ms); } catch (e) {}
+                    _glcRun = false;
+                    if (_glcPend !== null) { _glcT = setTimeout(run, 700); }
+                };
+                _glcT = setTimeout(run, 180);
+            }
             async function loadGlobalComments(forcedTag = null, markSeen = true) {
                 const cont = document.getElementById('global-comments-container');
                 const isBottom = cont.scrollHeight - cont.clientHeight <= cont.scrollTop + 50;
