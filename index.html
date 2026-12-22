@@ -1637,7 +1637,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 10h00</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 10h15</div></div>
                 </div>
             </div>
         </div>
@@ -2601,10 +2601,11 @@
             // ── Transférer un message à une ou plusieurs personnes (solo) ──
             function forwardById(id) { closeMsgMenus(); const m = allMessagesCache.find(x => x.id === id); if (m) openForward(m); }
             async function openForward(m) {
-                const [{ data: users }] = await Promise.all([
+                const [{ data: users0 }] = await Promise.all([
                     _supabase.from('utilisateurs').select('id, pseudo').neq('id', currentUserId).eq('has_private_access', true).order('pseudo'),
                     loadAvatars()
                 ]);
+                await loadVisRules(); const users = (users0 || []).filter(u => _canSeeUser(u.id));
                 const text = _cleanMsgText(m).trim();
                 const fwm = (m.message || '').match(/\[FWD:([^\]]*)\]/);
                 let origin = m.auteur, origId = m.id;
@@ -2865,7 +2866,7 @@
                 document.getElementById('st-tab-fond').classList.toggle('on',tab==='fond');
                 document.getElementById('st-tab-chat').classList.toggle('on',tab==='chat'); document.getElementById('st-tab-name').classList.toggle('on',tab==='name');
                 if(tab==='fond') p.innerHTML=Object.keys(themes).map(k=>`<div onclick="setTheme('${k}')" class="theme-swatch" title="${k}" style="background:${themes[k].grad}"></div>`).join('');
-                else if(tab==='name'){ const ps=Object.keys(_idByPseudo).sort((a,b)=>nm(a).localeCompare(nm(b),'fr',{sensitivity:'base'})); if(!stNameWho) stNameWho='*'; const cs=['#1c1c1e','#64748b','#8b5e3c']; for(let h=0;h<360;h+=12){ cs.push(`hsl(${h},78%,45%)`); } for(let h=0;h<360;h+=30){ cs.push(`hsl(${h},70%,72%)`); } p.innerHTML='<div class="st-lab">Choisis « Tout le monde » ou une personne, puis la couleur</div><select class="st-sel" onchange="stNameSet(this.value)"><option value="*" '+(stNameWho==='*'?'selected':'')+'>Tout le monde</option>'+ps.map(x=>`<option value="${_idByPseudo[x]}" ${String(_idByPseudo[x])===String(stNameWho)?'selected':''}>${escapeHTML(nm(x))}</option>`).join('')+'</select><div class="theme-swatch" title="Couleur d\'origine" onclick="setNameColor(\'\')" style="background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#64748b">↺</div>'+cs.map(c=>`<div class="theme-swatch" onclick="setNameColor('${c}')" style="background:${c}"></div>`).join('')+'<input type="color" value="#1c1c1e" title="Autre couleur" oninput="setNameColor(this.value)">'; stPrevName(); }
+                else if(tab==='name'){ const ps=Object.keys(_idByPseudo).filter(p=>_canSeeUser(_idByPseudo[p])).sort((a,b)=>nm(a).localeCompare(nm(b),'fr',{sensitivity:'base'})); if(!stNameWho) stNameWho='*'; const cs=['#1c1c1e','#64748b','#8b5e3c']; for(let h=0;h<360;h+=12){ cs.push(`hsl(${h},78%,45%)`); } for(let h=0;h<360;h+=30){ cs.push(`hsl(${h},70%,72%)`); } p.innerHTML='<div class="st-lab">Choisis « Tout le monde » ou une personne, puis la couleur</div><select class="st-sel" onchange="stNameSet(this.value)"><option value="*" '+(stNameWho==='*'?'selected':'')+'>Tout le monde</option>'+ps.map(x=>`<option value="${_idByPseudo[x]}" ${String(_idByPseudo[x])===String(stNameWho)?'selected':''}>${escapeHTML(nm(x))}</option>`).join('')+'</select><div class="theme-swatch" title="Couleur d\'origine" onclick="setNameColor(\'\')" style="background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#64748b">↺</div>'+cs.map(c=>`<div class="theme-swatch" onclick="setNameColor('${c}')" style="background:${c}"></div>`).join('')+'<input type="color" value="#1c1c1e" title="Autre couleur" oninput="setNameColor(this.value)">'; stPrevName(); }
                 else { const who=`<div class="st-who"><button class="${stWho==='me'?'on':''}" onclick="stWhoSet('me')">Mes messages</button><button class="${stWho==='other'?'on':''}" onclick="stWhoSet('other')">Les autres</button></div>`; const cs=['#0a84ff','#1c1c1e','#64748b','#8b5e3c','#ffffff']; for(let h=0;h<360;h+=9){ cs.push(`hsl(${h},78%,52%)`); } for(let h=0;h<360;h+=30){ cs.push(`hsl(${h},70%,72%)`); } p.innerHTML=who+cs.map(c=>`<div class="theme-swatch" onclick="setBubble('${c}')" style="background:${c}"></div>`).join('')+'<input type="color" value="#0a84ff" title="Autre couleur" oninput="setBubble(this.value)">'; }
             }
 
@@ -2938,7 +2939,7 @@
                 }catch(e){}
             }
             async function renameUser(id,pseudo){
-                if(window._hid && window._hid.has(String(id))){ showToast('Action impossible'); return; }
+                if((window._hid && window._hid.has(String(id))) || !_canSeeUser(id)){ showToast('Action impossible'); return; }
                 const cur=_nicks()[String(id)]||'';
                 const r=await uiDialog({ title:'Renommer '+pseudo, text:'Visible seulement chez toi. Laisse vide pour remettre le vrai nom.', input:cur, okLabel:'Enregistrer' });
                 if(r===null) return;
@@ -3144,8 +3145,8 @@
                 const badge = document.getElementById('online-count-badge');
                 if (!badge || !userCanSeePresence) return;
                 // Compter les utilisateurs en ligne sauf Yassine El lui-même
-                const count = [...onlineUsers].filter(p => p !== currentUser).length;
-                badge.textContent = count > 0 ? ` (${count})` : ''; badge.style.cursor = 'pointer'; badge.onclick = () => { const n = [...onlineUsers].filter(p => p !== currentUser); showToast(n.length ? 'En ligne : ' + n.map(x => '[' + x + ']').join(' ') : 'Personne'); };
+                const _vis = p => { const i = _idByPseudo[p]; return i === undefined || _canSeeUser(i); }; const count = [...onlineUsers].filter(p => p !== currentUser && _vis(p)).length;
+                badge.textContent = count > 0 ? ` (${count})` : ''; badge.style.cursor = 'pointer'; badge.onclick = () => { const n = [...onlineUsers].filter(p => p !== currentUser && _vis(p)); showToast(n.length ? 'En ligne : ' + n.map(x => '[' + x + ']').join(' ') : 'Personne'); };
             }
 
             // Met à jour toutes les bulles de présence visibles
@@ -4247,7 +4248,7 @@
                 const row = document.getElementById('st-row'); if (!row || !currentUserId) return;
                 const since = new Date(Date.now() - 7 * 864e5).toISOString();
                 const { data } = await _supabase.from('commentaires').select('id,auteur,auteur_id,message,created_at').like('message', '[PRIV_ID:STORY]%').gt('created_at', since).order('id', { ascending: true });
-                ST.list = (data || []).map(_stParse).filter(s => s && (new Date(s.at).getTime() + (s.d || 24) * 36e5 > Date.now()) && (s.uid === String(currentUserId) || _stShared(s) || _isAdm()));
+                ST.list = (data || []).map(_stParse).filter(s => s && _canSeeUser(s.uid) && (new Date(s.at).getTime() + (s.d || 24) * 36e5 > Date.now()) && (s.uid === String(currentUserId) || _stShared(s) || _isAdm()));
                 const ids = ST.list.map(s => s.id);
                 ST.seen = new Set();
                 if (ids.length) { const { data: v } = await _supabase.from('vues_messages').select('message_id').eq('user_pseudo', currentUser).in('message_id', ids); (v || []).forEach(x => ST.seen.add(x.message_id)); }
@@ -4291,7 +4292,7 @@
                     if (s.a === 'all') ab.innerHTML = ico + '<span>Envoyée à <b>toute la classe</b></span>';
                     else {
                         const ids = (s.a || []).map(String); ab.innerHTML = ico + `<span>Envoyée à <b>${ids.length} personne${ids.length > 1 ? 's' : ''}</b>…</span>`;
-                        _supabase.from('utilisateurs').select('id,pseudo').in('id', ids).then(({ data }) => { if (!ab.isConnected) return; ab._users = data || []; const n = ab._users.map(u => dn(u.id, u.pseudo)); ab.innerHTML = ico + `<span>Envoyée à <b>${escapeHTML(n.join(', ') || '—')}</b></span>` + (n.length > 1 ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="flex:none"><path d="M9 6l6 6-6 6"/></svg>' : ''); });
+                        _supabase.from('utilisateurs').select('id,pseudo').in('id', ids).then(({ data }) => { if (!ab.isConnected) return; ab._users = (data || []).filter(u => _canSeeUser(u.id)); const n = ab._users.map(u => dn(u.id, u.pseudo)); ab.innerHTML = ico + `<span>Envoyée à <b>${escapeHTML(n.join(', ') || '—')}</b></span>` + (n.length > 1 ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="flex:none"><path d="M9 6l6 6-6 6"/></svg>' : ''); });
                         ab.onclick = ev => { ev.stopPropagation(); const us = ab._users || []; if (!us.length) return; ST.paused = true; const sh = document.getElementById('st-sheet'); sh.innerHTML = `<div class="st-sh-box" onclick="event.stopPropagation()"><div class="fw-handle"></div><h3>${ico.replace('15', '20').replace('15', '20')}Envoyée à ${us.length}</h3><div class="st-sh-list">${us.map(u => { const uc = userColor(u.pseudo); return `<div class="st-sh-row"><span class="st-av">${avatarMap[u.id] ? `<img src="${escapeHTML(avatarMap[u.id])}">` : `<span style="background:${uc.bg};color:${uc.fg}">${escapeHTML((u.pseudo || '?')[0].toUpperCase())}</span>`}</span><b>${escapeHTML(dn(u.id, u.pseudo))}</b>${ST.seenAll && ST.seenAll.has(u.pseudo) ? '<em>a vu</em>' : ''}</div>`; }).join('')}</div></div>`; sh.classList.add('on'); sh.onclick = () => { sh.classList.remove('on'); ST.paused = false; }; };
                         ab.style.cursor = 'pointer';
                     }
@@ -4543,7 +4544,8 @@
                 const isV = file.type.startsWith('video/');
                 if (isV && file.size > 50 * 1024 * 1024) { showToast('Vidéo trop lourde (50 Mo max)'); return; }
                 const url = URL.createObjectURL(file);
-                const { data: users } = await _supabase.from('utilisateurs').select('id,pseudo,has_private_access').neq('id', currentUserId).eq('has_private_access', true).order('pseudo');
+                const { data: users0 } = await _supabase.from('utilisateurs').select('id,pseudo,has_private_access').neq('id', currentUserId).eq('has_private_access', true).order('pseudo');
+                await loadVisRules(); const users = (users0 || []).filter(u => _canSeeUser(u.id));
                 let last = []; try { last = JSON.parse(localStorage.getItem('st_last') || '[]'); } catch (e) {}
                 const sh = document.getElementById('st-pub');
                 sh.innerHTML = `<div class="st-pub-box"><div class="st-pub-prev">${isV ? `<video src="${url}" autoplay muted loop playsinline></video>` : `<div class="st-ed"><img src="${url}"><div class="st-ov"></div></div>`}${files.length > 1 ? `<span class="st-multi">${files.length} stories</span>` : ''}${!isV && files.length === 1 ? `<div class="st-edt"><button class="st-addt" title="Texte">Aa</button><button class="st-addh" title="Heure"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>` : ''}</div>
@@ -5336,7 +5338,8 @@
                 else { query = query.not('message', 'like', '[PRIV_ID:%'); }
                 if (isPinnedFilterActive) query = query.eq('is_pinned', true);
 
-                const { data: msgs } = await query.order('created_at', { ascending: true });
+                const { data: msgs0 } = await query.order('created_at', { ascending: true });
+                const msgs = (msgs0 && currentChatType === 'general') ? msgs0.filter(m => !m.auteur_id || _canSeeUser(m.auteur_id)) : msgs0;
                 if (!msgs) return;
                 try {
                     const _ids = msgs.map(m => m.id), _vm = {};
