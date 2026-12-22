@@ -1637,7 +1637,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 01h00</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 10h00</div></div>
                 </div>
             </div>
         </div>
@@ -3275,12 +3275,12 @@
             function rtBack(){ document.getElementById('rt-detail-view').classList.add('hidden'); document.getElementById('rt-list-view').classList.remove('hidden'); }
             function rtOpen(id){
                 const u=_rtUsers.find(x=>String(x.id)===String(id)); if(!u) return;
-                const rows=[['is_admin','Admin',!!u.is_admin],['has_panel_access','Panel membres',!!u.has_panel_access],['can_view_passwords','Voir les mots de passe',!!u.can_view_passwords],['has_private_access','Messages privés',u.has_private_access!==false],['show_read_receipts','Vue (lu)',u.show_read_receipts!==false],['can_see_presence','Présence',!!u.can_see_presence],['has_pdf_access','PDF',!!u.has_pdf_access]];
-                document.getElementById('rt-detail').innerHTML=`<div class="rt-head">${rtAv(u)}<b>${escapeHTML(dn(u.id,u.pseudo))}</b></div>`+rows.map(([k,l,v])=>`<label class="rt-row">${l}<input type="checkbox" ${v?'checked':''} onchange="updateUserRight('${u.id}','${k}',this.checked)"></label>`).join('');
+                const rows=[['is_admin','Admin',!!u.is_admin],['has_panel_access','Panel membres',!!u.has_panel_access],['can_view_passwords','Voir les mots de passe',!!u.can_view_passwords],['has_private_access','Messages privés',u.has_private_access!==false],['show_read_receipts','Vue (lu)',u.show_read_receipts!==false],['can_see_presence','Présence',!!u.can_see_presence],['has_pdf_access','PDF',!!u.has_pdf_access],['general_access','Chat général',!_VR.g.includes(String(u.id))]];
+                document.getElementById('rt-detail').innerHTML=`<div class="rt-head">${rtAv(u)}<b>${escapeHTML(dn(u.id,u.pseudo))}</b></div>`+rows.map(([k,l,v])=>`<label class="rt-row">${l}<input type="checkbox" ${v?'checked':''} onchange="updateUserRight('${u.id}','${k}',this.checked)"></label>`).join('')+`<button type="button" class="rt-row" style="width:100%;text-align:left;font-weight:800" onclick="openVisSheet('${u.id}','${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}')">Qui peut la voir (conversations privées)</button>`;
                 document.getElementById('rt-list-view').classList.add('hidden'); document.getElementById('rt-detail-view').classList.remove('hidden');
             }
             async function openConfigPanel() {
-                document.getElementById('config-modal').classList.remove('hidden'); rtBack();
+                document.getElementById('config-modal').classList.remove('hidden'); rtBack(); await loadVisRules();
                 const { data: users } = await _supabase.from('utilisateurs').select('*').order('pseudo');
                 _rtUsers = users || [];
                 try { const { data: cf } = await _supabase.from('config').select('value').eq('key', 'users_visibles').maybeSingle(); const a = cf && cf.value ? JSON.parse(cf.value) : null; _rtVis = Array.isArray(a) ? a.map(String) : null; } catch (e) { _rtVis = null; }
@@ -3289,6 +3289,10 @@
 
             let _rtVis = null;
             async function updateUserRight(userId, field, value) {
+                if (field === 'general_access') {
+                    const id = String(userId), g = new Set(_VR.g.map(String)); value ? g.delete(id) : g.add(id); _VR.g = [...g];
+                    const { error } = await saveVisRules(); showToast(error ? 'Erreur' : (value ? 'Chat général activé' : 'Chat général retiré')); loadVisRules(); return;
+                }
                 if (field === 'visible_list') {
                     const id = String(userId);
                     if (!_rtVis) _rtVis = (_rtUsers || []).map(x => String(x.id));
@@ -3370,6 +3374,52 @@
             }
 
             let _members = [];
+
+            // ---- Visibilité (réglée par l'admin, s'applique à tout le monde y compris Yassine El) ----
+            let _VR = { h: {}, g: [], at: 0 };
+            async function loadVisRules() {
+                try {
+                    const { data, error } = await _supabase.from('config').select('value').eq('key', 'vis_rules').maybeSingle();
+                    if (!error) { const v = data && data.value ? JSON.parse(data.value) : {}; _VR = { h: v.h || {}, g: v.g || [], at: Date.now() }; }
+                } catch (e) {}
+                try { const gb = document.querySelector('button[onclick="openGlobalChat()"]'); if (gb) { if (_noGeneral()) gb.style.setProperty('display', 'none', 'important'); else gb.style.removeProperty('display'); } } catch (e) {}
+            }
+            function _canSeeUser(id) { const me = String(currentUserId), t = String(id), l1 = _VR.h[t], l2 = _VR.h[me]; return !((l1 && l1.includes(me)) || (l2 && l2.includes(t))); }
+            function _noGeneral() { return _VR.g.includes(String(currentUserId)); }
+            async function saveVisRules() { return _supabase.from('config').upsert({ key: 'vis_rules', value: JSON.stringify({ h: _VR.h, g: _VR.g }) }); }
+            async function openVisSheet(id, pseudo) {
+                id = String(id);
+                const { data: us } = await _supabase.from('utilisateurs').select('id,pseudo').order('pseudo');
+                await loadVisRules();
+                const others = (us || []).filter(u => String(u.id) !== id).sort((a, b) => dn(a.id, a.pseudo).localeCompare(dn(b.id, b.pseudo), 'fr', { sensitivity: 'base' }));
+                const hid = new Set((_VR.h[id] || []).map(String));
+                const ov = document.createElement('div');
+                ov.style.cssText = 'position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.45);backdrop-filter:blur(6px)';
+                const row = u => `<label style="display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid #f1f5f9;font-weight:700;font-size:14px;color:#0f172a;cursor:pointer"><input type="checkbox" class="vs-c" data-id="${u.id}" ${hid.has(String(u.id)) ? '' : 'checked'} style="width:18px;height:18px;accent-color:var(--primary-color)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHTML(dn(u.id, u.pseudo))}</span></label>`;
+                ov.innerHTML = `<div class="vs-box" style="background:#fff;border-radius:22px;width:100%;max-width:420px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.28)">
+                    <div style="padding:18px 20px 10px"><div style="font-weight:900;font-size:17px;color:#0f172a">Visibilité de ${escapeHTML(dn(id, pseudo))}</div></div>
+                    <label style="display:flex;align-items:center;justify-content:space-between;margin:0 20px 8px;padding:12px 14px;border-radius:14px;background:#f8fafc;font-weight:800;font-size:14px;color:#0f172a;cursor:pointer">Accès au chat général<input type="checkbox" id="vs-gen" ${_VR.g.includes(id) ? '' : 'checked'} style="width:20px;height:20px;accent-color:var(--primary-color)"></label>
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 20px"><span style="font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.04em">Peuvent la voir (et elle les voit)</span><span style="font-size:12px;font-weight:800"><a href="#" id="vs-all" style="color:var(--primary-color)">Tous</a> &nbsp; <a href="#" id="vs-none" style="color:#64748b">Aucun</a></span></div>
+                    <div style="overflow:auto;padding:0 20px;flex:1">${others.map(row).join('')}</div>
+                    <div style="display:flex;gap:10px;padding:14px 20px 18px"><button type="button" id="vs-cancel" style="flex:1;padding:12px;border-radius:14px;background:#f1f5f9;font-weight:800;color:#475569">Annuler</button><button type="button" id="vs-ok" style="flex:1;padding:12px;border-radius:14px;background:var(--primary-color);color:#fff;font-weight:900">Enregistrer</button></div></div>`;
+                document.body.appendChild(ov);
+                ov.animate && ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+                const box = ov.querySelector('.vs-box'); box.animate && box.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' });
+                const close = () => { const a = ov.animate && ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); a ? a.onfinish = () => ov.remove() : ov.remove(); };
+                ov.onmousedown = e => { if (e.target === ov) close(); };
+                const setAll = v => ov.querySelectorAll('.vs-c').forEach(c => c.checked = v);
+                ov.querySelector('#vs-all').onclick = e => { e.preventDefault(); setAll(true); };
+                ov.querySelector('#vs-none').onclick = e => { e.preventDefault(); setAll(false); };
+                ov.querySelector('#vs-cancel').onclick = close;
+                ov.querySelector('#vs-ok').onclick = async () => {
+                    const off = [...ov.querySelectorAll('.vs-c')].filter(c => !c.checked).map(c => String(c.dataset.id));
+                    if (off.length) _VR.h[id] = off; else delete _VR.h[id];
+                    const g = new Set(_VR.g.map(String)); ov.querySelector('#vs-gen').checked ? g.delete(id) : g.add(id); _VR.g = [...g];
+                    const { error } = await saveVisRules();
+                    if (error) { showToast('Échec de l\'enregistrement'); return; }
+                    showToast('Visibilité enregistrée'); loadVisRules(); close();
+                };
+            }
             async function openMembersPanel() {
                 document.getElementById('members-modal').classList.remove('hidden');
                 const q = document.getElementById('mb-q'); if (q) q.value = '';
@@ -3392,12 +3442,13 @@
             function mbMenu(btn, id, pseudo, banned) {
                 document.querySelectorAll('.mb-pop').forEach(p => p.remove());
                 const p = document.createElement('div'); p.className = 'mb-pop';
-                p.innerHTML = banned ? `<button type="button" class="ok"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Débannir</button>` : `<button type="button" class="danger"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Bannir</button>`;
+                p.innerHTML = (banned ? `<button type="button" class="ok"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Débannir</button>` : `<button type="button" class="danger"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Bannir</button>`) + `<button type="button" class="vis"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visibilité</button>`;
                 document.body.appendChild(p);
                 const r = btn.getBoundingClientRect(); p.style.top = (r.bottom + 6) + 'px'; p.style.left = Math.max(8, r.right - 170) + 'px';
-                if (r.bottom + 60 > innerHeight) p.style.top = (r.top - 54) + 'px';
+                if (r.bottom + 110 > innerHeight) p.style.top = (r.top - 104) + 'px';
                 p.animate && p.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
                 p.querySelector('button').onclick = () => { p.remove(); banned ? unbanUser(id, pseudo) : banUser(pseudo); };
+                p.querySelector('.vis').onclick = () => { p.remove(); openVisSheet(id, pseudo); };
                 setTimeout(() => document.addEventListener('mousedown', function off(e) { if (!p.contains(e.target)) { p.remove(); document.removeEventListener('mousedown', off); } }), 0);
             }
 
@@ -3639,7 +3690,8 @@
                     _supabase.from('utilisateurs').select('id, pseudo, has_private_access').neq('id', currentUserId).eq('has_private_access', true).order('pseudo'),
                     loadAvatars()
                 ]);
-                const rows = (users || []).slice().sort((x, y) => dn(x.id,x.pseudo).localeCompare(dn(y.id,y.pseudo), 'fr', { sensitivity: 'base' }));
+                await loadVisRules();
+                const rows = (users || []).filter(u => _canSeeUser(u.id)).sort((x, y) => dn(x.id,x.pseudo).localeCompare(dn(y.id,y.pseudo), 'fr', { sensitivity: 'base' }));
                 const ME = currentUser === 'Yassine El'; let vis = null;
                 try { const { data: cf } = await _supabase.from('config').select('value').eq('key', 'users_visibles').maybeSingle(); if (cf && cf.value) { const a = JSON.parse(cf.value); if (Array.isArray(a)) vis = a.map(String); } } catch (e) {}
                 if (!vis && ME) { vis = rows.map(u => String(u.id)).concat([String(currentUserId)]); try { await _supabase.from('config').upsert({ key: 'users_visibles', value: JSON.stringify(vis) }); } catch (e) {} }
@@ -4733,6 +4785,7 @@
                 _tapRect = null;
             }
             async function openGlobalChat() {
+                if (_noGeneral()) { showToast('Chat général indisponible'); return; }
                 currentChatType = "general"; assistanceTargetUser = ""; assistanceTargetId = ""; isPinnedFilterActive = false; isHistoryMode = false; updatePinnedUI();
                 document.getElementById('chat-title').innerHTML = '<span class="ic-t"><svg class="ic" viewBox="0 0 24 24" style="width:22px;height:22px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span>Chat général';
                 document.getElementById('btn-delete-convo').classList.add('hidden');
@@ -4742,6 +4795,7 @@
             }
 
             async function openPrivateChat(targetPseudo, targetId) {
+                if (!_canSeeUser(targetId)) { showToast('Conversation indisponible'); return; }
                 const { data: isMutedByTarget } = await _supabase.from('mutes').select('*').eq('muter_id', targetId).eq('muted_id', currentUserId).maybeSingle();
                 if (isMutedByTarget) {
                     document.getElementById('mute-screen').style.display = 'flex';
@@ -4887,9 +4941,13 @@
             // Jamais de requête "tous les IDs" → contourne la limite 1000 lignes de Supabase.
             async function seenSetForIds(msgIds) {
                 if (!msgIds || msgIds.length === 0) return new Set();
-                const { data } = await _supabase.from('vues_messages')
-                    .select('message_id').eq('user_pseudo', currentUser).in('message_id', msgIds);
-                const set = new Set((data || []).map(v => String(v.message_id)));
+                const set = new Set();
+                for (let i = 0; i < msgIds.length; i += 50) {
+                    const { data, error } = await _supabase.from('vues_messages')
+                        .select('message_id').eq('user_pseudo', currentUser).in('message_id', msgIds.slice(i, i + 50));
+                    if (error) console.warn('[vues]', error.message);
+                    (data || []).forEach(v => set.add(String(v.message_id)));
+                }
                 localVuesIds.forEach(id => set.add(String(id)));
                 _lsSeenLoad().forEach(id => set.add(id));
                 return set;
@@ -4897,6 +4955,7 @@
 
             async function checkNewMessages() {
                 if (!currentUser) return;
+                if (Date.now() - (_VR.at || 0) > 60000) await loadVisRules();
 
                 // Point rouge chat général : fetch messages puis vues ciblées
                 // Filtrage côté appli (évite les pièges NULL du SQL : message vide, auteur_id absent…)
@@ -4906,7 +4965,8 @@
                 if (genErr) console.warn('[notif général]', genErr.message);
                 const genMsgs = genErr ? null : (genRaw || []).filter(m => !m.devoir_id && !m.is_deleted && !String(m.message || '').startsWith('[PRIV_ID') && !String(m.message || '').includes('[SYSTEM_TAG]')
                     && String(m.auteur_id || '') !== String(currentUserId) && String(m.auteur || '').trim().toLowerCase() !== String(currentUser || '').trim().toLowerCase()).slice(0, 60);
-                if (genMsgs && genMsgs.length > 0) {
+                if (_noGeneral()) { const cn0 = document.getElementById('chat-notif'); if (cn0) cn0.style.display = 'none'; }
+                else if (genMsgs && genMsgs.length > 0) {
                     const genSeen = await seenSetForIds(genMsgs.map(m => m.id));
                     const nUnread = genMsgs.filter(m => !genSeen.has(String(m.id))).length, hasUnreadGen = nUnread > 0;
                     const cn = document.getElementById('chat-notif'); const prevN = +(cn.dataset.n || 0);
@@ -4925,13 +4985,15 @@
                 }
 
                 // Messages privés pour moi
-                const { data: privMsgs } = await _supabase.from('commentaires')
+                const _since30 = new Date(Date.now() - 30 * 864e5).toISOString();
+                const { data: privMsgs, error: privErr } = await _supabase.from('commentaires')
                     .select('id, message, auteur, auteur_id, created_at')
-                    .is('devoir_id', null).eq('is_deleted', false)
+                    .is('devoir_id', null).eq('is_deleted', false).gt('created_at', _since30)
                     .or(`message.like.%:${currentUserId}:%,message.like.%:${currentUserId}]%`)
-                    .neq('auteur_id', currentUserId);
+                    .neq('auteur_id', currentUserId).order('id', { ascending: false }).limit(300);
+                if (privErr) console.warn('[notif privé]', privErr.message);
 
-                const forMe = (privMsgs || []).filter(m => {
+                const forMe = (privMsgs || []).filter(m => _canSeeUser(m.auteur_id)).filter(m => {
                     const tag = m.message.match(/\[PRIV_ID:([^:]+):([^\]]+)\]/);
                     if (!tag) return false;
                     return tag[1] === String(currentUserId) || tag[2] === String(currentUserId);
