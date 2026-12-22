@@ -1637,7 +1637,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 10h15</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 14h40</div></div>
                 </div>
             </div>
         </div>
@@ -5694,9 +5694,62 @@ async function markAsSeen(id) {
                 }
             }
 
+
+            // ---- Menu des commandes : s'ouvre quand on tape « / » dans le champ de message ----
+            (function () {
+                const ic = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+                const CMDS = () => [
+                    { k: '/supp', arg: 'N', txt: '/supp ', t: 'Supprimer les derniers messages', d: isAdmin ? 'Supprime les N derniers messages de la conversation. Exemple : /supp 5' : 'Supprime tes N derniers messages. Exemple : /supp 5', bg: '#fee2e2', fg: '#dc2626', i: ic('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>') },
+                    { k: '/supp', arg: 'tt', txt: '/supp tt', t: 'Tout supprimer', d: isAdmin ? 'Supprime tous les messages de la conversation (une confirmation est demandée).' : 'Supprime tous tes messages de la conversation (une confirmation est demandée).', bg: '#fee2e2', fg: '#b91c1c', i: ic('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/><path d="M10 10l4 6M14 10l-4 6"/>') },
+                    { k: '/mute', arg: 'pseudo', txt: '/mute ', t: 'Mettre en sourdine', d: 'Coupe les notifications d\'une personne dans le chat privé. Exemple : /mute Sara', bg: '#fef3c7', fg: '#b45309', i: ic('<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>') },
+                    { k: '/demute', arg: 'pseudo', txt: '/demute ', t: 'Enlever la sourdine', d: 'Réactive une personne mise en sourdine. Exemple : /demute Sara', bg: '#dcfce7', fg: '#15803d', i: ic('<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/>') },
+                    { k: '/e', arg: '', txt: null, t: 'Message éphémère', d: 'Écris /e à la fin d\'un message : il disparaît 5 minutes après avoir été lu. Exemple : salut /e', bg: '#ede9fe', fg: '#6d28d9', i: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>') }
+                ];
+                let box = null, items = [], act = 0;
+                const ta = () => document.getElementById('global-comment-text');
+                function close() { if (!box) return; const b = box; box = null; items = []; const a = b.animate && b.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(6px) scale(.98)' }], { duration: 160, easing: 'ease-out', fill: 'forwards' }); a ? a.onfinish = () => b.remove() : b.remove(); }
+                function pick(c) {
+                    const t = ta(); if (!t) return; close();
+                    if (c.txt === null) { const base = t.value.replace(/^\/\S*$/, '').trim(); t.value = (base || 'Ton message') + ' /e'; t.focus(); try { if (!base) t.setSelectionRange(0, 'Ton message'.length); } catch (e) {} }
+                    else { t.value = c.txt; t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} }
+                    try { _grow(t); } catch (e) {}
+                }
+                function paint() { if (!box) return; [...box.querySelectorAll('.cm-row')].forEach((r, k) => r.classList.toggle('on', k === act)); }
+                function show() {
+                    const t = ta(); if (!t) return;
+                    const v = t.value;
+                    if (!/^\/\S*$/.test(v)) { close(); return; }
+                    const q = v.toLowerCase();
+                    items = CMDS().filter(c => c.k.startsWith(q) || (q.length > 1 && (c.k + ' ' + c.arg).toLowerCase().startsWith(q)));
+                    if (!items.length) { close(); return; }
+                    act = Math.min(act, items.length - 1);
+                    const fresh = !box;
+                    if (!box) { box = document.createElement('div'); box.id = 'cmd-menu'; document.body.appendChild(box); }
+                    const r = t.getBoundingClientRect(), w = Math.min(Math.max(r.width, 300), 440);
+                    box.style.cssText = `position:fixed;z-index:500;left:${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px;bottom:${innerHeight - r.top + 10}px;width:${w}px;max-height:60vh;overflow:auto;padding:8px;border-radius:20px;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(15,23,42,.22),0 0 0 1px rgba(15,23,42,.06)`;
+                    box.innerHTML = `<div style="padding:6px 10px 8px;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8">Commandes</div>` + items.map((c, k) => `<div class="cm-row" data-k="${k}" style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;cursor:pointer"><span style="flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:${c.bg};color:${c.fg}">${c.i}</span><span style="min-width:0;flex:1"><span style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap"><b style="font:800 14px ui-monospace,Menlo,Consolas,monospace;color:#0f172a">${c.k}${c.arg ? ' <span style="color:' + c.fg + '">' + c.arg + '</span>' : ''}</b><span style="font-size:13px;font-weight:800;color:#334155">${c.t}</span></span><span style="display:block;font-size:12px;line-height:1.35;color:#64748b;margin-top:2px">${c.d}</span></span></div>`).join('');
+                    if (fresh && box.animate) box.animate([{ opacity: 0, transform: 'translateY(8px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)' });
+                    box.querySelectorAll('.cm-row').forEach(r2 => { r2.onmousedown = e => { e.preventDefault(); pick(items[+r2.dataset.k]); }; r2.onmouseenter = () => { act = +r2.dataset.k; paint(); }; });
+                    paint();
+                }
+                const st = document.createElement('style'); st.textContent = '#cmd-menu .cm-row.on{background:#f1f5f9}'; document.head.appendChild(st);
+                document.addEventListener('input', e => { if (e.target && e.target.id === 'global-comment-text') { act = 0; show(); } });
+                document.addEventListener('keydown', e => {
+                    if (!box || !e.target || e.target.id !== 'global-comment-text') return;
+                    if (e.key === 'ArrowDown') { e.preventDefault(); act = (act + 1) % items.length; paint(); }
+                    else if (e.key === 'ArrowUp') { e.preventDefault(); act = (act - 1 + items.length) % items.length; paint(); }
+                    else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); pick(items[act]); }
+                    else if (e.key === 'Escape') { e.preventDefault(); close(); }
+                }, true);
+                document.addEventListener('mousedown', e => { if (box && !box.contains(e.target) && !(e.target && e.target.id === 'global-comment-text')) close(); });
+                document.addEventListener('focusout', e => { if (e.target && e.target.id === 'global-comment-text') setTimeout(() => { if (document.activeElement !== e.target) close(); }, 150); });
+            })();
             async function handleSuppCommand(count) {
-                if (!isAdmin) return;
+                if (!currentUserId) return;
+                if (count !== 'tt' && isNaN(parseInt(count))) { showToast('Utilise /supp 5 ou /supp tt'); return; }
+                if (count === 'tt' && !(await uiDialog({ title: isAdmin ? 'Supprimer TOUS les messages de cette conversation ?' : 'Supprimer tous tes messages de cette conversation ?', okLabel: 'Supprimer', danger: true }))) return;
                 let query = _supabase.from('commentaires').select('id').is('devoir_id', null).eq('is_deleted', false);
+                if (!isAdmin) query = query.eq('auteur_id', currentUserId);
                 if (currentChatType === "private") { query = query.like('message', `${getPrivateTag(currentUserId, assistanceTargetId)}%`); } 
                 else { query = query.not('message', 'like', '[PRIV_ID:%'); }
 
@@ -5763,7 +5816,7 @@ async function markAsSeen(id) {
                 // 2e clic / 2e Entrée : champ déjà vide → rien
 
                 // Commandes : exécutées direct
-                if (!files.length && m.startsWith('/supp ') && isAdmin) { input.value = ""; handleSuppCommand(m.split(' ')[1]); return; }
+                if (!files.length && m.startsWith('/supp ')) { input.value = ""; handleSuppCommand(m.split(' ')[1]); return; }
                 if (!files.length && m.startsWith('/mute ')) { input.value = ""; handleMute(m.split(' ')[1]); return; }
                 if (!files.length && m.startsWith('/demute ')) { input.value = ""; handleDemute(m.split(' ')[1]); return; }
 
