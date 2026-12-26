@@ -1618,6 +1618,7 @@
                     <div class="st-t st-out" onclick="logout()"><span class="st-ic" style="background:#ff3b30"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8M7 6.5a8 8 0 1 0 10 0"/></svg></span>Déconnexion</div>
                 </div>
                 <label class="rt-row st-anim"><span style="display:flex;align-items:center;gap:8px"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Animations</span><input type="checkbox" id="rm-sw" checked onchange="toggleRM(this.checked)"></label>
+                <button id="st-mods" onclick="openModSheet()" class="st-close" style="display:none;margin-bottom:8px">Choisir les modérateurs</button>
                 <button id="st-pprst" onclick="resetAllPP()" class="st-close" style="display:none;margin-bottom:8px">Remettre toutes les photos de profil par défaut</button>
                 <button id="st-sbdiag" onclick="sbDiag()" class="st-close" style="display:none;margin-bottom:8px">Diagnostic des serveurs</button>
                 <button id="st-sbsync" onclick="sbSyncAll()" class="st-close" style="display:none;margin-bottom:8px">Synchroniser les serveurs de secours</button>
@@ -1637,7 +1638,7 @@
                         <div class="st-prev pv-chat"><div class="pv-t">Message</div>
                             <div class="pn">Personne A</div><div class="pb po">Tu as fini les devoirs ?</div><div class="pb pm">Oui, pour jeudi</div><div class="pi">Écrire un message…</div></div>
                     </div>
-                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 14h40</div></div>
+                    <div class="st-ctl"><div class="st-tabs"><button id="st-tab-fond" class="on" onclick="stPal('fond')">Fond</button><button id="st-tab-chat" onclick="stPal('chat')">Chat</button><button id="st-tab-name" onclick="stPal('name')">Pseudo</button></div><div id="st-pal"></div><button class="st-reset" onclick="resetColors()">↺ Revenir par défaut</button><div style="text-align:center;font-size:10px;opacity:.45">version 22h40</div></div>
                 </div>
             </div>
         </div>
@@ -2950,7 +2951,7 @@
                 const lm=document.getElementById('chat-list-modal'); if(lm && !lm.classList.contains('hidden')) openChatList();
                 if(currentChatType==='private' && String(assistanceTargetId)===String(id)){ const t=document.getElementById('chat-title'); if(t){ const dot=t.querySelector('.presence-dot'); const nmEl=t.querySelector('.ct-nm'); if(nmEl){ nmEl.textContent=dn(id,pseudo); nmEl.style.color=ncol(id,''); } else { t.innerHTML=`<span style="color:${ncol(id,'')}">${escapeHTML(dn(id,pseudo))}</span>`+' '+(dot?dot.outerHTML:''); } } }
             }
-            function openSettings() { fillSettingsHeader(); { const sb = document.getElementById('st-sbsync'); if (sb) sb.style.display = (_isAdm() && SB_EXTRA.length) ? '' : 'none'; const sd = document.getElementById('st-sbdiag'); if (sd) sd.style.display = _isAdm() ? '' : 'none'; const pr = document.getElementById('st-pprst'); if (pr) pr.style.display = currentUser === 'Yassine El' ? '' : 'none'; } document.getElementById('settings-modal').classList.remove('hidden'); }
+            function openSettings() { fillSettingsHeader(); { const sb = document.getElementById('st-sbsync'); if (sb) sb.style.display = (_isAdm() && SB_EXTRA.length) ? '' : 'none'; const sd = document.getElementById('st-sbdiag'); if (sd) sd.style.display = _isAdm() ? '' : 'none'; const pr = document.getElementById('st-pprst'); if (pr) pr.style.display = currentUser === 'Yassine El' ? '' : 'none'; const sm = document.getElementById('st-mods'); if (sm) sm.style.display = currentUser === 'Yassine El' ? '' : 'none'; } document.getElementById('settings-modal').classList.remove('hidden'); }
 
             async function setTheme(key) {
                 const t = themes[key];
@@ -3276,7 +3277,7 @@
             function rtBack(){ document.getElementById('rt-detail-view').classList.add('hidden'); document.getElementById('rt-list-view').classList.remove('hidden'); }
             function rtOpen(id){
                 const u=_rtUsers.find(x=>String(x.id)===String(id)); if(!u) return;
-                const rows=[['is_admin','Admin',!!u.is_admin],['has_panel_access','Panel membres',!!u.has_panel_access],['can_view_passwords','Voir les mots de passe',!!u.can_view_passwords],['has_private_access','Messages privés',u.has_private_access!==false],['show_read_receipts','Vue (lu)',u.show_read_receipts!==false],['can_see_presence','Présence',!!u.can_see_presence],['has_pdf_access','PDF',!!u.has_pdf_access],['general_access','Chat général',!_VR.g.includes(String(u.id))]];
+                const rows=[['is_admin','Admin',!!u.is_admin],['has_panel_access','Panel membres',!!u.has_panel_access],['can_view_passwords','Voir les mots de passe',!!u.can_view_passwords],['has_private_access','Messages privés',u.has_private_access!==false],['show_read_receipts','Vue (lu)',u.show_read_receipts!==false],['can_see_presence','Présence',!!u.can_see_presence],['has_pdf_access','PDF',!!u.has_pdf_access],['general_access','Chat général',!_VR.g.includes(String(u.id))],['moderator','Modérateur',(_VR.m||[]).map(String).includes(String(u.id))]];
                 document.getElementById('rt-detail').innerHTML=`<div class="rt-head">${rtAv(u)}<b>${escapeHTML(dn(u.id,u.pseudo))}</b></div>`+rows.map(([k,l,v])=>`<label class="rt-row">${l}<input type="checkbox" ${v?'checked':''} onchange="updateUserRight('${u.id}','${k}',this.checked)"></label>`).join('')+`<button type="button" class="rt-row" style="width:100%;text-align:left;font-weight:800" onclick="openVisSheet('${u.id}','${escapeHTML(u.pseudo).replace(/'/g, '&#39;')}')">Qui peut la voir (conversations privées)</button>`;
                 document.getElementById('rt-list-view').classList.add('hidden'); document.getElementById('rt-detail-view').classList.remove('hidden');
             }
@@ -3290,6 +3291,10 @@
 
             let _rtVis = null;
             async function updateUserRight(userId, field, value) {
+                if (field === 'moderator') {
+                    const id = String(userId), m = new Set((_VR.m || []).map(String)); value ? m.add(id) : m.delete(id); _VR.m = [...m];
+                    const { error } = await saveVisRules(); showToast(error ? 'Erreur' : (value ? 'Modérateur ajouté' : 'Modérateur retiré')); loadVisRules(); return;
+                }
                 if (field === 'general_access') {
                     const id = String(userId), g = new Set(_VR.g.map(String)); value ? g.delete(id) : g.add(id); _VR.g = [...g];
                     const { error } = await saveVisRules(); showToast(error ? 'Erreur' : (value ? 'Chat général activé' : 'Chat général retiré')); loadVisRules(); return;
@@ -3377,17 +3382,41 @@
             let _members = [];
 
             // ---- Visibilité (réglée par l'admin, s'applique à tout le monde y compris Yassine El) ----
-            let _VR = { h: {}, g: [], at: 0 };
+            let _VR = { h: {}, g: [], m: [], at: 0 };
             async function loadVisRules() {
                 try {
                     const { data, error } = await _supabase.from('config').select('value').eq('key', 'vis_rules').maybeSingle();
-                    if (!error) { const v = data && data.value ? JSON.parse(data.value) : {}; _VR = { h: v.h || {}, g: v.g || [], at: Date.now() }; }
+                    if (!error) { const v = data && data.value ? JSON.parse(data.value) : {}; _VR = { h: v.h || {}, g: v.g || [], m: v.m || [], at: Date.now() }; }
                 } catch (e) {}
                 try { const gb = document.querySelector('button[onclick="openGlobalChat()"]'); if (gb) { if (_noGeneral()) gb.style.setProperty('display', 'none', 'important'); else gb.style.removeProperty('display'); } } catch (e) {}
             }
             function _canSeeUser(id) { const me = String(currentUserId), t = String(id), l1 = _VR.h[t], l2 = _VR.h[me]; return !((l1 && l1.includes(me)) || (l2 && l2.includes(t))); }
+            function _isMod() { return (_VR.m || []).includes(String(currentUserId)); }
+            function _yid() { return String(_idByPseudo['Yassine El'] ?? '1'); }
             function _noGeneral() { return _VR.g.includes(String(currentUserId)); }
-            async function saveVisRules() { return _supabase.from('config').upsert({ key: 'vis_rules', value: JSON.stringify({ h: _VR.h, g: _VR.g }) }); }
+            async function saveVisRules() { return _supabase.from('config').upsert({ key: 'vis_rules', value: JSON.stringify({ h: _VR.h, g: _VR.g, m: _VR.m }) }); }
+
+            async function openModSheet() {
+                const { data: us } = await _supabase.from('utilisateurs').select('id,pseudo').order('pseudo');
+                await loadVisRules();
+                const list = (us || []).filter(u => String(u.id) !== _yid()).sort((a, b) => dn(a.id, a.pseudo).localeCompare(dn(b.id, b.pseudo), 'fr', { sensitivity: 'base' }));
+                const ov = document.createElement('div');
+                ov.style.cssText = 'position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.45);backdrop-filter:blur(6px)';
+                const row = u => `<label style="display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid #f1f5f9;font-weight:700;font-size:14px;color:#0f172a;cursor:pointer"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHTML(dn(u.id, u.pseudo))}</span><input type="checkbox" class="md-c" data-id="${u.id}" ${(_VR.m || []).map(String).includes(String(u.id)) ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--primary-color)"></label>`;
+                ov.innerHTML = `<div class="md-box" style="background:#fff;border-radius:22px;width:100%;max-width:420px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.28)"><div style="padding:18px 20px 6px"><div style="font-weight:900;font-size:17px;color:#0f172a">Modérateurs</div><div style="font-size:12px;color:#64748b;margin-top:4px;line-height:1.4">Ils peuvent supprimer les messages du chat général, les stories et les commentaires de stories. Ils ne voient jamais les conversations privées.</div></div><div style="overflow:auto;padding:6px 20px;flex:1">${list.map(row).join('')}</div><div style="padding:12px 20px 18px"><button type="button" id="md-ok" style="width:100%;padding:12px;border-radius:14px;background:var(--primary-color);color:#fff;font-weight:900">Terminé</button></div></div>`;
+                document.body.appendChild(ov);
+                ov.animate && ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+                const bx = ov.querySelector('.md-box'); bx.animate && bx.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' });
+                const close = () => { const a = ov.animate && ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); a ? a.onfinish = () => ov.remove() : ov.remove(); };
+                ov.onmousedown = e => { if (e.target === ov) close(); };
+                ov.querySelector('#md-ok').onclick = close;
+                ov.querySelectorAll('.md-c').forEach(c => c.onchange = async () => {
+                    const set = new Set((_VR.m || []).map(String)); c.checked ? set.add(String(c.dataset.id)) : set.delete(String(c.dataset.id)); _VR.m = [...set];
+                    const { error } = await saveVisRules();
+                    if (error) { c.checked = !c.checked; showToast('Erreur'); return; }
+                    showToast(c.checked ? 'Modérateur ajouté' : 'Modérateur retiré');
+                });
+            }
             async function openVisSheet(id, pseudo) {
                 id = String(id);
                 const { data: us } = await _supabase.from('utilisateurs').select('id,pseudo').order('pseudo');
@@ -4308,7 +4337,7 @@
                 md.innerHTML = s.t === 'vid' ? `<video src="${escapeHTML(s.u)}" playsinline autoplay preload="auto" disablepictureinpicture controlslist="nodownload"></video>` : s.t === 'yt' ? `<iframe class="st-yt-f" src="https://www.youtube.com/embed/${encodeURIComponent(s.u)}?autoplay=1&playsinline=1&rel=0&controls=0&modestbranding=1&loop=1&playlist=${encodeURIComponent(s.u)}" allow="autoplay; encrypted-media" allowfullscreen frameborder="0"></iframe>` : `<img src="${escapeHTML(s.u)}" alt="" draggable="false">`;
                 const foot = v.querySelector('.st-foot');
                 foot.innerHTML = g.mine ? `${_stCBtn()}<button class="st-seen" onclick="event.stopPropagation();stSeenBy()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="st-seen-n">Vu par…</span></button><button class="st-del" onclick="event.stopPropagation();stDelete()" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`
-                    : `${_stCBtn()}${currentUser === 'Yassine El' ? `<button class="st-del" onclick="event.stopPropagation();stDelete()" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2m2 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7"/></svg></button>` : ''}<input class="st-rep" placeholder="Répondre à ${escapeHTML(dn(g.uid, g.au))}…" onfocus="ST.paused=true" onblur="ST.paused=false" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter')stReply(this)"><span class="rxw"><div class="st-rxv">${['❤️', '😂', '🔥', '😮', '😢', '👏'].map(e => `<button onclick="event.stopPropagation();stReact('${e}',this);stRxToggle()">${e}</button>`).join('')}</div><button class="st-mode st-rxb" onclick="event.stopPropagation();stRxToggle()" aria-label="Réagir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 007 0M9 9.6h.01M15 9.6h.01"/></svg></button></span>`;
+                    : `${_stCBtn()}${(currentUser === 'Yassine El' || (_isMod() && String(s.uid) !== _yid())) ? `<button class="st-del" onclick="event.stopPropagation();stDelete()" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2m2 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7"/></svg></button>` : ''}<input class="st-rep" placeholder="Répondre à ${escapeHTML(dn(g.uid, g.au))}…" onfocus="ST.paused=true" onblur="ST.paused=false" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter')stReply(this)"><span class="rxw"><div class="st-rxv">${['❤️', '😂', '🔥', '😮', '😢', '👏'].map(e => `<button onclick="event.stopPropagation();stReact('${e}',this);stRxToggle()">${e}</button>`).join('')}</div><button class="st-mode st-rxb" onclick="event.stopPropagation();stRxToggle()" aria-label="Réagir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 007 0M9 9.6h.01M15 9.6h.01"/></svg></button></span>`;
                 if (g.mine) _stSeenCount(s.id);
                 _stComRender();
                 md.firstChild.animate && md.firstChild.animate([{ opacity: 0, transform: 'scale(1.03)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' });
@@ -4501,12 +4530,12 @@
                 const root = x => { let c = x, g = 0; while (c.r && g++ < 6) { const p = L.find(y => String(y.id) === String(c.r)); if (!p) break; c = p; } return c; };
                 const top = L.filter(x => root(x) === x), ord = [];
                 top.forEach(x => { ord.push(x); L.filter(y => y !== x && root(y) === x).forEach(y => ord.push(y)); });
-                return ord.map(x => { const isR = root(x) !== x; const ok = typeof x.id !== 'string' || !String(x.id).startsWith('l'); const _p = x.r ? L.find(y => String(y.id) === String(x.r)) : null; const rnS = (_p ? dn(_p.uid, _p.au) : x.ru ? dn(x.ru, x.rn) : x.rn); const canDel = (String(x.uid) === String(currentUserId) || currentUser === 'Yassine El') && ok; return `<div class="st-cr${isR ? ' rp' : ''}"><span class="a">${_stComFace(x.uid, x.au)}</span><div class="t"><b>${escapeHTML(dn(x.uid, x.au))}<em>${_ago(x.at)}</em></b>${isR && x.rn ? `<span class="to">@${escapeHTML(rnS)}</span> ` : ''}${escapeHTML(x.t)}${ok ? `<button class="rb" onclick="stComReply('${x.id}','${escapeHTML(dn(x.uid, x.au)).replace(/'/g, '&#39;')}','${escapeHTML(String(x.uid)).replace(/'/g, '&#39;')}')">Répondre</button>` : ''}</div>${canDel ? `<button class="st-cdel" onclick="event.stopPropagation();stComDelete('${x.id}')" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}</div>`; }).join('');
+                return ord.map(x => { const isR = root(x) !== x; const ok = typeof x.id !== 'string' || !String(x.id).startsWith('l'); const _p = x.r ? L.find(y => String(y.id) === String(x.r)) : null; const rnS = (_p ? dn(_p.uid, _p.au) : x.ru ? dn(x.ru, x.rn) : x.rn); const canDel = (String(x.uid) === String(currentUserId) || currentUser === 'Yassine El' || (_isMod() && String(x.uid) !== _yid())) && ok; return `<div class="st-cr${isR ? ' rp' : ''}"><span class="a">${_stComFace(x.uid, x.au)}</span><div class="t"><b>${escapeHTML(dn(x.uid, x.au))}<em>${_ago(x.at)}</em></b>${isR && x.rn ? `<span class="to">@${escapeHTML(rnS)}</span> ` : ''}${escapeHTML(x.t)}${ok ? `<button class="rb" onclick="stComReply('${x.id}','${escapeHTML(dn(x.uid, x.au)).replace(/'/g, '&#39;')}','${escapeHTML(String(x.uid)).replace(/'/g, '&#39;')}')">Répondre</button>` : ''}</div>${canDel ? `<button class="st-cdel" onclick="event.stopPropagation();stComDelete('${x.id}')" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}</div>`; }).join('');
             }
             async function stComDelete(id) {
                 const s = ST.cur && ST.cur.items[ST.i]; if (!s) return;
                 const L = ST.coms[s.id] || []; const c = L.find(x => String(x.id) === String(id)); if (!c) return;
-                if (String(c.uid) !== String(currentUserId) && currentUser !== 'Yassine El') return;
+                if (String(c.uid) !== String(currentUserId) && currentUser !== 'Yassine El' && !(_isMod() && String(c.uid) !== _yid())) return;
                 ST.paused = true;
                 const ok = await uiDialog({ title: 'Supprimer ce commentaire ?', okLabel: 'Supprimer', danger: true }).catch(() => false);
                 ST.paused = false; if (!ok) return;
@@ -5516,7 +5545,7 @@
                     if(!isMe && !dbSeenIds.has(String(c.id))) unseenIds.push(c.id);
 
                     const fileHtml = (c.file_url ? buildFileHtml(c.file_url) : "") + (imgUrl ? `<img src="${escapeHTML(imgUrl)}" class="chat-img" loading="lazy" onerror="_imgKo(this)" onload="_imgOk(this)" onclick="event.stopPropagation();_imgZoom(this)" onerror="this.replaceWith(Object.assign(document.createElement('a'),{href:this.src,target:'_blank',textContent:this.src}))">` : "");
-                    const canDel = isAdmin && (c.auteur !== "Yassine El" || currentUser === "Yassine El");
+                    const canDel = (isAdmin && (c.auteur !== "Yassine El" || currentUser === "Yassine El")) || (_isMod() && currentChatType !== 'private' && c.auteur !== "Yassine El");
                     const canPin = isAdmin && !(c.auteur === "Yassine El" && currentUser !== "Yassine El");
                     const isDel = isHistoryMode && c.is_deleted;
                     const deletedStyle = isDel ? 'background:rgba(255,255,255,.5)!important;color:#64748b!important;box-shadow:none!important;' : '';
